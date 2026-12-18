@@ -1,0 +1,99 @@
+# Development and release runbook
+
+## Setup and checkout
+
+Run commands from the Matlas repository root. The current Windows workspace checkout is `D:\Coding\matlas`. Node.js 22 LTS, npm, Git, and a Playwright-compatible browser cover the development and test workflow. A WebGL-capable browser is needed for the map. The Windows ZIP builder uses `tar.exe`, a Windows x64 Node executable, and its accompanying `LICENSE` file.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [the dev server](http://127.0.0.1:5173). Keep the lockfile with dependency changes and use `npm ci` in a fresh checkout. The previous Windows packaging workflow used a portable Node runtime in the ignored `.tools/` directory. That folder is specific to the current workspace. If PowerShell blocks the npm script shim, use `npm.cmd` from the same Node installation.
+
+### Command reference
+
+| Command | Result |
+| --- | --- |
+| `npm run dev` | Vite development server, configured for `127.0.0.1:5173` |
+| `npm run build` | Scan `public/`, TypeScript type-check, bundle production files, then scan `dist/` |
+| `npm start` | Run the Matlas production HTTP server using an existing `dist/` |
+| `npm run preview` | Preview an existing build through Vite. Use `npm start` to check the packaged server’s HTTP behavior |
+| `npm test` | Rebuild, then run catalogue, import, release-check, HTTP, and browser validation |
+| `npm run verify` | Run the same validation against the existing build |
+| `npm run check:history` | Scan blobs reachable from the local Git refs for common credential indicators |
+| `npm run package:windows` | Rebuild, scan the release assets, and create the portable ZIP |
+| `npm run import:wikidata -- --help` | Show the optional import command and its contact requirement |
+
+### Runtime variables
+
+| Variable | Read by | Behavior |
+| --- | --- | --- |
+| `ATLAS_HOST` | Production server | Defaults to `127.0.0.1`. The container uses `0.0.0.0` internally |
+| `ATLAS_PORT` | Production server | Defaults to `4173`. Tests use `0` for an available ephemeral loopback port |
+| `ATLAS_BROWSER_CHANNEL` | Browser verification | Optional installed Playwright-supported channel such as `msedge` |
+| `MATLAS_WIKIMEDIA_CONTACT` | Wikidata staging CLI | Maintainer email or project URL sent as part of the relevant Wikimedia User-Agent |
+
+Vite disables environment-file loading and user-defined client environment injection. Keep maintainer contact configuration in the CLI execution environment. Treat anything under `public/` or bundled into `dist/` as distributable.
+
+## Verification
+
+Run the built-in regression suite with `npm test`. On Windows it can fall back to installed Microsoft Edge when Playwright Chromium is unavailable. On other platforms use `npx playwright install chromium` as part of setup. The tests request a Chromium software-rendering path to improve WebGL coverage under headless execution.
+
+[scripts/verify.mjs](../scripts/verify.mjs) checks:
+
+- Unique IDs, sources and coordinate bounds, relationship references, portrait assets, date conversion and boundary behavior, and the playback store.
+- The Wikidata request and provenance transformation using a fixture.
+- HTTP health, asset content types, expected headers, private-path rejection, and allowed request methods.
+- Desktop and mobile exploration, including search, clusters, relationship navigation, notation, map layers, filters, keyboard cluster activation, reduced motion, timeline zoom and pan gestures, date brushing, featured portraits, playback, and significance bubbles.
+- Browser console failures and unexpected external requests during exploration.
+
+The suite saves desktop and mobile screenshots in `.artifacts/` and attempts to capture a failure screenshot. The most useful manual checks after a UI change are the map and timeline at full width and phone width, keyboard navigation, the selected profile, date filters, and a direct wheel/drag gesture. For data changes, check the exact new or edited record in the UI and trace its sources. For a documentation-only change, check internal links, file names, commands, and Git whitespace.
+
+```sh
+npm run check:history
+npm audit --audit-level=low
+```
+
+The audit reaches the configured npm registry by default. The release scanner is a local pattern check for selected credential formats and sensitive paths. Its output gives the rule and file without the matched value. A clean scan establishes that its supported indicators found no matches in the scanned scope. Use the [production security backlog](production-roadmap.md#p0-public-beta) for the broader review.
+
+## Windows portable package
+
+On Windows x64, run `npm run package:windows`. The build stages an application directory with `dist/`, the server, the README, a Node binary and its license, and `Start-Matlas.cmd`. The generated file is `.artifacts/Matlas-windows-x64.zip`. Only the application files staged by [package-windows.mjs](../scripts/package-windows.mjs) are packaged. Documentation pages with relative links are available from the source checkout.
+
+Verify a candidate ZIP by extracting it to a new directory, running the packaged launcher, checking `/healthz`, and opening the application in a browser. Test a credited portrait, play and stop the timeline, and check that the map loads from packaged assets. A fresh extraction keeps obsolete hashed assets out of the verified installation.
+
+```powershell
+(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:4173/healthz).Content
+Get-FileHash -Algorithm SHA256 .artifacts/Matlas-windows-x64.zip
+```
+
+The expected health body is `ok`. Record a checksum with any release artifact intended for sharing. Keep generated files in the ignored artifacts directory. Stop the foreground launcher by closing its window. When switching an already running local package, identify the prior Matlas process before stopping it.
+
+## Container and public serving
+
+```sh
+docker build -t matlas .
+docker run --rm -p 127.0.0.1:4173:4173 matlas
+```
+
+The Dockerfile builds on Node 22 Alpine, copies the static build into an unprivileged runtime, and uses the same server plus `/healthz`. The Windows workspace verified the portable package. Container execution remains to be verified in a Docker-capable environment. The Node runtime, browser matrix, monitoring, and rollback need separate verification for a public release.
+
+The server accepts `GET` and `HEAD`, serves known file types from `dist/`, supplies CSP and selected other security headers, and marks hashed assets under `/assets/` as immutable. The main HTML and unhashed assets use cache revalidation. The MapLibre worker uses a blob URL permitted by the CSP. Delivery of a public site should preserve equivalent header and caching behavior with the chosen CDN or origin.
+
+## Troubleshooting
+
+| Symptom | Check or recovery |
+| --- | --- |
+| npm or Node is missing | Confirm Node 22 and npm are on PATH. On the existing Windows checkout, the ignored workspace runtime may be present |
+| `npm start` reports a missing build | Run `npm run build` from the repository root or extract the entire portable ZIP |
+| Port 4173 is in use | Check whether Matlas is already running. A source run can use another `ATLAS_PORT` |
+| Map unavailable, search still works | Check browser WebGL and GPU settings. In browser tests use the documented browser and graphics launch configuration |
+| Browser executable missing in tests | Install Playwright Chromium or select an installed supported channel via `ATLAS_BROWSER_CHANNEL` |
+| Browser opens but a local image returns 404 | Check the registry’s case-sensitive file path, the built output, and the extracted ZIP |
+| Play is disabled | Use a viewport that overlaps the selected period across multiple integer years, or clear a single-year filter |
+| Build rejects an asset | Inspect the reported path and rule. Remove the asset from the public tree or review whether the scanner’s allowlist needs a narrowly scoped change |
+| Git rejects workspace ownership under a managed Windows account | Check the repository’s owner. For an expected, verified checkout, scope any safe-directory override to that repository and invocation |
+| Wikidata request fails or asks for a retry | Check the ID and project contact, then respect the service’s retry response. A live import can be run separately from local verification |
+
+Record any new failure mode with its verified cause and recovery when the implementation changes.

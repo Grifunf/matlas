@@ -2,6 +2,10 @@
 
 Matlas is a local interactive atlas of the history of mathematics. A world map and a zoomable timeline share record selection, filters, and dates. The first catalogue contains 129 records and 45 sourced relationships, from early Mesopotamian numerals to contemporary mathematics.
 
+## Documentation
+
+The [source documentation](docs/README.md) includes the user guide, architecture, catalogue workflow, release runbook, and project history. See the [production roadmap](docs/production-roadmap.md) for a prioritized list of launch requirements and product features. [AGENTS.md](AGENTS.md) gives coding agents and maintainers a repository handoff.
+
 ## Open on localhost
 
 ### Windows portable ZIP

@@ -1,0 +1,63 @@
+# Catalogue and curation guide
+
+## Source of truth
+
+The shipped catalogue is assembled in [catalog.ts](../src/catalog.ts). It contains people, works, events, discoveries, and institutions for mathematical history. Validated types also support concepts, theorems, conjectures, disciplines, places, and periods. A type exposed by the schema can have sparse coverage or no entries in the current catalogue.
+
+| File | Edit it for |
+| --- | --- |
+| [schema.ts](../src/schema.ts) | Entity, assertion, relationship, place, and citation shapes. Era definitions and date helpers |
+| [catalog-builders.ts](../src/catalog-builders.ts) | Builders for common person and work records |
+| [people.ts](../src/people.ts), [works.ts](../src/works.ts) | Sourced, structured list of people and dated works or events |
+| [catalog.ts](../src/catalog.ts) | Richer records, per-record overrides, assembled entity index, and relationships |
+| [places.json](../src/places.json) | Named places, WGS84 positions, and coordinate sources |
+| [spotlights.ts](../src/spotlights.ts) | Ordered editorial highlights with one-line contributions and significance text |
+| [portraits.ts](../src/portraits.ts) | Portrait path, alternative text, source attribution, and optional license URL |
+
+## Record anatomy
+
+- **Identity.** An `Entity` has a stable, unique ID, display name, valid kind, discipline and branch arrays, and optional alternate names. Search uses names, aliases, branches, and place names. Preserve existing IDs so relationships and selection continue to resolve.
+- **Dates.** Each `DateAssertion` has an inclusive `range`, a role of `lifespan`, `activity`, `publication`, or `event`, and precision of `year`, `circa`, `range`, or `debated`. Put the date intended for default navigation first. Add notes and dates independently when sources make different claims.
+- **Places.** A `PlaceAssertion` references the place ID and gives the role, precision, and optionally an active interval, note, and citation. A `Place` gives a display name, coordinate source, and `[longitude, latitude]`.
+- **Relationships.** Each directed edge has `from`, `to`, `type`, `source`, and an optional `note`. For example, `al-jabr` **written by** `al-khwarizmi` links the work to its author. Profiles show edges incident on either endpoint. Choose the predicate and direction that the cited evidence supports.
+- **Interpretation and media.** Context explains what the record is. Significance explains why it matters. Attribution notes distinguish qualified or contested evidence. Images include meaningful alternate text and a source credit. Curated mathematical notation can be supplied as TeX.
+
+Every published record should have an evidence source. A source on a date or place assertion identifies specific evidence where the claim needs separate support. A coordinate citation establishes the position of a representative modern place. The historical assertion and its source establish the person’s or work’s relationship to it.
+
+### Dates and geography examples
+
+| Input | Internal range | Display |
+| --- | --- | --- |
+| `range(-300)` | `[-299, -299]` | 300 BCE |
+| `range(-1, 1)` | `[0, 1]` | 1 BCE – 1 CE |
+| `range(813, 833)` | `[813, 833]` | 813–833 CE |
+
+Store and filter APIs already receive astronomical years. Apply the `range()` conversion at the boundary where signed historical dates are entered. A circa tag adds a display qualifier. Use explicit notes when the source disputes a date or place.
+
+Al-Khwarizmi illustrates the separation of dates and locations. His profile has a circa lifespan, and the Baghdad marker has a narrower active interval for his work there. A region can be anchored to a representative city with `precision: 'region'` and a note describing the approximation. A debated location merits its own citation and an explanation. Leave the places list empty when an appropriate geographic association is unknown.
+
+## Add or revise an entry
+
+1. **Collect the evidence.** Prefer primary publications, archive records, or reputable histories. Record disagreements and identify claims whose dates or places have limited precision. Check that the source supports the specific claim being entered.
+2. **Check for an existing ID.** Search alternate spellings and related works before adding an entity. Use the current entry and its aliases for the same historical subject.
+3. **Choose the data shape.** Use a `PersonRow` for one lifespan and a work place. Use a `WorkRow` for one dated work, event, or institution. Use an explicit `Entity` for more than one date, multiple places, or detailed assertions the builders cannot express.
+4. **Review the geography and relationship.** Resolve place IDs and coordinate order. Include distinct roles for works, activity, and birth. Use an edge when a source supports a connection and specify the direction.
+5. **Add presentation selectively.** Use `spotlights.ts` for editorial priority in the featured list and map. `Entity.featured` is a broader timeline-label hint. Maintain the difference between these two mechanisms so the map remains readable.
+6. **Verify the shipped record.** Run `npm test` and use search to find the record. Check its dates in period and cumulative mode, its marker when applicable, the profile’s source links, and relationship navigation. Inspect a compact layout for long names and attribution. If new evidence extends beyond the supported years, update `extent` and the relevant era definitions in `schema.ts` together with the affected controls and tests.
+
+Source and media acknowledgments are listed in the [README](../README.md#sources-and-assets). For new portraits, use a verified reusable image, retain license attribution, and use wording that identifies later depictions, reconstructions, or disputed sitters. Store the file locally. Keep a documented picture source and license in the profile and credits. For a relevant manuscript or artwork associated with an entity, use its `image` field. A portrait associated with that ID takes precedence in the profile.
+
+## Optional Wikidata staging
+
+[import-wikidata.mjs](../scripts/import-wikidata.mjs) accepts explicit QIDs or defaults to `Q9038` and `Q8747`. It deduplicates IDs, makes batches of up to 25, sends English-language label requests, and uses Wikimedia’s retry guidance for rate limits and max-lag responses. The staging file includes its fetch time, source links, Wikidata revision, and selected raw claims with ranks, references, and qualifiers.
+
+```powershell
+$env:MATLAS_WIKIMEDIA_CONTACT = '<your project contact URL or email>'
+npm run import:wikidata -- Q9038 Q8747
+```
+
+The command writes `.artifacts/wikidata-candidates.json` after a successful complete fetch. The next successful run replaces the staged file. Archive a copy outside the public asset tree if it is needed for review. The browser uses the reviewed source catalogue. Candidates require evidence review and intentional edits before publication.
+
+When reviewing a candidate, compare QID and aliases with the existing record. Read raw date precision and calendar model, retain qualifiers such as uncertain date ranges, and distinguish occupation or birthplace from documented activity. Resolve place IDs against verified coordinates and keep the original revision and evidence links. Editorial summaries must describe what the cited evidence supports.
+
+The current automated suite verifies the request and response transformation with a fixture. A live import needs a project contact and Wikimedia access. [Wikidata data access](https://www.wikidata.org/wiki/Wikidata:Data_access) · [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing) · [Wikimedia User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy)

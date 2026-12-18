@@ -1,0 +1,56 @@
+# Matlas user guide
+
+## Open Matlas
+
+Use the [README launch instructions](../README.md#open-on-localhost) to run from source or start the portable Windows package. The default local address is [http://127.0.0.1:4173](http://127.0.0.1:4173). The app bundles the map, catalogue, fonts, and images, so the open atlas can be explored offline. Opening a citation or image credit takes you to its external source.
+
+The desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack, and **View profile** jumps to the selected record.
+
+## Find a person, work, or place
+
+1. Choose a featured figure to jump to the relevant dates and a documented location when available.
+2. Use search for a full or alternate name, mathematical branch, or known city. Press **Ctrl K** or **⌘ K** to focus it, then use the arrow keys and **Enter** to choose a result. **Escape** closes the list.
+3. Filter with **Branch**, **Period**, or **Type** to narrow the map and timeline. Selecting a search result or related record can clear incompatible filters so you can see it.
+4. Open a record from a map label, an individual marker, a cluster list, or the timeline. Read **Why it matters** when available, and follow the sources or connections in the profile.
+
+A record can have several dates and places. A lifespan is a biographical range, while a publication or discovery is a separate assertion. The profile’s associated dates and places provide more precise navigation for records with multiple entries.
+
+## Work with the map
+
+- **Move and zoom.** Drag the map to pan. Use the mouse wheel, pinch gesture, or the zoom buttons to change scale. The reset-position button recenters the map.
+- **Open clusters.** Buttons with three dots represent nearby points. Activate one to zoom toward its records or open a list when the points remain close. Featured people have dedicated markers. Some names or bubbles are omitted at a given scale to avoid collisions.
+- **Show contributions.** The sparkle button toggles significance bubbles on the map. A featured profile can explain the contribution in more detail.
+- **Choose a basemap.** The layers menu switches between shaded relief, coastlines, and modern borders. Modern borders are geographic reference only.
+- **See connections.** Turn on **Related places** from the layers menu or the profile’s connections section. Lines show currently visible related records in different places. The profile supplies the relationship context.
+
+The map requires WebGL. Search and timeline exploration remain available when the map cannot initialize. If a record has no documented mappable place, use the timeline or search to open it.
+
+## Work with the timeline
+
+| Control | Effect |
+| --- | --- |
+| Drag the chart or use the timeline arrows | Pan the visible dates |
+| Scroll over the chart or use the zoom buttons | Change the scale, from millennia down to years |
+| Select an era band or choose a period | Apply that era and show its date range |
+| **Select dates** | Click a year, drag an interval, or type the endpoints. Use `-300` for 300 BCE and `825` for 825 CE |
+| **In period** | Show records whose relevant date range overlaps the selected interval |
+| **Up to date** | Show records through the selected endpoint |
+| Click a record or an overflow group | Open a record or choose from a crowded part of the timeline |
+| **Full timeline** | Restore the whole timeline viewport while retaining the current date filter |
+| **Reset view** | Clear the profile and filters and restore the default map and full timeline |
+
+When the chart itself has focus, use **Left/Right** to pan and **+/-** to zoom. Tab to a chart entry and press **Enter** or **Space** to open it. Dates use BCE and CE with 1 BCE followed by 1 CE.
+
+## Play a period
+
+1. Zoom or pan to the span you want to explore, or choose an era.
+2. Press **Play**. The playhead advances from the beginning of the playable span. The map reveals records as their dates or dated locations enter the elapsed interval. Upcoming entries on the chart are dimmed.
+3. **Pause** holds the current year, **Play** resumes from it, and **Replay** restarts a completed run. **Stop timeline** restores the manual view. Selecting an individual record or changing the plotted dates also ends playback.
+
+A single-year or non-overlapping date selection does not provide a playable span. If the year stops advancing when the tab is in the background, return to that tab. Playback intentionally skips updates while the document is hidden.
+
+## Read the historical evidence
+
+Use map positions as references for the associated places. Approximate, regional, and debated locations need supporting notes, and many records represent activity across more than one place. Era boundaries and labels are broad navigation aids across regions.
+
+Portrait captions distinguish a later depiction from an archival photograph where relevant. Some older figures are represented by a related work or have no known image included. Review the [catalogue guide](catalogue.md) for dates, places, and attribution.
