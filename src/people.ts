@@ -85,6 +85,5 @@ export const people: PersonRow[] = [
   ['weil','André Weil',1906,1998,'princeton','Number theory','Weil','Formulated conjectures about counting points on varieties over finite fields.'],
   ['chern','Shiing-Shen Chern',1911,2004,'berkeley','Geometry','Chern','Developed characteristic classes and geometric methods in differential geometry.'],
   ['tutte','W. T. Tutte',1917,2002,'waterloo','Combinatorics','Tutte','Advanced graph theory and matroid theory, including work on graph polynomials.'],
-  ['du-bois','W. E. B. Du Bois',1868,1963,'atlanta','Probability','Du_Bois','Used statistical graphics to present the social and economic lives of African Americans at the 1900 Paris Exposition.'],
 ]
 

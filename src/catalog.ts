@@ -4,7 +4,10 @@ import rawPlaces from './places.json'
 import { extent, overlaps, range, type Entity, type Kind, type Place, type Relationship, type YearRange } from './schema'
 import { manuscript, works } from './works'
 
-export const places = rawPlaces as Record<string, Place>
+export const places: Record<string, Place> = Object.fromEntries(
+  Object.entries(rawPlaces).map(([id, { name, coordinates: [longitude, latitude], source }]) =>
+    [id, { name, coordinates: [longitude, latitude], source }]),
+)
 export const initialId = 'al-khwarizmi'
 const scholarSource = mac('Biographies/Al-Khwarizmi', 'Al-Khwarizmi')
 const scholar: Entity = {
@@ -24,7 +27,7 @@ const scholar: Entity = {
 }
 
 const ancientRegions = new Set(['ahmes', 'thales', 'aryabhata', 'madhava'])
-const biographical = people.filter(row => row[0] !== 'du-bois').map(row => {
+const biographical = people.map(row => {
   const entry = person(row)
   if (ancientRegions.has(entry.id)) {
     entry.places = entry.places.map(place => ({ ...place, precision: 'region',
@@ -105,7 +108,7 @@ export const relationships: Relationship[] = [
   edge('fermat-proof', 'related to', 'fermat'),
   edge('ricci-flow', 'related to', 'poincare-conjecture'),
   edge('mirzakhani-medal', 'related to', 'mirzakhani'),
-  edge('al-jabr', 'influenced by', 'elements', 'al-jabr'),
+  { ...edge('al-jabr', 'related to', 'elements'), note: 'Historians have debated the influence of Euclid’s geometry on Al-Khwarizmi’s algebra.' },
 ]
 
 export type Filters = { branch: string; kind: Kind | ''; discipline: string }

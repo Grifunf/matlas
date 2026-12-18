@@ -1,0 +1,192 @@
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ArrowDownRight, ArrowRight, BookOpen, CalendarDays, ChevronDown, Compass, ExternalLink,
+  GitBranch, ListFilter, MapPin, RotateCcw, Search, X } from 'lucide-react'
+import katex from 'katex'
+import { entityById, normalize, places, relatedTo, searchable } from './catalog'
+import { branches, disciplines, eras, extent, formatDate, kinds, markerColor, type Entity, type Kind } from './schema'
+import { useAtlas } from './store'
+import { Timeline } from './Timeline'
+import { WorldMap } from './WorldMap'
+
+function SearchBox() {
+  const { select } = useAtlas()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const [cursor, setCursor] = useState(-1)
+  const queryTerms = normalize(query.trim()).split(/\s+/).filter(Boolean)
+  const suggestions = ['al-khwarizmi', 'rhind', 'euclid', 'brahmagupta', 'noether', 'mirzakhani']
+  const results = queryTerms.length ? searchable.filter(item => queryTerms.every(term => item.terms.includes(term)))
+    .sort((a, b) => Number(normalize(b.entity.name).startsWith(queryTerms[0])) - Number(normalize(a.entity.name).startsWith(queryTerms[0])))
+    .slice(0, 12).map(item => item.entity) : suggestions.map(id => entityById[id])
+
+  useEffect(() => {
+    const keyboard = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        inputRef.current?.focus()
+      }
+      if (event.key === 'Escape') setOpen(false)
+    }
+    const dismiss = (event: globalThis.PointerEvent) => {
+      if (event.target instanceof Node && !formRef.current?.contains(event.target)) setOpen(false)
+    }
+    window.addEventListener('keydown', keyboard)
+    window.addEventListener('pointerdown', dismiss)
+    return () => {
+      window.removeEventListener('keydown', keyboard)
+      window.removeEventListener('pointerdown', dismiss)
+    }
+  }, [])
+
+  const go = (entry: Entity) => {
+    select(entry.id, 'navigation')
+    setQuery('')
+    setOpen(false)
+    inputRef.current?.blur()
+  }
+
+  return <form className="search-box" ref={formRef} role="search" onSubmit={event => {
+    event.preventDefault()
+    const result = results[Math.max(0, cursor)]
+    if (result) go(result)
+  }}>
+    <Search size={17} aria-hidden="true"/>
+    <input ref={inputRef} role="combobox" aria-label="Search the atlas" aria-autocomplete="list" aria-expanded={open}
+      aria-controls="search-results" aria-activedescendant={open && cursor >= 0 ? 'search-item-' + cursor : undefined}
+      placeholder="Search people, places, ideas…" value={query} onFocus={() => setOpen(true)}
+      onChange={event => { setOpen(true); setQuery(event.target.value); setCursor(-1) }}
+      onKeyDown={event => {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault()
+          setOpen(true)
+          const next = event.key === 'ArrowDown' ? Math.min(results.length - 1, cursor + 1) : Math.max(0, cursor - 1)
+          setCursor(results.length ? next : -1)
+          requestAnimationFrame(() => document.getElementById('search-item-' + next)?.scrollIntoView({ block: 'nearest' }))
+        }
+      }}/>
+    <kbd>Ctrl K</kbd>
+    {open && <div className="search-results" id="search-results" role="listbox" aria-label="Search results">
+      {results.length === 0 && <p>No matching records.</p>}
+      {results.map((entry, index) => <button type="button" key={entry.id} id={'search-item-' + index} role="option"
+        aria-selected={cursor === index} onClick={() => go(entry)}>
+        <i style={{ background: markerColor(entry.kind) }}/>
+        <span>{entry.name}<small>{kinds[entry.kind]} · {formatDate(entry.dates[0])}</small></span><ArrowRight size={15}/>
+      </button>)}
+    </div>}
+  </form>
+}
+
+function Filter({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="atlas-filter"><span>{label}</span>{children}<ChevronDown size={12}/></label>
+}
+
+function Toolbar() {
+  const { filters, selection, setFilter, setSelection, setDomain, reset } = useAtlas()
+  const era = eras.find(item => item.range[0] === selection?.[0] && item.range[1] === selection?.[1])
+  return <div className="toolbar">
+    <div className="filters">
+      <ListFilter size={17} className="filter-icon" aria-hidden="true"/>
+      {disciplines.length > 1 && <Filter label="Discipline">
+        <select aria-label="Scientific discipline" value={filters.discipline} onChange={event => setFilter({ discipline: event.target.value })}>
+          {disciplines.map(item => <option value={item.id} key={item.id}>{item.title}</option>)}
+        </select>
+      </Filter>}
+      <Filter label="Branch"><select aria-label="Mathematical branch" value={filters.branch} onChange={event => setFilter({ branch: event.target.value })}>
+        <option value="">All branches</option>{branches.map(branch => <option key={branch}>{branch}</option>)}
+      </select></Filter>
+      <Filter label="Period"><select aria-label="Historical period" value={era?.id ?? (selection ? 'custom' : '')} onChange={event => {
+        const period = eras.find(item => item.id === event.target.value)
+        setSelection(period?.range ?? null)
+        setDomain(period?.range ?? extent)
+      }}>
+        <option value="">All periods</option>
+        {selection && !era && <option value="custom">Custom dates</option>}
+        {eras.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select></Filter>
+      <Filter label="Type"><select aria-label="Object type" value={filters.kind} onChange={event => setFilter({ kind: event.target.value as Kind | '' })}>
+        <option value="">All types</option>
+        {Object.keys(kinds).filter(kind => searchable.some(({ entity }) => entity.kind === kind)).map(kind => <option key={kind} value={kind}>{kinds[kind as Kind]}</option>)}
+      </select></Filter>
+    </div>
+    <button className="reset-button" onClick={reset}><RotateCcw size={15}/><span>Reset view</span></button>
+  </div>
+}
+
+function Details({ entry }: { entry: Entity }) {
+  const { close, select, selectedPlace, connections, toggleConnections } = useAtlas()
+  const related = useMemo(() => relatedTo(entry.id), [entry.id])
+  const primary = entry.places.find(assertion => assertion.place === selectedPlace) ?? entry.places[0]
+  const location = primary && places[primary.place]
+  const notation = entry.notation ? katex.renderToString(entry.notation, { throwOnError: false }) : null
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { bodyRef.current?.scrollTo(0, 0) }, [entry.id])
+
+  return <aside className="details" aria-label="Selected record">
+    <div className="details-top"><span><i style={{ background: markerColor(entry.kind) }}/>{kinds[entry.kind]}</span>
+      <button className="detail-close" aria-label="Close record" title="Close record" onClick={close}><X size={18}/></button>
+    </div>
+    <div className="details-body" ref={bodyRef} key={entry.id}>
+      <h2>{entry.name}</h2>
+      {entry.subtitle && <p className="subtitle">{entry.subtitle}</p>}
+      <div className="detail-meta">
+        <span><CalendarDays size={14}/>{formatDate(entry.dates[0])}</span>
+        {location && <span><MapPin size={14}/>{location.name}{primary.precision !== 'city' && ' (approx.)'}</span>}
+      </div>
+      {entry.image && <figure className="detail-image">
+        <img src={import.meta.env.BASE_URL + entry.image.src} alt={entry.image.alt}/>
+        <figcaption><a href={entry.image.source.url} target="_blank" rel="noreferrer">Bodleian Libraries · MS. Huntington 214 <ExternalLink size={10}/></a></figcaption>
+      </figure>}
+      <section className="detail-section">
+        <h3>Historical context</h3><p>{entry.context}</p>
+      </section>
+      {entry.significance && <section className="detail-section"><h3>Mathematical significance</h3><p>{entry.significance}</p></section>}
+      {notation && <section className="detail-section"><h3>Notation</h3><div className="notation" dangerouslySetInnerHTML={{ __html: notation }}/></section>}
+      {entry.attributionNote && <p className="detail-note">{entry.attributionNote}</p>}
+      {primary?.note && <p className="detail-note">{primary.note}</p>}
+      {entry.dates.length > 1 && <section className="detail-section"><h3>Associated dates</h3>
+        <div className="related-list">{entry.dates.map((item, index) => <button key={index} onClick={() => select(entry.id, 'timeline', undefined, index)}>
+          <span>{formatDate(item)}<small>{item.role}</small></span><ArrowRight size={14}/></button>)}</div>
+      </section>}
+      {entry.places.length > 1 && <section className="detail-section"><h3>Associated places</h3>
+        <div className="related-list">{entry.places.map(assertion => <button key={assertion.place} onClick={() => select(entry.id, 'navigation', assertion.place)}>
+          <span>{places[assertion.place].name}<small>{assertion.note ?? assertion.role}</small></span><MapPin size={14}/></button>)}</div>
+      </section>}
+      <div className="branch-tags">{entry.branches.map(branch => <span key={branch}>{branch}</span>)}</div>
+      {related.length > 0 && <section className="detail-section">
+        <div className="section-line"><h3>Connections</h3><button title="Show related places on map" aria-label="Show related places on map" aria-pressed={connections}
+          className={connections ? 'connection-toggle active' : 'connection-toggle'} onClick={toggleConnections}><GitBranch size={16}/></button></div>
+        <div className="related-list">{related.map(link => <button key={link.entity.id + link.type} onClick={() => select(link.entity.id, 'navigation')}>
+          <span>{link.entity.name}<small>{link.incoming && <ArrowDownRight size={10}/>} {link.type}{link.note && ' · ' + link.note}</small></span><ArrowRight size={14}/>
+        </button>)}</div>
+      </section>}
+      <section className="detail-section sources">
+        <h3><BookOpen size={14}/> Sources</h3>
+        {entry.sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={12}/></a>)}
+        {location && <a href={location.source.url} target="_blank" rel="noreferrer">{location.source.title}<ExternalLink size={12}/></a>}
+      </section>
+    </div>
+  </aside>
+}
+
+export function App() {
+  const { selectedId } = useAtlas()
+  const entry = selectedId ? entityById[selectedId] : undefined
+  return <div className="atlas-app">
+    <header className="masthead">
+      <div className="brand">
+        <div className="brand-mark"><Compass size={29} strokeWidth={1.05}/></div>
+        <div><h1>Matlas</h1><p>The history of mathematics in geography and time</p></div>
+      </div>
+      <SearchBox/>
+    </header>
+    <Toolbar/>
+    <main className={entry ? 'explorer with-details' : 'explorer'}>
+      <WorldMap/>
+      {entry && <Details entry={entry}/>}
+      <Timeline/>
+    </main>
+  </div>
+}
+
