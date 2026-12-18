@@ -1,0 +1,607 @@
+{
+  "luxor": {
+    "name": "Luxor (Thebes)",
+    "coordinates": [
+      32.6421,
+      25.69893
+    ],
+    "source": {
+      "title": "GeoNames · Luxor",
+      "url": "https://www.geonames.org/360502/"
+    }
+  },
+  "miletus": {
+    "name": "Miletus region",
+    "coordinates": [
+      27.25643,
+      37.38496
+    ],
+    "source": {
+      "title": "GeoNames · Didim",
+      "url": "https://www.geonames.org/297090/"
+    }
+  },
+  "crotone": {
+    "name": "Croton (Crotone)",
+    "coordinates": [
+      17.12764,
+      39.08077
+    ],
+    "source": {
+      "title": "GeoNames · Crotone",
+      "url": "https://www.geonames.org/2524881/"
+    }
+  },
+  "athens": {
+    "name": "Athens",
+    "coordinates": [
+      23.72784,
+      37.98376
+    ],
+    "source": {
+      "title": "GeoNames · Athens",
+      "url": "https://www.geonames.org/264371/"
+    }
+  },
+  "alexandria": {
+    "name": "Alexandria",
+    "coordinates": [
+      29.91582,
+      31.20176
+    ],
+    "source": {
+      "title": "GeoNames · Alexandria",
+      "url": "https://www.geonames.org/361058/"
+    }
+  },
+  "syracuse": {
+    "name": "Syracuse",
+    "coordinates": [
+      15.28664,
+      37.07542
+    ],
+    "source": {
+      "title": "GeoNames · Siracusa",
+      "url": "https://www.geonames.org/2523083/"
+    }
+  },
+  "rhodes": {
+    "name": "Rhodes",
+    "coordinates": [
+      28.22199,
+      36.43556
+    ],
+    "source": {
+      "title": "GeoNames · Rhodes",
+      "url": "https://www.geonames.org/400666/"
+    }
+  },
+  "nanjing": {
+    "name": "Nanjing (Jiankang)",
+    "coordinates": [
+      118.77778,
+      32.06167
+    ],
+    "source": {
+      "title": "GeoNames · Nanjing",
+      "url": "https://www.geonames.org/1799962/"
+    }
+  },
+  "patna": {
+    "name": "Patna (Pataliputra)",
+    "coordinates": [
+      85.13563,
+      25.59408
+    ],
+    "source": {
+      "title": "GeoNames · Patna",
+      "url": "https://www.geonames.org/1260086/"
+    }
+  },
+  "ujjain": {
+    "name": "Ujjain",
+    "coordinates": [
+      75.77643,
+      23.18239
+    ],
+    "source": {
+      "title": "GeoNames · Ujjain",
+      "url": "https://www.geonames.org/1253914/"
+    }
+  },
+  "baghdad": {
+    "name": "Baghdad",
+    "coordinates": [
+      44.40088,
+      33.34058
+    ],
+    "source": {
+      "title": "GeoNames · Baghdad",
+      "url": "https://www.geonames.org/98182/"
+    }
+  },
+  "cairo": {
+    "name": "Cairo",
+    "coordinates": [
+      31.24967,
+      30.06263
+    ],
+    "source": {
+      "title": "GeoNames · Cairo",
+      "url": "https://www.geonames.org/360630/"
+    }
+  },
+  "ghazni": {
+    "name": "Ghazni",
+    "coordinates": [
+      68.42096,
+      33.55391
+    ],
+    "source": {
+      "title": "GeoNames · Ghazni",
+      "url": "https://www.geonames.org/1141269/"
+    }
+  },
+  "isfahan": {
+    "name": "Isfahan",
+    "coordinates": [
+      51.67462,
+      32.65246
+    ],
+    "source": {
+      "title": "GeoNames · Isfahan",
+      "url": "https://www.geonames.org/418863/"
+    }
+  },
+  "pisa": {
+    "name": "Pisa",
+    "coordinates": [
+      10.4036,
+      43.70853
+    ],
+    "source": {
+      "title": "GeoNames · Pisa",
+      "url": "https://www.geonames.org/3170647/"
+    }
+  },
+  "maragheh": {
+    "name": "Maragha",
+    "coordinates": [
+      46.23909,
+      37.39206
+    ],
+    "source": {
+      "title": "GeoNames · Marāgheh",
+      "url": "https://www.geonames.org/124877/"
+    }
+  },
+  "hangzhou": {
+    "name": "Hangzhou",
+    "coordinates": [
+      120.16142,
+      30.29365
+    ],
+    "source": {
+      "title": "GeoNames · Hangzhou",
+      "url": "https://www.geonames.org/1808926/"
+    }
+  },
+  "irinjalakuda": {
+    "name": "Irinjalakuda, Kerala",
+    "coordinates": [
+      76.21124,
+      10.34238
+    ],
+    "source": {
+      "title": "GeoNames · Irinjālakuda",
+      "url": "https://www.geonames.org/1269693/"
+    }
+  },
+  "samarkand": {
+    "name": "Samarkand",
+    "coordinates": [
+      66.96445,
+      39.65456
+    ],
+    "source": {
+      "title": "GeoNames · Samarkand",
+      "url": "https://www.geonames.org/1216265/"
+    }
+  },
+  "nuremberg": {
+    "name": "Nuremberg",
+    "coordinates": [
+      11.07752,
+      49.45421
+    ],
+    "source": {
+      "title": "GeoNames · Nuremberg",
+      "url": "https://www.geonames.org/2861650/"
+    }
+  },
+  "venice": {
+    "name": "Venice",
+    "coordinates": [
+      12.33265,
+      45.43713
+    ],
+    "source": {
+      "title": "GeoNames · Venice",
+      "url": "https://www.geonames.org/3164603/"
+    }
+  },
+  "milan": {
+    "name": "Milan",
+    "coordinates": [
+      9.18951,
+      45.46427
+    ],
+    "source": {
+      "title": "GeoNames · Milan",
+      "url": "https://www.geonames.org/3173435/"
+    }
+  },
+  "bologna": {
+    "name": "Bologna",
+    "coordinates": [
+      11.33875,
+      44.49381
+    ],
+    "source": {
+      "title": "GeoNames · Bologna",
+      "url": "https://www.geonames.org/3181928/"
+    }
+  },
+  "paris": {
+    "name": "Paris",
+    "coordinates": [
+      2.3488,
+      48.85341
+    ],
+    "source": {
+      "title": "GeoNames · Paris",
+      "url": "https://www.geonames.org/2988507/"
+    }
+  },
+  "leiden": {
+    "name": "Leiden",
+    "coordinates": [
+      4.49306,
+      52.15833
+    ],
+    "source": {
+      "title": "GeoNames · Leiden",
+      "url": "https://www.geonames.org/2751773/"
+    }
+  },
+  "edinburgh": {
+    "name": "Edinburgh",
+    "coordinates": [
+      -3.19648,
+      55.95206
+    ],
+    "source": {
+      "title": "GeoNames · Edinburgh",
+      "url": "https://www.geonames.org/2650225/"
+    }
+  },
+  "linz": {
+    "name": "Linz",
+    "coordinates": [
+      14.28611,
+      48.30639
+    ],
+    "source": {
+      "title": "GeoNames · Linz",
+      "url": "https://www.geonames.org/2772400/"
+    }
+  },
+  "toulouse": {
+    "name": "Toulouse",
+    "coordinates": [
+      1.44367,
+      43.60426
+    ],
+    "source": {
+      "title": "GeoNames · Toulouse",
+      "url": "https://www.geonames.org/2972315/"
+    }
+  },
+  "the-hague": {
+    "name": "The Hague",
+    "coordinates": [
+      4.29861,
+      52.07667
+    ],
+    "source": {
+      "title": "GeoNames · The Hague",
+      "url": "https://www.geonames.org/2747373/"
+    }
+  },
+  "cambridge": {
+    "name": "Cambridge, England",
+    "coordinates": [
+      0.11667,
+      52.2
+    ],
+    "source": {
+      "title": "GeoNames · Cambridge",
+      "url": "https://www.geonames.org/2653941/"
+    }
+  },
+  "hanover": {
+    "name": "Hanover",
+    "coordinates": [
+      9.73322,
+      52.37052
+    ],
+    "source": {
+      "title": "GeoNames · Hannover",
+      "url": "https://www.geonames.org/2910831/"
+    }
+  },
+  "basel": {
+    "name": "Basel",
+    "coordinates": [
+      7.57327,
+      47.55839
+    ],
+    "source": {
+      "title": "GeoNames · Basel",
+      "url": "https://www.geonames.org/2661604/"
+    }
+  },
+  "saint-petersburg": {
+    "name": "St Petersburg",
+    "coordinates": [
+      30.31413,
+      59.93863
+    ],
+    "source": {
+      "title": "GeoNames · Saint Petersburg",
+      "url": "https://www.geonames.org/498817/"
+    }
+  },
+  "berlin": {
+    "name": "Berlin",
+    "coordinates": [
+      13.41053,
+      52.52437
+    ],
+    "source": {
+      "title": "GeoNames · Berlin",
+      "url": "https://www.geonames.org/2950159/"
+    }
+  },
+  "gottingen": {
+    "name": "Göttingen",
+    "coordinates": [
+      9.93228,
+      51.53443
+    ],
+    "source": {
+      "title": "GeoNames · Göttingen",
+      "url": "https://www.geonames.org/2918632/"
+    }
+  },
+  "kazan": {
+    "name": "Kazan",
+    "coordinates": [
+      49.12214,
+      55.78874
+    ],
+    "source": {
+      "title": "GeoNames · Kazan",
+      "url": "https://www.geonames.org/551487/"
+    }
+  },
+  "oslo": {
+    "name": "Christiania (Oslo)",
+    "coordinates": [
+      10.74609,
+      59.91273
+    ],
+    "source": {
+      "title": "GeoNames · Oslo",
+      "url": "https://www.geonames.org/3143244/"
+    }
+  },
+  "london": {
+    "name": "London",
+    "coordinates": [
+      -0.12574,
+      51.50853
+    ],
+    "source": {
+      "title": "GeoNames · London",
+      "url": "https://www.geonames.org/2643743/"
+    }
+  },
+  "cork": {
+    "name": "Cork",
+    "coordinates": [
+      -8.47061,
+      51.89797
+    ],
+    "source": {
+      "title": "GeoNames · Cork",
+      "url": "https://www.geonames.org/2965140/"
+    }
+  },
+  "braunschweig": {
+    "name": "Braunschweig",
+    "coordinates": [
+      10.52673,
+      52.26594
+    ],
+    "source": {
+      "title": "GeoNames · Braunschweig",
+      "url": "https://www.geonames.org/2945024/"
+    }
+  },
+  "halle": {
+    "name": "Halle",
+    "coordinates": [
+      11.97947,
+      51.48158
+    ],
+    "source": {
+      "title": "GeoNames · Halle (Saale)",
+      "url": "https://www.geonames.org/2911522/"
+    }
+  },
+  "stockholm": {
+    "name": "Stockholm",
+    "coordinates": [
+      18.06871,
+      59.32938
+    ],
+    "source": {
+      "title": "GeoNames · Stockholm",
+      "url": "https://www.geonames.org/2673730/"
+    }
+  },
+  "lviv": {
+    "name": "Lwów (Lviv)",
+    "coordinates": [
+      24.02324,
+      49.83826
+    ],
+    "source": {
+      "title": "GeoNames · Lviv",
+      "url": "https://www.geonames.org/702550/"
+    }
+  },
+  "moscow": {
+    "name": "Moscow",
+    "coordinates": [
+      37.61781,
+      55.75204
+    ],
+    "source": {
+      "title": "GeoNames · Moscow",
+      "url": "https://www.geonames.org/524901/"
+    }
+  },
+  "vienna": {
+    "name": "Vienna",
+    "coordinates": [
+      16.37208,
+      48.20849
+    ],
+    "source": {
+      "title": "GeoNames · Vienna",
+      "url": "https://www.geonames.org/2761369/"
+    }
+  },
+  "princeton": {
+    "name": "Princeton, New Jersey",
+    "coordinates": [
+      -74.65905,
+      40.34872
+    ],
+    "source": {
+      "title": "GeoNames · Princeton",
+      "url": "https://www.geonames.org/5102922/"
+    }
+  },
+  "berkeley": {
+    "name": "Berkeley, California",
+    "coordinates": [
+      -122.27275,
+      37.87159
+    ],
+    "source": {
+      "title": "GeoNames · Berkeley",
+      "url": "https://www.geonames.org/5327684/"
+    }
+  },
+  "waterloo": {
+    "name": "Waterloo, Ontario",
+    "coordinates": [
+      -80.51639,
+      43.4668
+    ],
+    "source": {
+      "title": "GeoNames · Waterloo",
+      "url": "https://www.geonames.org/6176823/"
+    }
+  },
+  "atlanta": {
+    "name": "Atlanta",
+    "coordinates": [
+      -84.38798,
+      33.749
+    ],
+    "source": {
+      "title": "GeoNames · Atlanta",
+      "url": "https://www.geonames.org/4180439/"
+    }
+  },
+  "uruk": {
+    "name": "Uruk region",
+    "coordinates": [
+      45.2944,
+      31.33198
+    ],
+    "source": {
+      "title": "GeoNames · As Samawah",
+      "url": "https://www.geonames.org/98530/"
+    }
+  },
+  "mesopotamia": {
+    "name": "Southern Mesopotamia",
+    "coordinates": [
+      46.25726,
+      31.05799
+    ],
+    "source": {
+      "title": "GeoNames · Nasiriyah",
+      "url": "https://www.geonames.org/98854/"
+    }
+  },
+  "leipzig": {
+    "name": "Leipzig",
+    "coordinates": [
+      12.37129,
+      51.33962
+    ],
+    "source": {
+      "title": "GeoNames · Leipzig",
+      "url": "https://www.geonames.org/2879139/"
+    }
+  },
+  "kaliningrad": {
+    "name": "Königsberg (Kaliningrad)",
+    "coordinates": [
+      20.51102,
+      54.70639
+    ],
+    "source": {
+      "title": "GeoNames · Kaliningrad",
+      "url": "https://www.geonames.org/554234/"
+    }
+  },
+  "seoul": {
+    "name": "Seoul",
+    "coordinates": [
+      126.9784,
+      37.566
+    ],
+    "source": {
+      "title": "GeoNames · Seoul",
+      "url": "https://www.geonames.org/1835848/"
+    }
+  },
+  "stanford": {
+    "name": "Stanford, California",
+    "coordinates": [
+      -122.16608,
+      37.42411
+    ],
+    "source": {
+      "title": "GeoNames · Stanford",
+      "url": "https://www.geonames.org/5398563/"
+    }
+  }
+}

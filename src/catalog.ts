@@ -1,0 +1,136 @@
+import { mac, person, work } from './catalog-builders'
+import { people } from './people'
+import rawPlaces from './places.json'
+import { extent, overlaps, range, type Entity, type Kind, type Place, type Relationship, type YearRange } from './schema'
+import { manuscript, works } from './works'
+
+export const places = rawPlaces as Record<string, Place>
+export const initialId = 'al-khwarizmi'
+const scholarSource = mac('Biographies/Al-Khwarizmi', 'Al-Khwarizmi')
+const scholar: Entity = {
+  id: initialId, name: 'Al-Khwarizmi', aliases: ['Muḥammad ibn Mūsā al-Khwārizmī', 'Algoritmi'],
+  kind: 'person', disciplines: ['mathematics'], branches: ['Algebra', 'Arithmetic', 'Trigonometry'],
+  dates: [{ role: 'lifespan', range: range(780, 850), precision: 'circa', source: scholarSource }],
+  places: [{ place: 'baghdad', role: 'worked', date: range(813, 833), precision: 'city', source: scholarSource,
+    note: 'Baghdad represents his scholarly work under Abbasid patronage.' }],
+  subtitle: 'Mathematician of the Abbasid era',
+  context: 'Working in Abbasid Baghdad, Al-Khwarizmi wrote on arithmetic, algebra, astronomy and geography. His treatise on equation solving gave systematic methods for reducing linear and quadratic problems.',
+  significance: 'Algebra takes its name from al-jabr in the title of his treatise. A Latin form of his name gave rise to the word algorithm.',
+  attributionNote: 'His birthplace and the dates of his life are uncertain.',
+  notation: 'x^2 + 10x = 39',
+  image: { src: 'al-jabr.jpg', alt: 'A later Arabic manuscript of Al-Khwarizmi’s algebra', source: manuscript },
+  sources: [scholarSource, mac('HistTopics/Arabic_mathematics', 'Arabic mathematics')],
+  featured: true,
+}
+
+const ancientRegions = new Set(['ahmes', 'thales', 'aryabhata', 'madhava'])
+const biographical = people.filter(row => row[0] !== 'du-bois').map(row => {
+  const entry = person(row)
+  if (ancientRegions.has(entry.id)) {
+    entry.places = entry.places.map(place => ({ ...place, precision: 'region',
+      note: 'The marker gives the approximate region associated with this figure.' }))
+  }
+  if (entry.id === 'leibniz') {
+    entry.places.push({ place: 'paris', role: 'worked', date: range(1672, 1676), precision: 'city',
+      source: entry.sources[0], note: 'Leibniz worked on the calculus during his years in Paris.' })
+  }
+  return entry
+})
+
+export const entities: Entity[] = [
+  scholar, ...biographical, ...works.map(work),
+  {
+    id: 'mirzakhani', name: 'Maryam Mirzakhani', kind: 'person', disciplines: ['mathematics'],
+    branches: ['Geometry', 'Topology'], dates: [{ role: 'lifespan', range: range(1977, 2017), precision: 'range' }],
+    places: [{ place: 'stanford', role: 'worked', precision: 'city', date: range(2008, 2017) }],
+    context: 'Mirzakhani studied the geometry of surfaces and the dynamics of their moduli spaces. She became the first woman awarded the Fields Medal in 2014.',
+    sources: [mac('Biographies/Mirzakhani', 'Maryam Mirzakhani'), {
+      title: 'Fields Medal announcement · Stanford University',
+      url: 'https://news.stanford.edu/stories/2014/08/stanfords-maryam-mirzakhani-wins-fields-medal',
+    }], featured: true,
+  },
+]
+const exhibit = entities.find(entry => entry.id === 'dubois-charts')
+exhibit?.places.push({ place: 'atlanta', role: 'worked', precision: 'city', date: range(1900), source: {
+  title: 'Creation of the charts · Library of Congress',
+  url: 'https://blogs.loc.gov/picturethis/2020/04/african-americans-at-the-turn-of-the-20th-century-a-graphic-visualization/',
+}, note: 'Atlanta University was the site of preparation. The charts were exhibited in Paris.' })
+
+export const entityById = Object.fromEntries(entities.map(entity => [entity.id, entity])) as Record<string, Entity>
+const edge = (from: string, type: Relationship['type'], to: string, sourceId = from): Relationship =>
+  ({ from, type, to, source: entityById[sourceId].sources[0] })
+
+export const relationships: Relationship[] = [
+  edge('al-jabr', 'written by', initialId),
+  edge(initialId, 'worked at', 'house-wisdom'),
+  edge('thabit', 'related to', 'house-wisdom'),
+  edge('al-kindi', 'related to', 'house-wisdom'),
+  edge('rhind', 'written by', 'ahmes'),
+  edge('elements', 'written by', 'euclid'),
+  edge('archimedes-pi', 'discovered by', 'archimedes'),
+  edge('almagest', 'written by', 'ptolemy'),
+  edge('liu-commentary', 'written by', 'liu-hui'),
+  edge('liu-commentary', 'depends on', 'nine-chapters'),
+  edge('aryabhatiya', 'written by', 'aryabhata'),
+  edge('zero-rules', 'related to', 'brahmagupta'),
+  edge('amicable', 'proved by', 'thabit'),
+  edge('khayyam-cubics', 'written by', 'omar-khayyam'),
+  edge('liber-abaci', 'written by', 'fibonacci'),
+  edge('nasir-al-din', 'worked at', 'maragha'),
+  edge('jade-mirror', 'written by', 'zhu'),
+  edge('kerala-series', 'discovered by', 'madhava'),
+  edge('al-kashi', 'worked at', 'samarkand-observatory'),
+  edge('summa', 'written by', 'pacioli'),
+  edge('ars-magna', 'written by', 'cardano'),
+  edge('ars-magna', 'influenced by', 'tartaglia'),
+  edge('decimal-fractions', 'written by', 'stevin'),
+  edge('logarithms', 'written by', 'napier'),
+  edge('la-geometrie', 'written by', 'descartes'),
+  edge('pascal', 'collaborated with', 'fermat'),
+  edge('pascal-fermat', 'related to', 'pascal'),
+  edge('pascal-fermat', 'related to', 'fermat'),
+  edge('differentials', 'written by', 'leibniz'),
+  edge('principia', 'written by', 'newton'),
+  edge('bridges', 'discovered by', 'euler'),
+  edge('disquisitiones', 'written by', 'gauss'),
+  edge('analytical-notes', 'written by', 'lovelace'),
+  edge('riemann-hypothesis', 'related to', 'riemann', 'riemann'),
+  edge('hilbert-problems', 'related to', 'hilbert'),
+  edge('poincare-conjecture', 'related to', 'poincare', 'poincare'),
+  edge('noether-theorem', 'proved by', 'noether'),
+  edge('hardy', 'collaborated with', 'ramanujan'),
+  edge('incompleteness', 'proved by', 'godel'),
+  edge('computable-numbers', 'written by', 'turing'),
+  edge('weil', 'worked at', 'institute-advanced-study'),
+  edge('fermat-proof', 'related to', 'fermat'),
+  edge('ricci-flow', 'related to', 'poincare-conjecture'),
+  edge('mirzakhani-medal', 'related to', 'mirzakhani'),
+  edge('al-jabr', 'influenced by', 'elements', 'al-jabr'),
+]
+
+export type Filters = { branch: string; kind: Kind | ''; discipline: string }
+export const filtersDefault: Filters = { branch: '', kind: '', discipline: 'mathematics' }
+export type Mode = 'period' | 'cumulative'
+
+export function matchesFilter(entry: Entity, filters: Filters) {
+  return entry.disciplines.includes(filters.discipline) &&
+    (!filters.kind || entry.kind === filters.kind) &&
+    (!filters.branch || entry.branches.includes(filters.branch))
+}
+
+export function visibleIn(value: YearRange, selection: YearRange | null, mode: Mode) {
+  return !selection || overlaps(value, mode === 'period' ? selection : [extent[0], selection[1]])
+}
+
+export function relatedTo(id: string) {
+  return relationships.filter(edge => edge.from === id || edge.to === id).map(edge => ({
+    ...edge, entity: entityById[edge.from === id ? edge.to : edge.from], incoming: edge.to === id,
+  }))
+}
+
+export const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+export const searchable = entities.map(entity => ({
+  entity, terms: normalize([entity.name, ...(entity.aliases ?? []), ...entity.branches,
+    ...entity.places.map(place => places[place.place]?.name)].join(' ')),
+}))
+
