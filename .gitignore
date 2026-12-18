@@ -2,6 +2,6 @@
 /dist/
 /.tools/
 /.artifacts/
-/data/
-/Venezuela Exports/
+/playwright-report/
+/test-results/
 *.log

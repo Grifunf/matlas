@@ -1,0 +1,241 @@
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync } from 'node:fs'
+import { once } from 'node:events'
+import { fileURLToPath } from 'node:url'
+import { chromium, expect } from '@playwright/test'
+import { createServer } from 'vite'
+import { fetchCandidates } from './import-wikidata.mjs'
+
+const artifacts = new URL('../.artifacts/', import.meta.url)
+mkdirSync(artifacts, { recursive: true })
+
+async function verifyCatalogue() {
+  const vite = await createServer({
+    server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] },
+  })
+  try {
+    const { entities, places, relationships, visibleIn } = await vite.ssrLoadModule('/src/catalog.ts')
+    const { extent, formatRange, formatYear, range } = await vite.ssrLoadModule('/src/schema.ts')
+    const ids = new Set(entities.map(record => record.id))
+    assert.equal(ids.size, entities.length, 'Entity identifiers are unique')
+    assert.ok(entities.length >= 100, 'The catalogue contains at least 100 records')
+    assert.equal(formatYear(0), '1 BCE')
+    assert.equal(formatYear(1), '1 CE')
+    assert.equal(formatRange(range(-1, 1)), '1 BCE – 1 CE')
+    assert.equal(visibleIn(range(-300), range(1000), 'cumulative'), true)
+    assert.equal(visibleIn(range(-300), range(1000), 'period'), false)
+    const validSource = source => Boolean(source.title) && new URL(source.url).protocol === 'https:'
+    for (const [id, place] of Object.entries(places)) {
+      assert.equal(place.coordinates.length, 2, id)
+      const [longitude, latitude] = place.coordinates
+      assert.ok(Math.abs(longitude) <= 180 && Math.abs(latitude) <= 90, id)
+      assert.ok(validSource(place.source), id)
+    }
+    for (const record of entities) {
+      assert.ok(record.name && record.context && record.dates.length && record.sources.length, record.id)
+      assert.ok(record.sources.every(validSource), record.id)
+      for (const date of record.dates) {
+        const [start, end] = date.range
+        assert.ok(Number.isInteger(start) && Number.isInteger(end) &&
+          start >= extent[0] && end <= extent[1] && start <= end, record.id)
+      }
+      for (const assertion of record.places) assert.ok(places[assertion.place], record.id)
+    }
+    for (const link of relationships) {
+      assert.ok(ids.has(link.from) && ids.has(link.to) && validSource(link.source), link.from + ' → ' + link.to)
+    }
+    console.log(`Catalogue verified (${entities.length} records, ${Object.keys(places).length} places, ${relationships.length} relationships).`)
+  } finally {
+    await vite.close()
+  }
+}
+
+async function startServer() {
+  const child = spawn(process.execPath, ['scripts/serve.mjs'], {
+    env: { ...process.env, ATLAS_HOST: '127.0.0.1', ATLAS_PORT: '0' },
+    stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true,
+  })
+  const serverUrl = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Timed out waiting for the production server')), 10000)
+    child.on('error', error => { clearTimeout(timer); reject(error) })
+    child.on('exit', code => { clearTimeout(timer); reject(new Error(`Production server exited with code ${code}`)) })
+    child.stdout.on('data', chunk => {
+      const match = /http:\/\/127\.0\.0\.1:\d+/.exec(chunk.toString())
+      if (match) { clearTimeout(timer); resolve(match[0]) }
+    })
+  })
+  try {
+    return { child, url: await serverUrl }
+  } catch (error) {
+    child.kill()
+    throw error
+  }
+}
+
+async function verifyHttp(url) {
+  const home = await fetch(url)
+  assert.equal(home.status, 200)
+  assert.match(await home.text(), /<title>Matlas/)
+  assert.match(home.headers.get('content-security-policy'), /frame-ancestors 'none'/)
+  assert.equal(home.headers.get('x-content-type-options'), 'nosniff')
+  const health = await fetch(url + '/healthz')
+  assert.equal(await health.text(), 'ok')
+  assert.equal((await fetch(url + '/land.geojson', { method: 'HEAD' })).headers.get('content-type'), 'application/geo+json')
+  assert.equal((await fetch(url + '/matlas.png', { method: 'HEAD' })).headers.get('content-type'), 'image/png')
+  assert.equal((await fetch(url + '/package.json')).status, 404)
+  assert.equal((await fetch(url + '/%2e%2e%5cpackage.json')).status, 404)
+  assert.equal((await fetch(url + '/', { method: 'POST' })).status, 405)
+  console.log('Production server, local assets, health route, and request restrictions verified.')
+}
+
+async function verifyImport() {
+  const claims = {
+    P569: [{ id: 'Q9038$test', rank: 'normal', mainsnak: {
+      snaktype: 'value', datavalue: { value: { time: '+0780-00-00T00:00:00Z', precision: 9 } },
+    }, references: [{ hash: 'test-reference' }] }],
+  }
+  const fixture = { id: 'Q9038', labels: { en: { value: 'Al-Khwarizmi' } }, claims, lastrevid: 123 }
+  const candidate = await fetchCandidates(['Q9038', 'Q9038'], 'maintainer@example.invalid', async (url, options) => {
+    const request = new URL(url)
+    assert.equal(request.hostname, 'www.wikidata.org')
+    assert.equal(request.searchParams.get('ids'), 'Q9038')
+    assert.equal(request.searchParams.get('maxlag'), '5')
+    assert.match(options.headers['User-Agent'], /^Matlas/)
+    return Response.json({ entities: { Q9038: fixture } })
+  })
+  assert.equal(candidate[0].provenance.revision, 123)
+  assert.equal(candidate[0].statements.birthDate[0].value.precision, 9)
+  assert.equal(candidate[0].statements.birthDate[0].references[0].hash, 'test-reference')
+  await assert.rejects(() => fetchCandidates(['certainly-not-an-id'], 'maintainer@example.invalid'), /item IDs/)
+  console.log('Wikidata import request and provenance mapping verified with a fixture.')
+}
+
+async function verifyBrowser(url) {
+  const channel = process.env.ATLAS_BROWSER_CHANNEL ??
+    (process.platform === 'win32' && !existsSync(chromium.executablePath()) ? 'msedge' : undefined)
+  const browser = await chromium.launch({
+    channel, headless: true, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+  })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('response', response => {
+    if (response.status() >= 400 && new URL(response.url()).pathname !== '/favicon.ico') {
+      errors.push(response.status() + ' ' + response.url())
+    }
+  })
+  page.on('console', message => {
+    if (message.type() === 'error' && !message.text().includes('favicon.ico')) errors.push(message.text())
+  })
+  const checkSelected = name => expect(page.getByRole('complementary', { name: 'Selected record' })
+    .getByRole('heading', { name, exact: true })).toBeVisible()
+  const search = page.getByRole('combobox', { name: 'Search the atlas' })
+  const dateRange = page.locator('.timeline-name > span')
+  const count = page.locator('.map-count')
+  const map = page.getByRole('region', { name: 'World map' })
+  const snapshot = name => page.screenshot({ path: fileURLToPath(new URL(name + '.png', artifacts)) })
+  async function searchFor(query, label) {
+    await search.fill(query)
+    await page.getByRole('option', { name: new RegExp(label, 'i') }).first().click()
+    await checkSelected(label)
+  }
+  try {
+    await page.goto(url)
+    await expect(page.getByRole('heading', { name: 'Matlas', exact: true })).toBeVisible()
+    await checkSelected('Al-Khwarizmi')
+    await expect(map.locator('.maplibregl-canvas')).toBeVisible()
+    await expect(map.locator('.cluster-number').first()).toBeVisible({ timeout: 15000 })
+    await expect(map.getByRole('button', { name: /Baghdad Al-Khwarizmi/ })).toBeVisible()
+    await expect(count).toHaveText(/\d+ mapped records/)
+    await snapshot('matlas-desktop')
+
+    await map.getByRole('button', { name: 'Map layers' }).click()
+    await page.getByRole('radio', { name: 'Modern borders' }).check()
+    await expect(page.getByRole('radio', { name: 'Modern borders' })).toBeChecked()
+    await map.getByRole('button', { name: 'Map layers' }).click()
+    const clusters = map.locator('.cluster-number')
+    const initialClusters = await clusters.allTextContents()
+    const largest = initialClusters.indexOf(String(Math.max(...initialClusters.map(Number))))
+    const firstCluster = await clusters.nth(largest).boundingBox()
+    assert.ok(firstCluster)
+    await page.mouse.click(firstCluster.x + firstCluster.width / 2, firstCluster.y + firstCluster.height / 2)
+    await expect.poll(async () => {
+      const current = await clusters.allTextContents()
+      return (await map.locator('.map-choices').count()) > 0 || current.join(',') !== initialClusters.join(',')
+    }).toBe(true)
+
+    await searchFor('al jabr', 'The Compendious Book on Calculation')
+    await expect(page.locator('.notation .katex')).toBeVisible()
+    await page.getByRole('button', { name: /Al-Khwarizmi written by/ }).click()
+    await checkSelected('Al-Khwarizmi')
+
+    await page.getByRole('button', { name: 'Zoom in timeline' }).click()
+    await expect(dateRange).not.toHaveText('3200 BCE – 2025 CE')
+    const beforePan = await dateRange.innerText()
+    await page.getByRole('button', { name: 'Pan timeline later' }).click()
+    await expect(dateRange).not.toHaveText(beforePan)
+    await page.getByRole('button', { name: 'Full timeline' }).click()
+    await expect(dateRange).toHaveText('3200 BCE – 2025 CE')
+
+    await page.getByRole('combobox', { name: 'Historical period' }).selectOption('modern')
+    await expect(dateRange).toHaveText('1900–2025 CE')
+    await page.getByRole('button', { name: 'Select dates' }).click()
+    await page.getByRole('textbox', { name: 'From' }).fill('0')
+    await page.getByRole('button', { name: 'Apply' }).click()
+    await expect(page.getByRole('alert')).toContainText('3200 BCE')
+    await page.getByRole('textbox', { name: 'From' }).fill('-1700')
+    await page.getByRole('textbox', { name: 'To' }).fill('-1600')
+    await page.getByRole('button', { name: 'Apply' }).click()
+    await expect(page.getByRole('button', { name: '1700–1600 BCE' })).toBeVisible()
+    const periodCount = Number((await count.innerText()).split(' ')[0])
+    await page.getByRole('combobox', { name: 'Timeline display mode' }).selectOption('cumulative')
+    await expect.poll(async () => Number((await count.innerText()).split(' ')[0])).toBeGreaterThan(periodCount)
+
+    await page.getByRole('button', { name: 'Reset view' }).click()
+    await page.getByRole('combobox', { name: 'Mathematical branch' }).selectOption('Topology')
+    await page.getByRole('combobox', { name: 'Object type' }).selectOption('person')
+    await expect(count).toHaveText('2 mapped records')
+    await page.locator('.timeline-item[aria-label="Henri Poincaré"]').click()
+    await checkSelected('Henri Poincaré')
+    await expect(map.getByRole('button', { name: /Paris Henri Poincaré/ })).toBeVisible({ timeout: 8000 })
+
+    await page.getByRole('button', { name: 'Close record' }).click()
+    await expect(page.getByRole('complementary', { name: 'Selected record' })).toHaveCount(0)
+    await expect.poll(async () => {
+      const canvas = await map.locator('.maplibregl-canvas').boundingBox()
+      await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2)
+      return map.locator('.map-hover').textContent({ timeout: 500 }).catch(() => '')
+    }).toBe('Henri Poincaré')
+    await page.mouse.down()
+    await page.mouse.up()
+    await checkSelected('Henri Poincaré')
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    await checkSelected('Al-Khwarizmi')
+    await expect(map.locator('.cluster-number').first()).toBeVisible({ timeout: 15000 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
+    await snapshot('matlas-mobile')
+    assert.deepEqual(errors, [], 'Browser emitted no errors')
+    console.log('Desktop and mobile browser checks passed.')
+  } catch (error) {
+    await snapshot('matlas-test-failure').catch(() => undefined)
+    throw error
+  } finally {
+    await browser.close()
+  }
+}
+
+await verifyCatalogue()
+await verifyImport()
+const { child, url } = await startServer()
+try {
+  await verifyHttp(url)
+  await verifyBrowser(url)
+} finally {
+  const exited = once(child, 'exit')
+  child.kill()
+  await exited
+}
+

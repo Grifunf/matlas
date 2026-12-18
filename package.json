@@ -1,5 +1,5 @@
 {
-  "name": "mathematics-atlas",
+  "name": "matlas",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,28 +7,32 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "verify": "node scripts/verify.mjs"
+    "start": "node scripts/serve.mjs",
+    "test": "npm run build && node scripts/verify.mjs",
+    "verify": "node scripts/verify.mjs",
+    "package:windows": "npm run build && node scripts/package-windows.mjs",
+    "import:wikidata": "node scripts/import-wikidata.mjs"
   },
   "dependencies": {
+    "d3-scale": "^4.0.2",
+    "d3-selection": "^3.0.0",
+    "d3-zoom": "^3.0.0",
+    "katex": "^0.19.1",
+    "lucide-react": "^0.511.0",
+    "maplibre-gl": "^5.6.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "maplibre-gl": "^5.6.1",
-    "d3-scale": "^4.0.2",
-    "d3-zoom": "^3.0.0",
-    "d3-selection": "^3.0.0",
-    "zustand": "^5.0.5",
-    "katex": "^0.16.22",
-    "lucide-react": "^0.511.0"
+    "zustand": "^5.0.5"
   },
   "devDependencies": {
-    "vite": "^6.3.5",
-    "typescript": "^5.8.3",
-    "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0",
+    "@playwright/test": "^1.52.0",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-selection": "^3.0.11",
     "@types/d3-zoom": "^3.0.8",
     "@types/geojson": "^7946.0.16",
-    "@playwright/test": "^1.52.0"
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }

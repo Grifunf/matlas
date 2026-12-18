@@ -1,0 +1,82 @@
+import { createReadStream, statSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { extname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const directory = fileURLToPath(new URL('../dist', import.meta.url))
+const host = process.env.ATLAS_HOST ?? '127.0.0.1'
+const port = Number(process.env.ATLAS_PORT ?? 4173)
+const headers = {
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  'Referrer-Policy': 'no-referrer',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+}
+const contentTypes = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8', '.json': 'application/json',
+  '.geojson': 'application/geo+json', '.webp': 'image/webp',
+  '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.png': 'image/png',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.ttf': 'font/ttf',
+  '.txt': 'text/plain; charset=utf-8',
+}
+
+function respond(request, response, status, message, extra = {}) {
+  response.writeHead(status, { ...headers, 'Content-Type': 'text/plain; charset=utf-8', ...extra })
+  response.end(request.method === 'HEAD' ? undefined : message)
+}
+
+if (!statSync(resolve(directory, 'index.html'), { throwIfNoEntry: false })?.isFile()) {
+  console.error('Atlas build is missing. Run npm run build before starting the server.')
+  process.exit(1)
+}
+
+const server = createServer((request, response) => {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    respond(request, response, 405, 'Method not allowed', { Allow: 'GET, HEAD' })
+    return
+  }
+
+  let pathname
+  try {
+    pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+  } catch {
+    respond(request, response, 400, 'Invalid URL')
+    return
+  }
+  if (pathname === '/healthz') {
+    respond(request, response, 200, 'ok')
+    return
+  }
+  if (pathname.includes('\\') || pathname.includes('\0') || pathname.split('/').some(part => part.startsWith('.'))) {
+    respond(request, response, 404, 'Not found')
+    return
+  }
+
+  const file = resolve(directory, pathname === '/' ? 'index.html' : '.' + pathname)
+  if (!file.startsWith(directory + sep)) {
+    respond(request, response, 404, 'Not found')
+    return
+  }
+  const stat = statSync(file, { throwIfNoEntry: false })
+  const contentType = contentTypes[extname(file)]
+  if (!stat?.isFile() || !contentType) {
+    respond(request, response, 404, 'Not found')
+    return
+  }
+
+  const cache = pathname.startsWith('/assets/') && !pathname.endsWith('.html')
+    ? 'public, max-age=31536000, immutable' : 'no-cache'
+  response.writeHead(200, {
+    ...headers, 'Content-Type': contentType, 'Content-Length': stat.size, 'Cache-Control': cache,
+  })
+  if (request.method === 'HEAD') response.end()
+  else createReadStream(file).on('error', () => response.destroy()).pipe(response)
+})
+server.listen(port, host, () => {
+  const address = server.address()
+  const displayHost = host.includes(':') ? '[' + host + ']' : host
+  console.log(`Matlas is available at http://${displayHost}:${address.port}`)
+})
+
