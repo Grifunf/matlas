@@ -178,6 +178,27 @@ async function verifyBrowser(url) {
     await page.getByRole('button', { name: 'Full timeline' }).click()
     await expect(dateRange).toHaveText('3200 BCE – 2025 CE')
 
+    const chart = await page.getByLabel('Time chart').boundingBox()
+    assert.ok(chart)
+    const startX = chart.x + chart.width * .42
+    const trackY = chart.y + 113
+    await page.mouse.move(startX, trackY)
+    await page.mouse.wheel(0, -350)
+    await expect(dateRange).not.toHaveText('3200 BCE – 2025 CE')
+    const wheelRange = await dateRange.innerText()
+    await page.mouse.down()
+    await page.mouse.move(chart.x + chart.width * .60, trackY, { steps: 10 })
+    await page.mouse.up()
+    await expect(dateRange).not.toHaveText(wheelRange)
+    await page.getByRole('button', { name: 'Full timeline' }).click()
+    await page.getByRole('button', { name: 'Select dates' }).click()
+    await page.mouse.move(chart.x + chart.width * .27, trackY)
+    await page.mouse.down()
+    await page.mouse.move(chart.x + chart.width * .44, trackY, { steps: 8 })
+    await page.mouse.up()
+    await expect(page.getByRole('combobox', { name: 'Historical period' })).toHaveValue('custom')
+    await expect(page.locator('.selection-band')).toBeVisible()
+
     await page.getByRole('combobox', { name: 'Historical period' }).selectOption('modern')
     await expect(dateRange).toHaveText('1900–2025 CE')
     await page.getByRole('button', { name: 'Select dates' }).click()

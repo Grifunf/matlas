@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { scaleLinear } from 'd3-scale'
 import { select as d3Select } from 'd3-selection'
-import { zoom, zoomIdentity } from 'd3-zoom'
+import { zoom, zoomIdentity, zoomTransform } from 'd3-zoom'
 import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Telescope, X } from 'lucide-react'
 import { entities, matchesFilter, visibleIn } from './catalog'
 import { eras, extent, formatDate, formatRange, formatYear, markerColor, overlaps, year, type DateAssertion, type Entity, type YearRange } from './schema'
@@ -68,6 +68,7 @@ export function Timeline() {
   const x = useMemo(() => scaleLinear().domain(domain).range([12, width - 12]), [domain, width])
   const base = useMemo(() => scaleLinear().domain(extent).range([12, width - 12]), [width])
   const behaviorRef = useRef<ReturnType<typeof zoom<SVGSVGElement, unknown>> | null>(null)
+  const syncingTransform = useRef(false)
   const span = domain[1] - domain[0]
 
   useEffect(() => {
@@ -91,7 +92,7 @@ export function Timeline() {
         return !event.button
       })
       .on('zoom', event => {
-        if (!event.sourceEvent) return
+        if (!event.sourceEvent || syncingTransform.current) return
         setDomain(event.transform.rescaleX(base).domain() as YearRange)
         setExpanded([])
       })
@@ -107,7 +108,15 @@ export function Timeline() {
   useEffect(() => {
     if (!svgRef.current || !behaviorRef.current) return
     const k = FULL_SPAN / span
-    d3Select(svgRef.current).call(behaviorRef.current.transform, zoomIdentity.translate(12 - base(domain[0]) * k, 0).scale(k))
+    const offset = 12 - base(domain[0]) * k
+    const current = zoomTransform(svgRef.current)
+    if (Math.abs(current.k - k) < 1e-8 && Math.abs(current.x - offset) < 1e-8) return
+    syncingTransform.current = true
+    try {
+      d3Select(svgRef.current).call(behaviorRef.current.transform, zoomIdentity.translate(offset, 0).scale(k))
+    } finally {
+      syncingTransform.current = false
+    }
   }, [base, domain, span, picking])
 
   useEffect(() => {
@@ -245,7 +254,7 @@ export function Timeline() {
             }
           }}>
             <title>{era.name} · {formatRange(era.range)}</title>
-            <rect x={left} y="0" height={AXIS} width={right - left} fill={era.color} fillOpacity=".095"/>
+            <rect x={left} y="0" height={AXIS} width={right - left} fill={era.color} fillOpacity=".095" pointerEvents="none"/>
             <rect x={left} y="0" height="23" width={right - left} fill={era.color} fillOpacity=".15"/>
             <line x1={left} x2={right} y1="0.5" y2="0.5" stroke={era.color} strokeOpacity=".7"/>
             {right - left > Math.max(50, era.short.length * 5.7 + 10) &&
