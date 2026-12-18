@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "node scripts/check-release.mjs --public && tsc --noEmit && vite build && node scripts/check-release.mjs",
     "preview": "vite preview",
     "start": "node scripts/serve.mjs",
     "test": "npm run build && node scripts/verify.mjs",
     "verify": "node scripts/verify.mjs",
+    "check:history": "node scripts/check-release.mjs --history",
     "package:windows": "npm run build && node scripts/package-windows.mjs",
     "import:wikidata": "node scripts/import-wikidata.mjs"
   },

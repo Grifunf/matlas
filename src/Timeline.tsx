@@ -3,12 +3,13 @@ import { scaleLinear } from 'd3-scale'
 import { select as d3Select } from 'd3-selection'
 import { zoom, zoomIdentity, zoomTransform } from 'd3-zoom'
 import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Telescope, X } from 'lucide-react'
+import { spotlight } from './spotlights'
 import { entities, matchesFilter, visibleIn } from './catalog'
 import { eras, extent, formatDate, formatRange, formatYear, markerColor, overlaps, year, type DateAssertion, type Entity, type YearRange } from './schema'
 import { useAtlas, zoomDomain } from './store'
 
 type Item = { entity: Entity; date: DateAssertion; index: number; x: number; end: number }
-type Group = { x: number; y: number; end: number; right: number; items: Item[]; label?: string }
+type Group = { x: number; y: number; end: number; left: number; right: number; items: Item[]; label?: string; labelBefore?: boolean }
 
 const H = 150
 const AXIS = 122
@@ -21,32 +22,38 @@ function pack(items: Item[], width: number, selectedId: string | null, fullView:
   const lanes = [40, 61, 82, 103]
   const sortByPriority = (a: Item, b: Item) =>
     Number(b.entity.id === selectedId) - Number(a.entity.id === selectedId) ||
+    Number(!!spotlight(b.entity.id)) - Number(!!spotlight(a.entity.id)) ||
     Number(!!b.entity.featured) - Number(!!a.entity.featured) || dateOf(a) - dateOf(b)
   for (const item of [...items].sort(sortByPriority)) {
     const x = Math.max(12, Math.min(width - 12, item.x))
     const end = Math.max(12, Math.min(width - 12, item.end))
-    const name = item.entity.name.length > 23 ? item.entity.name.slice(0, 22) + '…' : item.entity.name
+    const display = spotlight(item.entity.id)?.name ?? item.entity.name
+    const name = display.length > 23 ? display.slice(0, 22) + '…' : display
     const labelWidth = name.length * 5.8 + 14
-    const wantsLabel = item.entity.id === selectedId || (item.entity.featured && width > 580) || (!fullView && items.length < 20)
-    const clearLane = (edge: number) => lanes.find(lane => groups.every(group =>
-      group.y !== lane || edge + 10 < group.x || x - 11 > group.right))
-    const labelEdge = Math.max(end, x + labelWidth)
-    const labelLane = wantsLabel && labelEdge <= width - 12 ? clearLane(labelEdge) : undefined
-    const available = labelLane ?? clearLane(end)
+    const wantsLabel = item.entity.id === selectedId || !!spotlight(item.entity.id) ||
+      (item.entity.featured && width > 790) || (!fullView && items.length < 20)
+    const clearLane = (left: number, right: number) => lanes.find(lane => groups.every(group =>
+      group.y !== lane || right + 10 < group.left || left - 11 > group.right))
+    const labelBefore = x + labelWidth > width - 12
+    const left = labelBefore ? x - labelWidth : x
+    const right = labelBefore ? end : Math.max(end, x + labelWidth)
+    const labelLane = wantsLabel && left >= 12 ? clearLane(left, right) : undefined
+    const available = labelLane ?? clearLane(x, end)
     if (available !== undefined) {
       const label = labelLane !== undefined ? name : undefined
-      groups.push({ x, end, right: label ? labelEdge : end, y: available, items: [item], label })
+      groups.push({ x, end, left: label ? left : x, right: label ? right : end, y: available, items: [item], label, labelBefore })
     } else {
-      const byDistance = [...groups].filter(group => group.items[0].entity.id !== selectedId)
+      const byDistance = [...groups].filter(group => group.items[0].entity.id !== selectedId && !spotlight(group.items[0].entity.id))
         .sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))
       const target = byDistance[0]
       if (target) {
         target.items.push(item)
         target.label = undefined
         target.end = target.x
+        target.left = target.x
         target.right = target.x
       } else {
-        groups.push({ x, end, right: end, y: lanes[lanes.length - 1], items: [item] })
+        groups.push({ x, end, left: x, right: end, y: lanes[lanes.length - 1], items: [item] })
       }
     }
   }
@@ -265,31 +272,33 @@ export function Timeline() {
           <line x1={x(tick)} x2={x(tick)} y1="23" y2={AXIS + 5}/>
           <text x={Math.max(28, Math.min(width - 28, x(tick)))} y="144" textAnchor="middle">{formatYear(tick)}</text>
         </g>)}
-        <path d={`M12,${AXIS} H${width - 12}`} stroke="#47524f"/>
+        <path d={`M12,${AXIS} H${width - 12}`} stroke="#526080"/>
         {visibleRange && <rect x={Math.max(12, Math.min(width - 12, x(mode === 'period' ? visibleRange[0] : extent[0])))}
           y="0" height={AXIS} width={Math.max(2, Math.min(width - 12, x(visibleRange[1])) - Math.max(12, x(mode === 'period' ? visibleRange[0] : extent[0])))}
           className="selection-band" pointerEvents="none"/>}
         {selectedId && selectedDate >= domain[0] && selectedDate <= domain[1] && <g pointerEvents="none">
           <path d={`M${x(selectedDate)},23 V${AXIS + 6}`} className="time-cursor"/>
-          <path d={`M${x(selectedDate) - 4},${AXIS} l4,-5 l4,5 l-4,5 z`} fill="#e2b875"/>
+          <path d={`M${x(selectedDate) - 4},${AXIS} l4,-5 l4,5 l-4,5 z`} fill="#dcffa7"/>
         </g>}
         {groups.map(group => {
           const item = group.items[0]
           const active = selectedId === item.entity.id
-          const color = active ? '#f5cb86' : markerColor(item.entity.kind)
+          const highlight = !!spotlight(item.entity.id)
+          const color = active || highlight ? '#dcffa7' : markerColor(item.entity.kind)
           const count = group.items.length
           const label = count === 1 ? item.entity.name : `${count} events near ${formatYear(Math.round(dateOf(item)))}`
           const open = () => { if (!picking) count === 1 ? choose(item) : setExpanded(group.items) }
           return <g key={item.entity.id + ':' + item.index} className="timeline-item" role="button" aria-label={label} tabIndex={picking ? -1 : 0}
             onClick={open} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open() } }}>
             <title>{count === 1 ? `${label} · ${formatDate(item.date)}` : label}</title>
-            <rect x={group.x - 9} y={group.y - 9} width={Math.max(20, group.end - group.x + 18)} height="18" fill="transparent"/>
+            <rect x={group.left - 9} y={group.y - 9} width={Math.max(20, group.right - group.left + 18)} height="18" fill="transparent"/>
             {group.end > group.x + 5 && count === 1 && <line x1={group.x} x2={group.end} y1={group.y} y2={group.y}
               stroke={color} strokeOpacity={active ? 1 : .65} strokeWidth={active ? 3 : 2} />}
-            <circle cx={group.x} cy={group.y} r={count > 1 ? 8 : active ? 5 : 3.5} fill={count > 1 ? '#263734' : color}
+            <circle cx={group.x} cy={group.y} r={count > 1 ? 8 : active || highlight ? 4.5 : 3} fill={count > 1 ? '#232b4b' : color}
               stroke={color} strokeWidth={count > 1 || active ? 1 : 0}/>
-            {count > 1 && <text x={group.x} y={group.y + 3} textAnchor="middle" className="timeline-count">{count}</text>}
-            {group.label && count === 1 && <text x={group.x + 9} y={group.y + 3} className={active ? 'timeline-label selected-label' : 'timeline-label'}>
+            {count > 1 && <text x={group.x} y={group.y + 3} textAnchor="middle" className="timeline-count">···</text>}
+            {group.label && count === 1 && <text x={group.x + (group.labelBefore ? -9 : 9)} y={group.y + 3}
+              textAnchor={group.labelBefore ? 'end' : 'start'} className={active || highlight ? 'timeline-label selected-label' : 'timeline-label'}>
               {group.label}</text>}
           </g>
         })}

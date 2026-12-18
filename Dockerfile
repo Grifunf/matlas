@@ -5,6 +5,7 @@ RUN npm ci --no-fund --no-audit
 COPY index.html tsconfig.json vite.config.ts ./
 COPY src src
 COPY public public
+COPY scripts/check-release.mjs scripts/check-release.mjs
 RUN npm run build
 
 FROM node:22-alpine

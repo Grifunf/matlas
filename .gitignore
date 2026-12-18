@@ -5,3 +5,11 @@
 /playwright-report/
 /test-results/
 *.log
+.env
+.env.*
+.npmrc
+.netrc
+*.pem
+*.key
+*.pfx
+*.p12

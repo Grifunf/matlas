@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ArrowDownRight, ArrowRight, BookOpen, CalendarDays, ChevronDown, Compass, ExternalLink,
-  GitBranch, ListFilter, MapPin, RotateCcw, Search, X } from 'lucide-react'
+import { ArrowDownRight, ArrowRight, BookOpen, CalendarDays, ChevronDown, ExternalLink,
+  GitBranch, ListFilter, MapPin, Orbit, RotateCcw, Search, Sparkles, X } from 'lucide-react'
 import katex from 'katex'
-import { entityById, normalize, places, relatedTo, searchable } from './catalog'
+import { entityById, matchesFilter, normalize, places, relatedTo, searchable, visibleIn } from './catalog'
 import { branches, disciplines, eras, extent, formatDate, kinds, markerColor, type Entity, type Kind } from './schema'
 import { useAtlas } from './store'
 import { Timeline } from './Timeline'
 import { WorldMap } from './WorldMap'
+import { spotlight, spotlights } from './spotlights'
 
 function SearchBox() {
   const { select } = useAtlas()
@@ -16,7 +17,7 @@ function SearchBox() {
   const [open, setOpen] = useState(false)
   const [cursor, setCursor] = useState(-1)
   const queryTerms = normalize(query.trim()).split(/\s+/).filter(Boolean)
-  const suggestions = ['al-khwarizmi', 'rhind', 'euclid', 'brahmagupta', 'noether', 'mirzakhani']
+  const suggestions = Object.keys(spotlights)
   const results = queryTerms.length ? searchable.filter(item => queryTerms.every(term => item.terms.includes(term)))
     .sort((a, b) => Number(normalize(b.entity.name).startsWith(queryTerms[0])) - Number(normalize(a.entity.name).startsWith(queryTerms[0])))
     .slice(0, 12).map(item => item.entity) : suggestions.map(id => entityById[id])
@@ -114,29 +115,57 @@ function Toolbar() {
   </div>
 }
 
+function FeaturedFigures() {
+  const { filters, selection, mode, selectedId, select } = useAtlas()
+  const figures = Object.entries(spotlights).filter(([id]) => {
+    const entity = entityById[id]
+    return matchesFilter(entity, filters) && entity.dates.some(date => visibleIn(date.range, selection, mode))
+  })
+
+  return <section className="figures" aria-labelledby="figures-title">
+    <div className="figures-heading"><Sparkles size={16} aria-hidden="true"/><h2 id="figures-title">Featured figures</h2></div>
+    <div className="figure-list">
+      {figures.map(([id, figure]) => <button key={id} className="figure" aria-current={id === selectedId ? 'true' : undefined}
+        onClick={() => select(id, 'navigation')}>
+        <span className="figure-avatar" aria-hidden="true">
+          {figure.image ? <img src={import.meta.env.BASE_URL + figure.image} alt=""/> : figure.name.slice(0, 1)}
+        </span>
+        <span className="figure-label"><strong>{figure.name}</strong><small>{figure.contribution}</small></span>
+        <ArrowRight size={13} aria-hidden="true"/>
+      </button>)}
+      {!figures.length && <p className="figures-empty">No featured figures match these filters.</p>}
+    </div>
+  </section>
+}
+
 function Details({ entry }: { entry: Entity }) {
   const { close, select, selectedPlace, connections, toggleConnections } = useAtlas()
   const related = useMemo(() => relatedTo(entry.id), [entry.id])
   const primary = entry.places.find(assertion => assertion.place === selectedPlace) ?? entry.places[0]
   const location = primary && places[primary.place]
-  const notation = entry.notation ? katex.renderToString(entry.notation, { throwOnError: false }) : null
+  const notation = entry.notation ? katex.renderToString(entry.notation, { throwOnError: false, trust: false }) : null
+  const featured = spotlight(entry.id)
+  const image = entry.image ?? (featured?.image && featured.credit ? {
+    src: featured.image, alt: featured.credit.alt, source: featured.credit,
+  } : undefined)
   const bodyRef = useRef<HTMLDivElement>(null)
   useEffect(() => { bodyRef.current?.scrollTo(0, 0) }, [entry.id])
 
-  return <aside className="details" aria-label="Selected record">
-    <div className="details-top"><span><i style={{ background: markerColor(entry.kind) }}/>{kinds[entry.kind]}</span>
+  return <aside className="details" aria-label="Selected record" id="selected-profile" tabIndex={-1}>
+    <div className="details-top"><span>{featured ? <Sparkles size={14}/> : <i style={{ background: markerColor(entry.kind) }}/>}
+      {featured ? 'Featured mathematician' : kinds[entry.kind]}</span>
       <button className="detail-close" aria-label="Close record" title="Close record" onClick={close}><X size={18}/></button>
     </div>
     <div className="details-body" ref={bodyRef} key={entry.id}>
       <h2>{entry.name}</h2>
-      {entry.subtitle && <p className="subtitle">{entry.subtitle}</p>}
+      {(featured || entry.subtitle) && <p className="subtitle">{featured?.contribution ?? entry.subtitle}</p>}
       <div className="detail-meta">
         <span><CalendarDays size={14}/>{formatDate(entry.dates[0])}</span>
         {location && <span><MapPin size={14}/>{location.name}{primary.precision !== 'city' && ' (approx.)'}</span>}
       </div>
-      {entry.image && <figure className="detail-image">
-        <img src={import.meta.env.BASE_URL + entry.image.src} alt={entry.image.alt}/>
-        <figcaption><a href={entry.image.source.url} target="_blank" rel="noreferrer">Bodleian Libraries · MS. Huntington 214 <ExternalLink size={10}/></a></figcaption>
+      {image && <figure className={'detail-image' + (featured?.credit ? ' portrait' : '')}>
+        <img src={import.meta.env.BASE_URL + image.src} alt={image.alt}/>
+        <figcaption><a href={image.source.url} target="_blank" rel="noreferrer">{image.source.title} <ExternalLink size={10}/></a></figcaption>
       </figure>}
       <section className="detail-section">
         <h3>Historical context</h3><p>{entry.context}</p>
@@ -176,13 +205,14 @@ export function App() {
   return <div className="atlas-app">
     <header className="masthead">
       <div className="brand">
-        <div className="brand-mark"><Compass size={29} strokeWidth={1.05}/></div>
+        <div className="brand-mark"><Orbit size={26} strokeWidth={1.45}/></div>
         <div><h1>Matlas</h1><p>The history of mathematics in geography and time</p></div>
       </div>
       <SearchBox/>
     </header>
     <Toolbar/>
     <main className={entry ? 'explorer with-details' : 'explorer'}>
+      <FeaturedFigures/>
       <WorldMap/>
       {entry && <Details entry={entry}/>}
       <Timeline/>

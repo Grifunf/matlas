@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 import { createServer } from 'vite'
 import { fetchCandidates } from './import-wikidata.mjs'
+import { checkContent } from './check-release.mjs'
 
 const artifacts = new URL('../.artifacts/', import.meta.url)
 mkdirSync(artifacts, { recursive: true })
@@ -84,9 +85,18 @@ async function verifyHttp(url) {
   assert.equal((await fetch(url + '/land.geojson', { method: 'HEAD' })).headers.get('content-type'), 'application/geo+json')
   assert.equal((await fetch(url + '/matlas.png', { method: 'HEAD' })).headers.get('content-type'), 'image/png')
   assert.equal((await fetch(url + '/package.json')).status, 404)
+  assert.equal((await fetch(url + '/.env')).status, 404)
+  assert.equal((await fetch(url + '/.git/HEAD')).status, 404)
   assert.equal((await fetch(url + '/%2e%2e%5cpackage.json')).status, 404)
   assert.equal((await fetch(url + '/', { method: 'POST' })).status, 405)
   console.log('Production server, local assets, health route, and request restrictions verified.')
+}
+
+function verifyReleaseChecks() {
+  assert.equal(checkContent('public/.env.production', ''), 'Sensitive filename')
+  assert.equal(checkContent('dist/app.js', 'ghp_' + 'X'.repeat(36)), 'GitHub token')
+  assert.equal(checkContent('dist/app.js', '-----BEGIN ' + 'OPENSSH PRIVATE KEY-----'), 'Private key')
+  assert.equal(checkContent('dist/app.js', 'https://example.invalid'), undefined)
 }
 
 async function verifyImport() {
@@ -119,6 +129,13 @@ async function verifyBrowser(url) {
   })
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
   const errors = []
+  const externalRequests = new Set()
+  page.on('request', request => {
+    const target = new URL(request.url())
+    if (['http:', 'https:'].includes(target.protocol) && target.origin !== new URL(url).origin) {
+      externalRequests.add(target.origin)
+    }
+  })
   page.on('pageerror', error => errors.push(error.message))
   page.on('response', response => {
     if (response.status() >= 400 && new URL(response.url()).pathname !== '/favicon.ico') {
@@ -132,8 +149,8 @@ async function verifyBrowser(url) {
     .getByRole('heading', { name, exact: true })).toBeVisible()
   const search = page.getByRole('combobox', { name: 'Search the atlas' })
   const dateRange = page.locator('.timeline-name > span')
-  const count = page.locator('.map-count')
   const map = page.getByRole('region', { name: 'World map' })
+  const figures = page.getByRole('region', { name: 'Featured figures' })
   const snapshot = name => page.screenshot({ path: fileURLToPath(new URL(name + '.png', artifacts)) })
   async function searchFor(query, label) {
     await search.fill(query)
@@ -145,25 +162,30 @@ async function verifyBrowser(url) {
     await expect(page.getByRole('heading', { name: 'Matlas', exact: true })).toBeVisible()
     await checkSelected('Al-Khwarizmi')
     await expect(map.locator('.maplibregl-canvas')).toBeVisible()
-    await expect(map.locator('.cluster-number').first()).toBeVisible({ timeout: 15000 })
-    await expect(map.getByRole('button', { name: /Baghdad Al-Khwarizmi/ })).toBeVisible()
-    await expect(count).toHaveText(/\d+ mapped records/)
+    await expect(map.locator('.cluster-glyph').first()).toBeVisible({ timeout: 15000 })
+    await expect(map.getByRole('button', { name: /Al-Khwarizmi.*Baghdad/ })).toBeVisible()
+    await expect(map.locator('.map-featured').first()).toBeVisible()
+    await expect(figures.getByRole('button', { name: /Al-Khwarizmi/ })).toHaveAttribute('aria-current', 'true')
+    await expect(page.locator('.details-body')).toHaveCSS('animation-duration', '0s')
     await snapshot('matlas-desktop')
 
     await map.getByRole('button', { name: 'Map layers' }).click()
     await page.getByRole('radio', { name: 'Modern borders' }).check()
     await expect(page.getByRole('radio', { name: 'Modern borders' })).toBeChecked()
     await map.getByRole('button', { name: 'Map layers' }).click()
-    const clusters = map.locator('.cluster-number')
-    const initialClusters = await clusters.allTextContents()
-    const largest = initialClusters.indexOf(String(Math.max(...initialClusters.map(Number))))
-    const firstCluster = await clusters.nth(largest).boundingBox()
+    const clusters = map.locator('.cluster-glyph')
+    const clusterPositions = () => clusters.evaluateAll(items => items.map(item => item.getAttribute('style')).join('|'))
+    const initialClusters = await clusterPositions()
+    const firstCluster = await clusters.first().boundingBox()
     assert.ok(firstCluster)
-    await page.mouse.click(firstCluster.x + firstCluster.width / 2, firstCluster.y + firstCluster.height / 2)
+    await clusters.first().press('Enter')
     await expect.poll(async () => {
-      const current = await clusters.allTextContents()
-      return (await map.locator('.map-choices').count()) > 0 || current.join(',') !== initialClusters.join(',')
+      return (await map.locator('.map-choices').count()) > 0 || await clusterPositions() !== initialClusters
     }).toBe(true)
+    await figures.getByRole('button', { name: /Emmy Noether/ }).click()
+    await checkSelected('Emmy Noether')
+    await expect(page.getByRole('img', { name: /Photograph of Emmy Noether/ })).toBeVisible()
+    await expect(figures.getByRole('button', { name: /Emmy Noether/ })).toHaveAttribute('aria-current', 'true')
 
     await searchFor('al jabr', 'The Compendious Book on Calculation')
     await expect(page.locator('.notation .katex')).toBeVisible()
@@ -209,17 +231,20 @@ async function verifyBrowser(url) {
     await page.getByRole('textbox', { name: 'To' }).fill('-1600')
     await page.getByRole('button', { name: 'Apply' }).click()
     await expect(page.getByRole('button', { name: '1700–1600 BCE' })).toBeVisible()
-    const periodCount = Number((await count.innerText()).split(' ')[0])
+    await page.getByRole('button', { name: 'Full timeline' }).click()
+    const earlyRecord = page.getByRole('button', { name: /Early Mesopotamian numerals/ })
+    await expect(earlyRecord).toHaveCount(0)
     await page.getByRole('combobox', { name: 'Timeline display mode' }).selectOption('cumulative')
-    await expect.poll(async () => Number((await count.innerText()).split(' ')[0])).toBeGreaterThan(periodCount)
+    await expect(earlyRecord).toBeVisible()
 
     await page.getByRole('button', { name: 'Reset view' }).click()
     await page.getByRole('combobox', { name: 'Mathematical branch' }).selectOption('Topology')
     await page.getByRole('combobox', { name: 'Object type' }).selectOption('person')
-    await expect(count).toHaveText('2 mapped records')
+    await expect(figures.getByRole('button')).toHaveCount(1)
+    await expect(figures.getByRole('button', { name: /Maryam Mirzakhani/ })).toBeVisible()
     await page.locator('.timeline-item[aria-label="Henri Poincaré"]').click()
     await checkSelected('Henri Poincaré')
-    await expect(map.getByRole('button', { name: /Paris Henri Poincaré/ })).toBeVisible({ timeout: 8000 })
+    await expect(map.getByRole('button', { name: /Henri Poincaré.*Paris/ })).toBeVisible({ timeout: 8000 })
 
     await page.getByRole('button', { name: 'Close record' }).click()
     await expect(page.getByRole('complementary', { name: 'Selected record' })).toHaveCount(0)
@@ -235,9 +260,12 @@ async function verifyBrowser(url) {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.reload()
     await checkSelected('Al-Khwarizmi')
-    await expect(map.locator('.cluster-number').first()).toBeVisible({ timeout: 15000 })
+    await expect(map.locator('.cluster-glyph').first()).toBeVisible({ timeout: 15000 })
+    await expect(figures.getByRole('button', { name: /Al-Khwarizmi/ })).toBeVisible()
+    await expect(map.getByRole('link', { name: 'View profile' })).toHaveAttribute('href', '#selected-profile')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await snapshot('matlas-mobile')
+    assert.deepEqual([...externalRequests], [], 'The browser requested no remote resources during exploration')
     assert.deepEqual(errors, [], 'Browser emitted no errors')
     console.log('Desktop and mobile browser checks passed.')
   } catch (error) {
@@ -250,6 +278,7 @@ async function verifyBrowser(url) {
 
 await verifyCatalogue()
 await verifyImport()
+verifyReleaseChecks()
 const { child, url } = await startServer()
 try {
   await verifyHttp(url)

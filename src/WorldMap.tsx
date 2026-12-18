@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Compass, Globe2, Layers3, LocateFixed, Minus, Plus, X } from 'lucide-react'
+import { ArrowDownRight, Compass, Globe2, Layers3, LocateFixed, Minus, Plus, Sparkles, X } from 'lucide-react'
 import maplibregl, { type GeoJSONSource, type Map as AtlasMap, type StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, Point } from 'geojson'
 import { entities, entityById, matchesFilter, places, relatedTo, visibleIn } from './catalog'
 import { formatDate, kinds, markerColor, type Coordinate } from './schema'
 import { useAtlas, type BaseLayer } from './store'
+import { spotlight, spotlights } from './spotlights'
 
 const asset = (file: string) => import.meta.env.BASE_URL + file
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
@@ -37,30 +38,37 @@ const style: StyleSpecification = {
     grid: { type: 'geojson', data: grid },
     paths: { type: 'geojson', data: empty },
     markers: { type: 'geojson', data: empty, cluster: true, clusterRadius: 38, clusterMaxZoom: 7 },
+    featured: { type: 'geojson', data: empty },
   },
   layers: [
-    { id: 'water', type: 'background', paint: { 'background-color': '#cbd3c4' } },
-    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#e5d9bb' } },
-    { id: 'relief-west', type: 'raster', source: 'west', paint: { 'raster-opacity': 0.80 } },
-    { id: 'relief-east', type: 'raster', source: 'east', paint: { 'raster-opacity': 0.80 } },
-    { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#938e75', 'line-opacity': 0.55, 'line-width': 0.7 } },
-    { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#cbd3c4' } },
-    { id: 'rivers', type: 'line', source: 'rivers', paint: { 'line-color': '#8aa8a6', 'line-opacity': 0.44, 'line-width': 0.55 } },
-    { id: 'borders', type: 'line', source: 'borders', layout: { visibility: 'none' }, paint: { 'line-color': '#7e766a', 'line-width': 0.8, 'line-dasharray': [3, 2] } },
-    { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#6e786a', 'line-opacity': 0.22, 'line-width': 0.5 } },
-    { id: 'paths', type: 'line', source: 'paths', paint: { 'line-color': '#734c23', 'line-width': 2, 'line-dasharray': [2, 1.5], 'line-opacity': 0.75 } },
+    { id: 'water', type: 'background', paint: { 'background-color': '#111b33' } },
+    { id: 'land', type: 'fill', source: 'land', paint: { 'fill-color': '#293858' } },
+    { id: 'relief-west', type: 'raster', source: 'west', paint: { 'raster-opacity': 0.72, 'raster-hue-rotate': 175 } },
+    { id: 'relief-east', type: 'raster', source: 'east', paint: { 'raster-opacity': 0.72, 'raster-hue-rotate': 175 } },
+    { id: 'coast', type: 'line', source: 'land', paint: { 'line-color': '#869cc7', 'line-opacity': 0.56, 'line-width': 0.7 } },
+    { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#15233e' } },
+    { id: 'rivers', type: 'line', source: 'rivers', paint: { 'line-color': '#a0b8d7', 'line-opacity': 0.36, 'line-width': 0.55 } },
+    { id: 'borders', type: 'line', source: 'borders', layout: { visibility: 'none' }, paint: { 'line-color': '#a3a9d2', 'line-width': 0.8, 'line-dasharray': [3, 2] } },
+    { id: 'grid', type: 'line', source: 'grid', paint: { 'line-color': '#7185b3', 'line-opacity': 0.28, 'line-width': 0.55 } },
+    { id: 'paths', type: 'line', source: 'paths', paint: { 'line-color': '#c3fb8f', 'line-width': 1.8, 'line-dasharray': [2, 1.5], 'line-opacity': 0.85 } },
     { id: 'cluster-aura', type: 'circle', source: 'markers', filter: ['has', 'point_count'], paint: {
-      'circle-color': '#364c43', 'circle-opacity': 0.18,
-      'circle-radius': ['step', ['get', 'point_count'], 15, 8, 18, 30, 22],
+      'circle-color': '#9b8cff', 'circle-opacity': 0.15,
+      'circle-radius': ['step', ['get', 'point_count'], 13, 14, 16, 36, 19],
     } },
     { id: 'clusters', type: 'circle', source: 'markers', filter: ['has', 'point_count'], paint: {
-      'circle-color': '#304942', 'circle-stroke-color': '#efe1bd', 'circle-stroke-width': 1.2,
-      'circle-radius': ['step', ['get', 'point_count'], 11, 8, 14, 30, 17],
+      'circle-color': '#252e53', 'circle-stroke-color': '#a59afc', 'circle-stroke-width': 1,
+      'circle-radius': ['step', ['get', 'point_count'], 9, 14, 11, 36, 13],
     } },
     { id: 'points', type: 'circle', source: 'markers', filter: ['!', ['has', 'point_count']], paint: {
-      'circle-radius': 5.5, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#333f37',
+      'circle-radius': 4.5, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#141a31',
       'circle-stroke-width': ['case', ['==', ['get', 'approximate'], true], 1.5, 1],
       'circle-opacity': ['case', ['==', ['get', 'approximate'], true], 0.60, 1],
+    } },
+    { id: 'featured-halo', type: 'circle', source: 'featured', paint: {
+      'circle-color': '#d6fa9b', 'circle-radius': 12, 'circle-opacity': 0.18,
+    } },
+    { id: 'featured-points', type: 'circle', source: 'featured', paint: {
+      'circle-color': '#deffac', 'circle-radius': 5.5, 'circle-stroke-width': 1.5, 'circle-stroke-color': '#131b30',
     } },
   ],
 }
@@ -74,7 +82,8 @@ const labels: { name: string; coordinates: Coordinate; water?: boolean }[] = [
   { name: 'Indian Ocean', coordinates: [82, -18], water: true },
 ]
 
-const selectable = ['clusters', 'points']
+const selectable = ['featured-points', 'clusters', 'points']
+const featuredOrder = Object.keys(spotlights)
 const home: Coordinate = [15, 23]
 const homeZoom = (width: number, height: number) => Math.max(0.05, Math.min(1.15, Math.log2(Math.min(width / 480, height / 238))))
 
@@ -82,7 +91,8 @@ const layerLabels: Record<BaseLayer, string> = { terrain: 'Shaded relief', coast
 
 type Projection = {
   labels: { name: string; x: number; y: number; water?: boolean }[]
-  clusters: { count: number; x: number; y: number; key: number }[]
+  clusters: { x: number; y: number; key: number; count: number; coordinates: Coordinate }[]
+  featured: { id: string; place: string; x: number; y: number; alignLeft: boolean; label: string }[]
   selected: { x: number; y: number } | null
 }
 
@@ -96,7 +106,7 @@ export function WorldMap() {
   const [layerMenu, setLayerMenu] = useState(false)
   const [choices, setChoices] = useState<MarkerProperties[]>([])
   const [hover, setHover] = useState<{ x: number; y: number; label: string } | null>(null)
-  const [projection, setProjection] = useState<Projection>({ labels: [], clusters: [], selected: null })
+  const [projection, setProjection] = useState<Projection>({ labels: [], clusters: [], featured: [], selected: null })
   const { filters, selection, mode, selectedId, selectedPlace, mapRequest, baseLayer, connections, select,
     setBaseLayer, toggleConnections } = useAtlas()
   const selected = selectedId ? entityById[selectedId] : undefined
@@ -117,6 +127,23 @@ export function WorldMap() {
   }), [filters, selection, mode])
   const activeLocation = markers.features.some(feature => feature.properties.id === selectedId &&
     feature.properties.place === activePlace?.place) ? location : undefined
+
+  async function revealCluster(id: number, count: number, coordinates: Coordinate) {
+    const map = mapRef.current
+    const source = map?.getSource<GeoJSONSource>('markers')
+    if (!map || !source) return
+    try {
+      const [leaves, zoom] = await Promise.all([
+        source.getClusterLeaves(id, count, 0), source.getClusterExpansionZoom(id),
+      ])
+      if (mapRef.current !== map) return
+      const sites = new Set(leaves.map(leaf => leaf.properties?.place))
+      if (sites.size === 1 || zoom > 7) setChoices(leaves.map(leaf => leaf.properties as MarkerProperties))
+      else map.easeTo({ center: coordinates, zoom, duration: 520 })
+    } catch {
+      // The cluster may have changed while new filter results were loading.
+    }
+  }
 
   useEffect(() => {
     const element = host.current
@@ -148,14 +175,37 @@ export function WorldMap() {
           const key = Number(feature.properties.cluster_id)
           if (seen.has(key)) return []
           seen.add(key)
-          const { x, y } = map.project(feature.geometry.coordinates as Coordinate)
-          return [{ count: Number(feature.properties.point_count), x, y, key }]
+          const coordinates = feature.geometry.coordinates as Coordinate
+          const { x, y } = map.project(coordinates)
+          return [{ x, y, key, coordinates, count: Number(feature.properties.point_count) }]
         })
         const selected = selectedRef.current ? map.project(selectedRef.current) : null
+        const hasSelection = selected && selected.x > 0 && selected.y > 0 &&
+          selected.x < element.clientWidth && selected.y < element.clientHeight
+        const occupied = hasSelection
+          ? [{ left: selected.x - 65, right: selected.x + 65, top: selected.y - 62, bottom: selected.y + 8 }]
+          : []
+        const current = useAtlas.getState().selectedId
+        const displayed = new Set<string>()
+        const candidates = map.queryRenderedFeatures({ layers: ['featured-points'] })
+          .sort((a, b) => featuredOrder.indexOf(a.properties.id) - featuredOrder.indexOf(b.properties.id))
+        const featured = candidates.flatMap(feature => {
+          const { id, place } = feature.properties as MarkerProperties
+          const person = spotlight(id)
+          if (!person || id === current || displayed.has(place) || feature.geometry.type !== 'Point') return []
+          const { x, y } = map.project(feature.geometry.coordinates as Coordinate)
+          const width = person.name.length * 6.7 + 16
+          if (y < 55 || y > element.clientHeight - 40) return []
+          const left = [x + 10, x - width - 10].find(left => left >= 12 && left + width < element.clientWidth - 48 &&
+            !occupied.some(area => left < area.right && left + width > area.left && y - 11 < area.bottom && y + 11 > area.top))
+          if (left === undefined) return []
+          displayed.add(place)
+          occupied.push({ left, right: left + width, top: y - 11, bottom: y + 11 })
+          return [{ id, place, x: left < x ? x - 10 : left, y, alignLeft: left < x, label: person.name }]
+        })
         setProjection({
           labels: map.getZoom() < 2.45 ? labels.map(label => ({ ...label, ...map.project(label.coordinates) })) : [],
-          clusters, selected: selected && selected.x > 0 && selected.y > 0 &&
-            selected.x < element.clientWidth && selected.y < element.clientHeight ? selected : null,
+          clusters, featured, selected: hasSelection ? selected : null,
         })
       })
     }
@@ -165,39 +215,26 @@ export function WorldMap() {
     map.on('sourcedata', refresh)
     map.on('mousemove', event => {
       if (!map.getLayer('points')) return
-      const feature = map.queryRenderedFeatures(event.point, { layers: selectable })[0]
+      const features = map.queryRenderedFeatures(event.point, { layers: selectable })
+      const feature = features.find(item => item.layer.id === 'featured-points') ?? features[0]
       canvas.style.cursor = feature ? 'pointer' : ''
-      setHover(feature?.layer.id === 'points' ? {
-        x: event.point.x, y: event.point.y, label: String(feature.properties.name),
+      setHover(feature ? {
+        x: event.point.x, y: event.point.y,
+        label: feature.layer.id === 'clusters' ? 'Explore nearby records' : String(feature.properties.name),
       } : null)
     })
     map.on('mouseout', () => setHover(null))
     map.on('movestart', () => { setHover(null); setChoices([]) })
-    map.on('click', async event => {
+    map.on('click', event => {
       if (!map.getLayer('points')) return
       const features = map.queryRenderedFeatures(event.point, { layers: selectable })
-      const hit = features[0]
+      const hit = features.find(item => item.layer.id === 'featured-points') ?? features[0]
       setChoices([])
       if (!hit || hit.geometry.type !== 'Point') return
       if (hit.layer.id === 'clusters') {
-        const source = map.getSource('markers') as GeoJSONSource
-        const id = Number(hit.properties.cluster_id)
-        try {
-          const leaves = await source.getClusterLeaves(id, Number(hit.properties.point_count), 0)
-          if (mapRef.current !== map) return
-          const sites = new Set(leaves.map(leaf => leaf.properties?.place))
-          const revealZoom = await source.getClusterExpansionZoom(id)
-          if (mapRef.current !== map) return
-          if (sites.size === 1 || revealZoom > 7) {
-            setChoices(leaves.map(leaf => leaf.properties as MarkerProperties))
-          } else {
-            map.easeTo({ center: hit.geometry.coordinates as Coordinate, zoom: revealZoom, duration: 520 })
-          }
-        } catch {
-          return
-        }
+        void revealCluster(Number(hit.properties.cluster_id), Number(hit.properties.point_count), hit.geometry.coordinates as Coordinate)
       } else {
-        const items = features.filter(feature => feature.layer.id === 'points')
+        const items = features.filter(feature => feature.layer.id === 'points' || feature.layer.id === 'featured-points')
         const distinct = new Map(items.map(item => [item.properties.id, item.properties as MarkerProperties]))
         if (distinct.size > 1) setChoices([...distinct.values()])
         else useAtlas.getState().select(hit.properties.id, 'map', hit.properties.place)
@@ -217,14 +254,16 @@ export function WorldMap() {
   useEffect(() => {
     if (!ready) return
     const source = mapRef.current?.getSource('markers') as GeoJSONSource | undefined
-    source?.setData(markers)
+    const featuredSource = mapRef.current?.getSource('featured') as GeoJSONSource | undefined
+    source?.setData({ ...markers, features: markers.features.filter(feature => !spotlight(feature.properties.id)) })
+    featuredSource?.setData({ ...markers, features: markers.features.filter(feature => spotlight(feature.properties.id)) })
     setChoices([])
   }, [markers, ready])
 
   useEffect(() => {
     selectedRef.current = activeLocation?.coordinates ?? null
     refreshRef.current()
-  }, [activeLocation, ready])
+  }, [activeLocation, selectedId, ready])
 
   useEffect(() => {
     const map = mapRef.current
@@ -263,7 +302,6 @@ export function WorldMap() {
     source?.setData(paths)
   }, [ready, selectedId, activeLocation, activePlace, connections, markers])
 
-  const count = new Set(markers.features.map(feature => feature.properties.id)).size
   function resetMap() {
     const map = mapRef.current
     if (!map) return
@@ -275,16 +313,24 @@ export function WorldMap() {
     {failed && <div className="map-unavailable"><Globe2 /><p>The map requires WebGL. Search and the timeline remain available.</p></div>}
     <div className="cartography" aria-hidden="true">
       {projection.labels.map(label => <span key={label.name} className={label.water ? 'water-label' : 'land-label'} style={{ left: label.x, top: label.y }}>{label.name}</span>)}
-      {projection.clusters.map(cluster => <span key={cluster.key} className="cluster-number" style={{ left: cluster.x, top: cluster.y }}>{cluster.count}</span>)}
     </div>
+    {!failed && projection.clusters.map(cluster => <button key={cluster.key} className="cluster-glyph"
+      aria-label={`Explore ${cluster.count} nearby records`} style={{ left: cluster.x, top: cluster.y }}
+      onClick={() => void revealCluster(cluster.key, cluster.count, cluster.coordinates)}>•••</button>)}
+    {!failed && projection.featured.map(person => <button key={person.id + person.place} className={person.alignLeft ? 'map-featured left' : 'map-featured'}
+      style={{ left: person.x, top: person.y }}
+      onClick={() => select(person.id, 'map', person.place)}>{person.label}</button>)}
     {selected && activeLocation && projection.selected && <div className="map-selection" key={selected.id + activePlace?.place}
       style={{ left: projection.selected.x, top: projection.selected.y }}>
       <span className="selected-pin" />
-      <button className="map-callout" onClick={() => select(selected.id, 'map', activePlace?.place)}>
-        <span>{activeLocation.name}</span><small>{selected.name}</small>
+      <button className="map-callout" aria-label={`${selected.name} · ${activeLocation.name}`}
+        onClick={() => select(selected.id, 'map', activePlace?.place)}>
+        {selected.name}<span>{activeLocation.name}</span>
       </button>
     </div>}
-    <div className="map-meta"><Globe2 size={15}/><span>WORLD ATLAS</span><i/><span className="map-count" aria-live="polite">{count} mapped records</span></div>
+    <div className="map-meta"><Globe2 size={15}/><span>World map</span></div>
+    {selected && <a className="profile-jump" href="#selected-profile">View profile <ArrowDownRight size={13}/></a>}
+    {!failed && markers.features.length === 0 && <p className="map-empty" role="status">No mapped records match this view.</p>}
     <div className="map-tools">
       <button className="map-tool" aria-label="Map layers" title="Map layers" aria-expanded={layerMenu} onClick={() => setLayerMenu(!layerMenu)}><Layers3 size={17}/></button>
       {layerMenu && <div className="map-layer-menu">
@@ -299,15 +345,15 @@ export function WorldMap() {
       <button className="map-tool" title="Reset map position" aria-label="Reset map position" onClick={resetMap}><LocateFixed size={17}/></button>
     </div>
     {!failed && <div className="compass-rose" aria-hidden="true"><span>N</span><Compass size={39} strokeWidth={0.75}/></div>}
-    <div className="map-legend"><span><i className="legend-person"/>Person</span><span><i className="legend-idea"/>Idea</span><span><i className="legend-record"/>Record</span><span><i className="legend-institution"/>Institution</span></div>
+    <div className="map-legend"><span><Sparkles size={12}/>Featured</span><span><i className="legend-person"/>Person</span><span><i className="legend-idea"/>Idea</span><span><i className="legend-record"/>Record</span><span><i className="legend-institution"/>Institution</span></div>
     <a className="map-credit" href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
     {hover && !choices.length && <div className="map-hover" style={{ left: hover.x, top: hover.y }}>{hover.label}</div>}
     {!!choices.length && <div className="map-choices">
-      <div className="map-choices-title"><strong>{choices.length} nearby records</strong><button aria-label="Close nearby records" onClick={() => setChoices([])}><X size={15}/></button></div>
-      <div className="map-choices-scroll">{choices.sort((a, b) => a.name.localeCompare(b.name)).map(item => <button key={item.id + item.place} onClick={() => {
+      <div className="map-choices-title"><strong>Nearby records</strong><button aria-label="Close nearby records" onClick={() => setChoices([])}><X size={15}/></button></div>
+      <div className="map-choices-scroll">{[...choices].sort((a, b) => Number(!!spotlight(b.id)) - Number(!!spotlight(a.id)) || a.name.localeCompare(b.name)).map(item => <button key={item.id + item.place} onClick={() => {
         select(item.id, 'map', item.place)
         setChoices([])
-      }}><i style={{ background: item.color }} /><span>{item.name}<small>{kinds[entityById[item.id].kind]} · {formatDate(entityById[item.id].dates[0])}</small></span></button>)}</div>
+      }}>{spotlight(item.id) ? <Sparkles size={13}/> : <i style={{ background: item.color }} />}<span>{item.name}<small>{spotlight(item.id)?.contribution ?? kinds[entityById[item.id].kind]} · {formatDate(entityById[item.id].dates[0])}</small></span></button>)}</div>
     </div>}
   </section>
 }

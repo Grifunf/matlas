@@ -31,6 +31,7 @@ The multistage image copies the built assets into a Node runtime and runs as the
 
 ## Explore the atlas
 
+- Start with **Featured figures** for an editorial selection of mathematicians and their contributions. Their named map pins and brighter timeline entries make them easy to follow across views.
 - Drag or scroll over the map to pan or zoom. Select a marker to open its record and highlight its timeline entry. Click a cluster to zoom or show a list of colocated records.
 - Drag the timeline to pan and scroll to zoom. The controls also support incremental pan and zoom. At year scale, tick spacing follows the visible range. The eras provide broad navigation bands and open that period when clicked.
 - Choose **Select dates** and click a year or drag an interval. You can also enter dates directly. Use a minus sign for BCE years. **In period** uses interval overlap. **Up to date** includes developments through the selected endpoint.
@@ -77,9 +78,12 @@ Review imported claims against their references before adding them to the publis
 ```sh
 npm test
 npm audit --audit-level=low
+npm run check:history
 ```
 
 The suite checks catalogue references, BCE and CE dates, date filtering, import staging, HTTP restrictions, and desktop and mobile interactions in Chromium. It uses installed Microsoft Edge on Windows when Playwright Chromium is unavailable. On other platforms install Chromium with `npx playwright install chromium`. Set `ATLAS_BROWSER_CHANNEL` to select an installed Playwright-supported channel. Desktop and mobile screenshots are saved to `.artifacts/`.
+
+The build checks public and generated assets for sensitive filenames and common credential signatures. Environment-file loading and client environment injection are disabled in Vite. The history check reports the file and rule for a match without logging the credential. The Windows packager rechecks the generated assets before building the ZIP.
 
 ## Coverage and roadmap
 
@@ -93,5 +97,6 @@ Future work includes adding historical cartographic layers, broadening regional 
 - The vector basemap and shaded relief are public-domain Natural Earth data. Matlas reprojects and tints the relief. [Natural Earth](https://www.naturalearthdata.com/) · [Shaded relief dataset](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/)
 - Gazetteer coordinates are derived from GeoNames, with individual entries linked from the relevant records. [GeoNames and attribution](https://www.geonames.org/about.html)
 - The Al-Khwarizmi manuscript image is a public-domain reproduction of Bodleian Libraries MS. Huntington 214. [Wikimedia Commons source](https://commons.wikimedia.org/wiki/File:Bodleian_MS._Huntington_214_roll332_frame36.jpg)
+- The public-domain Newton and Noether portraits are resized local copies. [Godfrey Kneller’s Newton portrait](https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg) · [Emmy Noether photograph](https://commons.wikimedia.org/wiki/File:Noether.jpg)
 - DM Sans and Instrument Serif are distributed under their SIL Open Font Licenses in [public/](public/).
 

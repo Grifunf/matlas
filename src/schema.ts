@@ -73,21 +73,21 @@ export const range = (start: number, end = start): YearRange => [year(start), ye
 export const overlaps = (a: YearRange, b: YearRange) => a[0] <= b[1] && a[1] >= b[0]
 export const extent = range(-3200, 2025)
 export const eras: Era[] = [
-  { id: 'early', name: 'Early civilizations', short: 'Early civilizations', range: range(-3200, -601), color: '#b89c65' },
-  { id: 'classical', name: 'Classical antiquity', short: 'Classical antiquity', range: range(-600, 499), color: '#869d9e' },
-  { id: 'medieval', name: 'Medieval era', short: 'Medieval', range: range(500, 1399), color: '#78a99c' },
-  { id: 'renaissance', name: 'Renaissance', short: 'Renaissance', range: range(1400, 1599), color: '#bf9171' },
-  { id: 'revolution', name: 'Scientific revolution', short: 'Sci. revolution', range: range(1600, 1749), color: '#a297b5' },
-  { id: 'industrial', name: '18th & 19th centuries', short: '18th–19th c.', range: range(1750, 1899), color: '#b49383' },
-  { id: 'modern', name: 'Modern era', short: 'Modern', range: range(1900, 2025), color: '#8faac3' },
+  { id: 'early', name: 'Early civilizations', short: 'Early civilizations', range: range(-3200, -601), color: '#bba7ff' },
+  { id: 'classical', name: 'Classical antiquity', short: 'Classical antiquity', range: range(-600, 499), color: '#80d9eb' },
+  { id: 'medieval', name: 'Medieval era', short: 'Medieval', range: range(500, 1399), color: '#b4e39b' },
+  { id: 'renaissance', name: 'Renaissance', short: 'Renaissance', range: range(1400, 1599), color: '#fcb99e' },
+  { id: 'revolution', name: 'Scientific revolution', short: 'Sci. revolution', range: range(1600, 1749), color: '#bdaaf1' },
+  { id: 'industrial', name: '18th & 19th centuries', short: '18th–19th c.', range: range(1750, 1899), color: '#f4a8cc' },
+  { id: 'modern', name: 'Modern era', short: 'Modern', range: range(1900, 2025), color: '#a1bdff' },
 ]
 
 export const disciplines = [{ id: 'mathematics', title: 'Mathematics' }]
 export const branches = ['Algebra', 'Analysis', 'Arithmetic', 'Combinatorics', 'Geometry', 'Logic', 'Number theory', 'Probability', 'Topology', 'Trigonometry']
 export const markerColor = (kind: Kind) => {
-  if (kind === 'person') return '#dfad60'
-  if (kind === 'publication' || kind === 'event') return '#c7806b'
-  if (kind === 'institution') return '#a9a0c2'
-  return '#8fbbb0'
+  if (kind === 'person') return '#b8a8ff'
+  if (kind === 'publication' || kind === 'event') return '#ffb49f'
+  if (kind === 'institution') return '#f9aada'
+  return '#85dfeb'
 }
 
