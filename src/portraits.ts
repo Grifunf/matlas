@@ -1,0 +1,35 @@
+import type { Entity } from './schema'
+
+type Portrait = NonNullable<Entity['image']> & { license?: string }
+
+export const portraits: Partial<Record<string, Portrait>> = {
+  euclid: {
+    src: 'euclid.webp', alt: 'A figure often identified as Euclid in Raphael’s The School of Athens',
+    source: { title: 'Raphael · Later depiction, public domain', url: 'https://commons.wikimedia.org/wiki/File:Euclid.jpg' },
+  },
+  newton: {
+    src: 'newton.webp', alt: 'Portrait of Isaac Newton by Godfrey Kneller',
+    source: { title: 'Godfrey Kneller, 1689 · Public domain', url: 'https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg' },
+  },
+  noether: {
+    src: 'noether.webp', alt: 'Photograph of Emmy Noether around 1900',
+    source: { title: 'Emmy Noether, c. 1900 · Public domain', url: 'https://commons.wikimedia.org/wiki/File:Noether.jpg' },
+  },
+  ramanujan: {
+    src: 'ramanujan.webp', alt: 'Photograph of Srinivasa Ramanujan',
+    source: { title: 'Oberwolfach Photo Collection · Retouched photograph', url: 'https://commons.wikimedia.org/wiki/File:Srinivasa_Ramanujan_Cleanup.jpg' },
+  },
+  mirzakhani: {
+    src: 'mirzakhani.jpg', alt: 'Maryam Mirzakhani at the 2014 Fields Medal ceremony',
+    source: { title: 'Florian Caullery · Video still, CC BY-SA 3.0', url: 'https://commons.wikimedia.org/wiki/File:Maryam_Mirzakhani_(cropped).jpg' },
+    license: 'https://creativecommons.org/licenses/by-sa/3.0/',
+  },
+  lovelace: {
+    src: 'lovelace.webp', alt: 'Watercolor portrait of Ada Lovelace by Alfred Edward Chalon',
+    source: { title: 'Alfred Edward Chalon · Public domain', url: 'https://commons.wikimedia.org/wiki/File:Ada_Lovelace_Chalon_portrait.jpg' },
+  },
+  euler: {
+    src: 'euler.webp', alt: 'Portrait of Leonhard Euler by Jakob Emanuel Handmann',
+    source: { title: 'Jakob Emanuel Handmann, 1753 · Public domain', url: 'https://commons.wikimedia.org/wiki/File:Leonhard_Euler_by_Handmann.png' },
+  },
+}

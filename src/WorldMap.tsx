@@ -92,7 +92,7 @@ const layerLabels: Record<BaseLayer, string> = { terrain: 'Shaded relief', coast
 type Projection = {
   labels: { name: string; x: number; y: number; water?: boolean }[]
   clusters: { x: number; y: number; key: number; count: number; coordinates: Coordinate }[]
-  featured: { id: string; place: string; x: number; y: number; alignLeft: boolean; label: string }[]
+  featured: { id: string; place: string; x: number; y: number; alignLeft: boolean; label: string; bubble?: string }[]
   selected: { x: number; y: number } | null
 }
 
@@ -100,31 +100,40 @@ export function WorldMap() {
   const host = useRef<HTMLDivElement>(null)
   const mapRef = useRef<AtlasMap | null>(null)
   const selectedRef = useRef<Coordinate | null>(null)
+  const significanceRef = useRef(true)
   const refreshRef = useRef<() => void>(() => undefined)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
   const [layerMenu, setLayerMenu] = useState(false)
+  const [showSignificance, setShowSignificance] = useState(true)
   const [choices, setChoices] = useState<MarkerProperties[]>([])
   const [hover, setHover] = useState<{ x: number; y: number; label: string } | null>(null)
   const [projection, setProjection] = useState<Projection>({ labels: [], clusters: [], featured: [], selected: null })
-  const { filters, selection, mode, selectedId, selectedPlace, mapRequest, baseLayer, connections, select,
+  const { filters, selection, mode, selectedId, selectedPlace, mapRequest, baseLayer, connections, select, playback,
     setBaseLayer, toggleConnections } = useAtlas()
   const selected = selectedId ? entityById[selectedId] : undefined
   const activePlace = selected?.places.find(item => item.place === selectedPlace) ?? selected?.places[0]
   const location = activePlace && places[activePlace.place]
+  const selectedContribution = selected && spotlight(selected.id)?.contribution
+  const playbackStart = playback?.start
+  const playbackYear = playback?.year
 
   const markers = useMemo<Markers>(() => ({
     type: 'FeatureCollection',
     features: entities.filter(entity => matchesFilter(entity, filters)).flatMap(entity =>
-      entity.places.filter(place => place.role !== 'birth' &&
-        (place.date ? visibleIn(place.date, selection, mode) : entity.dates.some(date => visibleIn(date.range, selection, mode))))
+      entity.places.filter(place => {
+        if (place.role === 'birth') return false
+        const dates = place.date ? [place.date] : entity.dates.map(date => date.range)
+        return dates.some(date => visibleIn(date, selection, mode) &&
+          (playbackStart === undefined || playbackYear === undefined || visibleIn(date, [playbackStart, playbackYear], 'period')))
+      })
         .map(assertion => ({
           type: 'Feature', geometry: { type: 'Point', coordinates: places[assertion.place].coordinates },
           properties: { id: entity.id, name: entity.name, place: assertion.place, color: markerColor(entity.kind),
             approximate: assertion.precision !== 'city' },
         })),
     ),
-  }), [filters, selection, mode])
+  }), [filters, selection, mode, playbackStart, playbackYear])
   const activeLocation = markers.features.some(feature => feature.properties.id === selectedId &&
     feature.properties.place === activePlace?.place) ? location : undefined
 
@@ -132,6 +141,8 @@ export function WorldMap() {
     const map = mapRef.current
     const source = map?.getSource<GeoJSONSource>('markers')
     if (!map || !source) return
+    const state = useAtlas.getState()
+    if (state.playback?.playing) state.togglePlayback()
     try {
       const [leaves, zoom] = await Promise.all([
         source.getClusterLeaves(id, count, 0), source.getClusterExpansionZoom(id),
@@ -183,7 +194,7 @@ export function WorldMap() {
         const hasSelection = selected && selected.x > 0 && selected.y > 0 &&
           selected.x < element.clientWidth && selected.y < element.clientHeight
         const occupied = hasSelection
-          ? [{ left: selected.x - 65, right: selected.x + 65, top: selected.y - 62, bottom: selected.y + 8 }]
+          ? [{ left: selected.x - 80, right: selected.x + 80, top: selected.y - (significanceRef.current ? 82 : 62), bottom: selected.y + 8 }]
           : []
         const current = useAtlas.getState().selectedId
         const displayed = new Set<string>()
@@ -194,14 +205,21 @@ export function WorldMap() {
           const person = spotlight(id)
           if (!person || id === current || displayed.has(place) || feature.geometry.type !== 'Point') return []
           const { x, y } = map.project(feature.geometry.coordinates as Coordinate)
-          const width = person.name.length * 6.7 + 16
           if (y < 55 || y > element.clientHeight - 40) return []
-          const left = [x + 10, x - width - 10].find(left => left >= 12 && left + width < element.clientWidth - 48 &&
-            !occupied.some(area => left < area.right && left + width > area.left && y - 11 < area.bottom && y + 11 > area.top))
-          if (left === undefined) return []
-          displayed.add(place)
-          occupied.push({ left, right: left + width, top: y - 11, bottom: y + 11 })
-          return [{ id, place, x: left < x ? x - 10 : left, y, alignLeft: left < x, label: person.name }]
+          const nameWidth = person.name.length * 6.7
+          const variants = significanceRef.current ? [person.contribution, undefined] : [undefined]
+          for (const bubble of variants) {
+            const width = Math.max(nameWidth, (bubble?.length ?? 0) * 5.6) + 16
+            const halfHeight = bubble ? 17 : 11
+            const left = [x + 10, x - width - 10].find(left => left >= 12 && left + width < element.clientWidth - 48 &&
+              !occupied.some(area => left < area.right && left + width > area.left &&
+                y - halfHeight < area.bottom && y + halfHeight > area.top))
+            if (left === undefined) continue
+            displayed.add(place)
+            occupied.push({ left, right: left + width, top: y - halfHeight, bottom: y + halfHeight })
+            return [{ id, place, x: left < x ? x - 10 : left, y, alignLeft: left < x, label: person.name, bubble }]
+          }
+          return []
         })
         setProjection({
           labels: map.getZoom() < 2.45 ? labels.map(label => ({ ...label, ...map.project(label.coordinates) })) : [],
@@ -266,6 +284,11 @@ export function WorldMap() {
   }, [activeLocation, selectedId, ready])
 
   useEffect(() => {
+    significanceRef.current = showSignificance
+    refreshRef.current()
+  }, [showSignificance, ready])
+
+  useEffect(() => {
     const map = mapRef.current
     if (!map || !ready || !mapRequest) return
     map.resize()
@@ -318,14 +341,16 @@ export function WorldMap() {
       aria-label={`Explore ${cluster.count} nearby records`} style={{ left: cluster.x, top: cluster.y }}
       onClick={() => void revealCluster(cluster.key, cluster.count, cluster.coordinates)}>•••</button>)}
     {!failed && projection.featured.map(person => <button key={person.id + person.place} className={person.alignLeft ? 'map-featured left' : 'map-featured'}
-      style={{ left: person.x, top: person.y }}
-      onClick={() => select(person.id, 'map', person.place)}>{person.label}</button>)}
+      style={{ left: person.x, top: person.y }} aria-label={person.label} aria-description={person.bubble}
+      onClick={() => select(person.id, 'map', person.place)}>{person.label}
+      {showSignificance && person.bubble && <small className="map-significance">{person.bubble}</small>}</button>)}
     {selected && activeLocation && projection.selected && <div className="map-selection" key={selected.id + activePlace?.place}
       style={{ left: projection.selected.x, top: projection.selected.y }}>
       <span className="selected-pin" />
       <button className="map-callout" aria-label={`${selected.name} · ${activeLocation.name}`}
         onClick={() => select(selected.id, 'map', activePlace?.place)}>
         {selected.name}<span>{activeLocation.name}</span>
+        {showSignificance && selectedContribution && <small className="map-significance">{selectedContribution}</small>}
       </button>
     </div>}
     <div className="map-meta"><Globe2 size={15}/><span>World map</span></div>
@@ -338,6 +363,8 @@ export function WorldMap() {
         {Object.entries(layerLabels).map(([id, title]) => <label key={id}><input type="radio" name="basemap" checked={id === baseLayer} onChange={() => setBaseLayer(id as BaseLayer)}/>{title}</label>)}
         <label><input type="checkbox" checked={connections} onChange={toggleConnections}/> Related places</label>
       </div>}
+      <button className="map-tool" aria-label="Significance bubbles" title="Significance bubbles" aria-pressed={showSignificance}
+        onClick={() => setShowSignificance(value => !value)}><Sparkles size={16}/></button>
       <div className="zoom-stack">
         <button className="map-tool" title="Zoom in" aria-label="Zoom in on map" onClick={() => mapRef.current?.zoomIn()}><Plus size={18}/></button>
         <button className="map-tool" title="Zoom out" aria-label="Zoom out on map" onClick={() => mapRef.current?.zoomOut()}><Minus size={18}/></button>

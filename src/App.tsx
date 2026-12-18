@@ -8,6 +8,7 @@ import { useAtlas } from './store'
 import { Timeline } from './Timeline'
 import { WorldMap } from './WorldMap'
 import { spotlight, spotlights } from './spotlights'
+import { portraits } from './portraits'
 
 function SearchBox() {
   const { select } = useAtlas()
@@ -128,7 +129,7 @@ function FeaturedFigures() {
       {figures.map(([id, figure]) => <button key={id} className="figure" aria-current={id === selectedId ? 'true' : undefined}
         onClick={() => select(id, 'navigation')}>
         <span className="figure-avatar" aria-hidden="true">
-          {figure.image ? <img src={import.meta.env.BASE_URL + figure.image} alt=""/> : figure.name.slice(0, 1)}
+          {portraits[id] ? <img src={import.meta.env.BASE_URL + portraits[id].src} alt=""/> : figure.name.slice(0, 1)}
         </span>
         <span className="figure-label"><strong>{figure.name}</strong><small>{figure.contribution}</small></span>
         <ArrowRight size={13} aria-hidden="true"/>
@@ -143,11 +144,12 @@ function Details({ entry }: { entry: Entity }) {
   const related = useMemo(() => relatedTo(entry.id), [entry.id])
   const primary = entry.places.find(assertion => assertion.place === selectedPlace) ?? entry.places[0]
   const location = primary && places[primary.place]
-  const notation = entry.notation ? katex.renderToString(entry.notation, { throwOnError: false, trust: false }) : null
+  const notation = useMemo(() => entry.notation
+    ? katex.renderToString(entry.notation, { throwOnError: false, trust: false }) : null, [entry.notation])
   const featured = spotlight(entry.id)
-  const image = entry.image ?? (featured?.image && featured.credit ? {
-    src: featured.image, alt: featured.credit.alt, source: featured.credit,
-  } : undefined)
+  const portrait = portraits[entry.id]
+  const image = portrait ?? entry.image
+  const significance = entry.significance ?? featured?.significance
   const bodyRef = useRef<HTMLDivElement>(null)
   useEffect(() => { bodyRef.current?.scrollTo(0, 0) }, [entry.id])
 
@@ -163,14 +165,17 @@ function Details({ entry }: { entry: Entity }) {
         <span><CalendarDays size={14}/>{formatDate(entry.dates[0])}</span>
         {location && <span><MapPin size={14}/>{location.name}{primary.precision !== 'city' && ' (approx.)'}</span>}
       </div>
-      {image && <figure className={'detail-image' + (featured?.credit ? ' portrait' : '')}>
+      {image && <figure className={'detail-image' + (portrait ? ' portrait' : '')}>
         <img src={import.meta.env.BASE_URL + image.src} alt={image.alt}/>
-        <figcaption><a href={image.source.url} target="_blank" rel="noreferrer">{image.source.title} <ExternalLink size={10}/></a></figcaption>
+        <figcaption><a href={image.source.url} target="_blank" rel="noreferrer">{image.source.title} <ExternalLink size={10}/></a>
+          {portrait?.license && <a href={portrait.license} target="_blank" rel="noreferrer">License <ExternalLink size={10}/></a>}</figcaption>
       </figure>}
+      {significance && <section className="significance-bubble">
+        <h3><Sparkles size={14}/> Why it matters</h3><p>{significance}</p>
+      </section>}
       <section className="detail-section">
         <h3>Historical context</h3><p>{entry.context}</p>
       </section>
-      {entry.significance && <section className="detail-section"><h3>Mathematical significance</h3><p>{entry.significance}</p></section>}
       {notation && <section className="detail-section"><h3>Notation</h3><div className="notation" dangerouslySetInnerHTML={{ __html: notation }}/></section>}
       {entry.attributionNote && <p className="detail-note">{entry.attributionNote}</p>}
       {primary?.note && <p className="detail-note">{primary.note}</p>}

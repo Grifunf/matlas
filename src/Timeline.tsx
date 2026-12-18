@@ -2,11 +2,11 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { scaleLinear } from 'd3-scale'
 import { select as d3Select } from 'd3-selection'
 import { zoom, zoomIdentity, zoomTransform } from 'd3-zoom'
-import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Minus, Plus, Telescope, X } from 'lucide-react'
+import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Minus, Pause, Play, Plus, RotateCcw, Square, Telescope, X } from 'lucide-react'
 import { spotlight } from './spotlights'
 import { entities, matchesFilter, visibleIn } from './catalog'
 import { eras, extent, formatDate, formatRange, formatYear, markerColor, overlaps, year, type DateAssertion, type Entity, type YearRange } from './schema'
-import { useAtlas, zoomDomain } from './store'
+import { playbackBounds, useAtlas, zoomDomain } from './store'
 
 type Item = { entity: Entity; date: DateAssertion; index: number; x: number; end: number }
 type Group = { x: number; y: number; end: number; left: number; right: number; items: Item[]; label?: string; labelBefore?: boolean }
@@ -71,12 +71,24 @@ export function Timeline() {
   const [inputEnd, setInputEnd] = useState('')
   const [dateError, setDateError] = useState('')
   const anchor = useRef<number | null>(null)
-  const { domain, selection, mode, filters, selectedId, selectedDate, setDomain, setSelection, setMode, select } = useAtlas()
+  const { domain, selection, mode, filters, selectedId, selectedDate, setDomain, setSelection, setMode, select,
+    playback, togglePlayback, advancePlayback, stopPlayback } = useAtlas()
   const x = useMemo(() => scaleLinear().domain(domain).range([12, width - 12]), [domain, width])
   const base = useMemo(() => scaleLinear().domain(extent).range([12, width - 12]), [width])
   const behaviorRef = useRef<ReturnType<typeof zoom<SVGSVGElement, unknown>> | null>(null)
   const syncingTransform = useRef(false)
   const span = domain[1] - domain[0]
+  const playing = playback?.playing ?? false
+  const finished = playback?.year === playback?.end && playback !== null
+  const playbackAction = playing ? 'Pause' : finished ? 'Replay' : 'Play'
+
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => {
+      if (!document.hidden) advancePlayback()
+    }, 750)
+    return () => window.clearInterval(timer)
+  }, [playing, advancePlayback])
 
   useEffect(() => {
     const plot = plotRef.current
@@ -207,9 +219,19 @@ export function Timeline() {
     <div className="timeline-head">
       <div className="timeline-name"><Telescope size={19}/><h2>Timeline</h2><span>{formatRange(domain.map(Math.round) as YearRange)}</span></div>
       <div className="timeline-controls">
+        <div className="playback-controls">
+          <button className="tool-button playback-button" aria-label={`${playbackAction} timeline`}
+            disabled={!playbackBounds(domain, selection, mode)}
+            onClick={() => { setPicking(false); setExpanded([]); togglePlayback() }}>
+            {playing ? <Pause size={14}/> : finished ? <RotateCcw size={14}/> : <Play size={14}/>}
+            <span>{playbackAction}</span>
+          </button>
+          {playback && <button className="tool-button playback-stop" aria-label="Stop timeline" title="Stop timeline"
+            onClick={stopPlayback}><Square size={12}/></button>}
+        </div>
         {selection && <button className="history-selection" onClick={() => setSelection(null)} title="Clear selected period">{formatRange(selection)} <X size={12}/></button>}
         <button className={picking ? 'tool-button active' : 'tool-button'} title="Select a date or drag a range" aria-pressed={picking}
-          onClick={() => { setPicking(!picking); setExpanded([]); setDateError('') }}><CalendarRange size={15}/><span>Select dates</span></button>
+          onClick={() => { stopPlayback(); setPicking(!picking); setExpanded([]); setDateError('') }}><CalendarRange size={15}/><span>Select dates</span></button>
         <label className="mode-control"><select aria-label="Timeline display mode" value={mode} onChange={event => {
           const value = event.target.value as typeof mode
           setMode(value)
@@ -276,7 +298,13 @@ export function Timeline() {
         {visibleRange && <rect x={Math.max(12, Math.min(width - 12, x(mode === 'period' ? visibleRange[0] : extent[0])))}
           y="0" height={AXIS} width={Math.max(2, Math.min(width - 12, x(visibleRange[1])) - Math.max(12, x(mode === 'period' ? visibleRange[0] : extent[0])))}
           className="selection-band" pointerEvents="none"/>}
-        {selectedId && selectedDate >= domain[0] && selectedDate <= domain[1] && <g pointerEvents="none">
+        {playback && <g pointerEvents="none" aria-hidden="true">
+          <rect x={x(playback.start)} width={Math.max(1, x(playback.year) - x(playback.start))}
+            y="23" height={AXIS - 23} className="playback-trail"/>
+          <line x1={x(playback.year)} x2={x(playback.year)} y1="23" y2={AXIS + 5} className="playback-cursor"/>
+          <circle cx={x(playback.year)} cy={AXIS} r="3" className="playback-cursor-tip"/>
+        </g>}
+        {!playback && selectedId && selectedDate >= domain[0] && selectedDate <= domain[1] && <g pointerEvents="none">
           <path d={`M${x(selectedDate)},23 V${AXIS + 6}`} className="time-cursor"/>
           <path d={`M${x(selectedDate) - 4},${AXIS} l4,-5 l4,5 l-4,5 z`} fill="#dcffa7"/>
         </g>}
@@ -286,9 +314,15 @@ export function Timeline() {
           const highlight = !!spotlight(item.entity.id)
           const color = active || highlight ? '#dcffa7' : markerColor(item.entity.kind)
           const count = group.items.length
+          const ahead = playback && group.items.every(({ date }) => date.range[0] > playback.year)
           const label = count === 1 ? item.entity.name : `${count} events near ${formatYear(Math.round(dateOf(item)))}`
-          const open = () => { if (!picking) count === 1 ? choose(item) : setExpanded(group.items) }
-          return <g key={item.entity.id + ':' + item.index} className="timeline-item" role="button" aria-label={label} tabIndex={picking ? -1 : 0}
+          const open = () => {
+            if (picking) return
+            if (count === 1) choose(item)
+            else { stopPlayback(); setExpanded(group.items) }
+          }
+          return <g key={item.entity.id + ':' + item.index} className={ahead ? 'timeline-item upcoming' : 'timeline-item'}
+            role="button" aria-label={label} tabIndex={picking ? -1 : 0}
             onClick={open} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open() } }}>
             <title>{count === 1 ? `${label} · ${formatDate(item.date)}` : label}</title>
             <rect x={group.left - 9} y={group.y - 9} width={Math.max(20, group.right - group.left + 18)} height="18" fill="transparent"/>
@@ -310,7 +344,11 @@ export function Timeline() {
         <button key={item.entity.id + item.index} onClick={() => choose(item)}><i style={{ background: markerColor(item.entity.kind) }}/>
           <span>{item.entity.name}<small>{formatDate(item.date)}</small></span></button>)}</div>
     </div>}
-    <div className="timeline-foot"><span>Drag to pan <b>·</b> Scroll to zoom</span><button onClick={() => { setDomain(extent); setExpanded([]) }}>Full timeline</button></div>
+    <div className="timeline-foot">
+      {playback ? <output className="playback-clock" aria-label="Playback year" aria-live="off">{formatYear(playback.year)}</output>
+        : <span>Drag to pan <b>·</b> Scroll to zoom</span>}
+      <button onClick={() => { setDomain(extent); setExpanded([]) }}>Full timeline</button>
+    </div>
   </section>
 }
 

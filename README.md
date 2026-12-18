@@ -32,6 +32,8 @@ The multistage image copies the built assets into a Node runtime and runs as the
 ## Explore the atlas
 
 - Start with **Featured figures** for an editorial selection of mathematicians and their contributions. Their named map pins and brighter timeline entries make them easy to follow across views.
+- Choose **Play** to watch the map reveal records from the start of the visible timeline through the current year. Era or date selections bound playback. **Pause** holds the current year, **Replay** starts a finished run again, and **Stop** returns to the manual view.
+- The map’s **Significance bubbles** control toggles short contribution labels. Open a featured record for a longer **Why it matters** note and an image credit where a portrait is available.
 - Drag or scroll over the map to pan or zoom. Select a marker to open its record and highlight its timeline entry. Click a cluster to zoom or show a list of colocated records.
 - Drag the timeline to pan and scroll to zoom. The controls also support incremental pan and zoom. At year scale, tick spacing follows the visible range. The eras provide broad navigation bands and open that period when clicked.
 - Choose **Select dates** and click a year or drag an interval. You can also enter dates directly. Use a minus sign for BCE years. **In period** uses interval overlap. **Up to date** includes developments through the selected endpoint.
@@ -98,5 +100,8 @@ Future work includes adding historical cartographic layers, broadening regional 
 - Gazetteer coordinates are derived from GeoNames, with individual entries linked from the relevant records. [GeoNames and attribution](https://www.geonames.org/about.html)
 - The Al-Khwarizmi manuscript image is a public-domain reproduction of Bodleian Libraries MS. Huntington 214. [Wikimedia Commons source](https://commons.wikimedia.org/wiki/File:Bodleian_MS._Huntington_214_roll332_frame36.jpg)
 - The public-domain Newton and Noether portraits are resized local copies. [Godfrey Kneller’s Newton portrait](https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg) · [Emmy Noether photograph](https://commons.wikimedia.org/wiki/File:Noether.jpg)
+- Euclid’s image is a later depiction from Raphael’s fresco. The Euler and Lovelace portraits are resized public-domain reproductions. [Euclid](https://commons.wikimedia.org/wiki/File:Euclid.jpg) · [Leonhard Euler](https://commons.wikimedia.org/wiki/File:Leonhard_Euler_by_Handmann.png) · [Ada Lovelace](https://commons.wikimedia.org/wiki/File:Ada_Lovelace_Chalon_portrait.jpg)
+- Maryam Mirzakhani’s image is Florian Caullery’s cropped 2014 video still, distributed under CC BY-SA 3.0. [Source image](https://commons.wikimedia.org/wiki/File:Maryam_Mirzakhani_(cropped).jpg) · [License](https://creativecommons.org/licenses/by-sa/3.0/)
+- Srinivasa Ramanujan’s portrait is a resized copy of the retouched Oberwolfach Photo Collection image. [Source image](https://commons.wikimedia.org/wiki/File:Srinivasa_Ramanujan_Cleanup.jpg)
 - DM Sans and Instrument Serif are distributed under their SIL Open Font Licenses in [public/](public/).
 

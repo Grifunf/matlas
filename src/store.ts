@@ -3,6 +3,7 @@ import { entityById, filtersDefault, initialId, matchesFilter, visibleIn, type F
 import { extent, overlaps, type YearRange } from './schema'
 
 export type BaseLayer = 'terrain' | 'coastlines' | 'borders'
+type Playback = { start: number; end: number; year: number; playing: boolean }
 type State = {
   filters: Filters
   domain: YearRange
@@ -14,6 +15,10 @@ type State = {
   mapRequest: number
   baseLayer: BaseLayer
   connections: boolean
+  playback: Playback | null
+  togglePlayback: () => void
+  advancePlayback: () => void
+  stopPlayback: () => void
   setFilter: (filters: Partial<Filters>) => void
   setDomain: (domain: YearRange) => void
   setSelection: (range: YearRange | null) => void
@@ -37,6 +42,12 @@ export function zoomDomain(domain: YearRange, factor: number, anchor = 0.5): Yea
   return clampDomain([center + (domain[0] - center) * factor, center + (domain[1] - center) * factor])
 }
 
+export function playbackBounds(domain: YearRange, selection: YearRange | null, mode: Mode): YearRange | null {
+  const start = Math.ceil(selection && mode === 'period' ? Math.max(domain[0], selection[0]) : domain[0])
+  const end = Math.floor(selection ? Math.min(domain[1], selection[1]) : domain[1])
+  return start < end ? [start, end] : null
+}
+
 const keyDate = (id: string) => {
   const date = entityById[id].dates[0].range
   return Math.round((date[0] + date[1]) / 2)
@@ -45,20 +56,36 @@ const keyDate = (id: string) => {
 export const useAtlas = create<State>((set) => ({
   filters: filtersDefault, domain: extent, selection: null, mode: 'period',
   selectedId: initialId, selectedDate: keyDate(initialId), selectedPlace: null, mapRequest: 0,
-  baseLayer: 'terrain', connections: false,
+  baseLayer: 'terrain', connections: false, playback: null,
+  togglePlayback: () => set(state => {
+    const current = state.playback
+    if (current && current.year < current.end) return { playback: { ...current, playing: !current.playing } }
+    const bounds = playbackBounds(state.domain, state.selection, state.mode)
+    if (!bounds) return state
+    const [start, end] = bounds
+    return { playback: { start, end, year: start, playing: true } }
+  }),
+  advancePlayback: () => set(state => {
+    const current = state.playback
+    if (!current?.playing) return state
+    const step = Math.ceil((current.end - current.start) / 32)
+    const year = Math.min(current.year + step, current.end)
+    return { playback: { ...current, year, playing: year < current.end } }
+  }),
+  stopPlayback: () => set({ playback: null }),
   setFilter: (filters) => set(state => {
     const next = { ...state.filters, ...filters }
     const selected = state.selectedId && entityById[state.selectedId]
-    return { filters: next, selectedId: selected && matchesFilter(selected, next) ? selected.id : null }
+    return { playback: null, filters: next, selectedId: selected && matchesFilter(selected, next) ? selected.id : null }
   }),
-  setDomain: (domain) => set({ domain: clampDomain(domain) }),
+  setDomain: (domain) => set({ playback: null, domain: clampDomain(domain) }),
   setSelection: (selection) => set(state => {
     const selected = state.selectedId && entityById[state.selectedId]
-    return { selection, selectedId: selected && selected.dates.some(date => visibleIn(date.range, selection, state.mode)) ? selected.id : null }
+    return { playback: null, selection, selectedId: selected && selected.dates.some(date => visibleIn(date.range, selection, state.mode)) ? selected.id : null }
   }),
   setMode: (mode) => set(state => {
     const selected = state.selectedId && entityById[state.selectedId]
-    return { mode, selectedId: selected && selected.dates.some(date => visibleIn(date.range, state.selection, mode)) ? selected.id : null }
+    return { playback: null, mode, selectedId: selected && selected.dates.some(date => visibleIn(date.range, state.selection, mode)) ? selected.id : null }
   }),
   select: (id, origin, place, date) => set(state => {
     const entity = entityById[id]
@@ -74,7 +101,7 @@ export const useAtlas = create<State>((set) => ({
       ?? entity.places.find(assertion => assertion.date && overlaps(assertion.date, bounds))
       ?? entity.places[0]
     return {
-      selectedId: id, selectedDate: cursor, selectedPlace: placeToFocus?.place ?? null, domain,
+      playback: null, selectedId: id, selectedDate: cursor, selectedPlace: placeToFocus?.place ?? null, domain,
       mapRequest: state.mapRequest + (origin !== 'map' ? 1 : 0),
       filters: matchesFilter(entity, state.filters) ? state.filters : { ...filtersDefault, discipline: entity.disciplines[0] },
       selection: visibleIn(bounds, state.selection, state.mode) &&
@@ -85,7 +112,7 @@ export const useAtlas = create<State>((set) => ({
   setBaseLayer: (baseLayer) => set({ baseLayer }),
   toggleConnections: () => set(state => ({ connections: !state.connections })),
   reset: () => set(state => ({
-    filters: filtersDefault, domain: extent, selection: null, mode: 'period', selectedId: null,
+    playback: null, filters: filtersDefault, domain: extent, selection: null, mode: 'period', selectedId: null,
     selectedPlace: null, mapRequest: state.mapRequest + 1, baseLayer: 'terrain', connections: false,
   })),
 }))
