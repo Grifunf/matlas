@@ -4,7 +4,7 @@ Matlas is a local interactive atlas of the history of mathematics. A world map a
 
 ## Documentation
 
-The [source documentation](docs/README.md) includes the user guide, architecture, catalogue workflow, release runbook, and project history. See the [production roadmap](docs/production-roadmap.md) for a prioritized list of launch requirements and product features. [AGENTS.md](AGENTS.md) gives coding agents and maintainers a repository handoff.
+The [documentation index](docs/README.md) links the user guide, architecture, catalogue workflow, release runbook, and project history. See the [roadmap](ROADMAP.md) for milestone priorities and [task board](TASKS.md) for work in progress. [AGENTS.md](AGENTS.md) defines the development workflow.
 
 ## Open on localhost
 
@@ -47,18 +47,7 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). Run `docker compose down` t
 
 ## Architecture and data schema
 
-Vite builds the React and TypeScript interface. MapLibre renders local Natural Earth assets and clusters dated points. D3 handles timeline scales and zoom gestures. Zustand stores independent timeline viewport and filter intervals, the display mode, entity and place selection, and map layers. KaTeX renders notation from the curated catalogue. The production server serves the build with a content security policy and allows local assets only. The source catalogue can be indexed in a database as the number of records grows.
-
-| Record | Main fields |
-| --- | --- |
-| `Entity` | Stable ID, name and aliases, kind, disciplines, branches, dates, places, context, significance, attribution, notation, imagery, sources |
-| `DateAssertion` | Inclusive start and end, role, precision, source, note |
-| `PlaceAssertion` | Place ID, role, precision, optional active range, source, note |
-| `Place` | Display name, WGS84 longitude and latitude, coordinate source |
-| `Relationship` | Directed source and target IDs, predicate, supporting citation, optional note |
-| `Citation` | Title, URL, optional evidence note |
-
-Dates use astronomical numbering internally. Year 0 represents 1 BCE. The `range()` builder accepts historical signed years and `formatDate()` handles display. Place roles distinguish birth, work, publication, event, and region. Unknown locations can be omitted. For an approximate site, use a representative place and record the reason in the place assertion. Dated locations are filtered by their active ranges. Geographic links illustrate documented relationships and use the present-day positions associated with the records.
+Read [Architecture](ARCHITECTURE.md) for runtime boundaries and state flow, and [Catalogue and curation](docs/catalogue.md#record-anatomy) for the evidence model.
 
 ## Extend the catalogue
 
@@ -96,7 +85,7 @@ The build checks public and generated assets for sensitive filenames and common 
 
 Dates and sites for some early material are approximate. Records with uncertain locations can be explored on the timeline and through search. The default geographic view and optional modern borders use present-day Natural Earth geography. Eras are global navigation aids with approximate boundaries. The seed collection represents each requested historical tradition and is weighted toward Europe and the Mediterranean. WebGL is required to draw the map. The timeline and search are available when WebGL is unavailable.
 
-Future work includes adding historical cartographic layers, broadening regional coverage, expanding citation detail, and using curated refreshes to support more institutions and publications. The discipline registry and entity model can be extended to physics, astronomy, computer science, chemistry, biology, philosophy, and engineering. Additional graph work can build on directional relationships and support influence chains, concept dependencies, and paths between records.
+See the [roadmap](ROADMAP.md) for proposed coverage and features.
 
 ## Sources and assets
 

@@ -56,7 +56,7 @@ npm run check:history
 npm audit --audit-level=low
 ```
 
-The audit reaches the configured npm registry by default. The release scanner is a local pattern check for selected credential formats and sensitive paths. Its output gives the rule and file without the matched value. A clean scan establishes that its supported indicators found no matches in the scanned scope. Use the [production security backlog](production-roadmap.md#p0-public-beta) for the broader review.
+The audit reaches the configured npm registry by default. The release scanner is a local pattern check for selected credential formats and sensitive paths. Its output gives the rule and file without the matched value. A clean scan establishes that its supported indicators found no matches in the scanned scope. Use the [public beta gates](../ROADMAP.md#p0-public-beta) for the broader review.
 
 ## Windows portable package
 

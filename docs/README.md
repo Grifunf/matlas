@@ -6,11 +6,14 @@ Matlas is a local-first atlas of the history of mathematics. A static catalogue 
 | --- | --- |
 | [Project README](../README.md) | Install, launch, or verify a local checkout |
 | [User guide](user-guide.md) | Explore the atlas and understand its controls and historical limits |
-| [Architecture](architecture.md) | Follow the frontend state, rendering, and data flow |
+| [Architecture](../ARCHITECTURE.md) | Follow the frontend state, rendering, and data flow |
 | [Catalogue and curation](catalogue.md) | Add and review sourced records, places, portraits, and imports |
 | [Development and release](development-release.md) | Set up tools, test, build, troubleshoot, and package |
-| [Project history](project-history.md) | Trace completed milestones, decisions, and verification evidence |
-| [Production roadmap](production-roadmap.md) | Plan production readiness and prioritize additional features |
-| [Agent handoff](../AGENTS.md) | Find the entry points, invariants, and verification steps for a change |
+| [Project history](project-history.md) | Find earlier milestones and verification evidence |
+| [Roadmap](../ROADMAP.md) | Find current milestones and release gates |
+| [Task board](../TASKS.md) | Pick up a scoped task, check its dependencies, or resume a handoff |
+| [Decisions](../DECISIONS.md) | Read the rationale for lasting technical choices |
+| [Technical debt](../TECH_DEBT.md) | Find known limitations and the evidence needed to close them |
+| [Agent instructions](../AGENTS.md) | Follow the required planning, verification, and handoff workflow |
 
 The catalogue currently contains **129 entities, 55 places, and 45 relationships**. The timeline viewport spans **3200 BCE to 2025 CE**. These are implementation facts. The proposed public-release criteria and feature ideas live in the roadmap.
