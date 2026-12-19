@@ -1,6 +1,6 @@
 # Matlas documentation
 
-Matlas is a local-first atlas of the history of mathematics. A static catalogue drives a synchronized world map, timeline, search, and record profiles. This documentation describes the implementation through the playback and portraits release, plus the work proposed for a public production release.
+Matlas is a local-first atlas of the history of mathematics. A static catalogue drives a synchronized world map, timeline, search, and record profiles. This documentation describes the current implementation and the work proposed for a public production release.
 
 | Start here | Use it for |
 | --- | --- |

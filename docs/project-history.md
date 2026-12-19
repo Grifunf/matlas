@@ -1,6 +1,6 @@
 # Project history and verified baseline
 
-This history covers the local Git implementation through the playback and portraits release. Use `git log --oneline` for the latest changes. The implementation and local release were developed in the Windows workspace under `D:\Coding\matlas`.
+This history covers local implementation and verification milestones. Use `git log --oneline` for the latest revisions. The implementation and local release were developed in the Windows workspace under `D:\Coding\matlas`.
 
 | Commit | Completed work |
 | --- | --- |
@@ -18,6 +18,14 @@ This history covers the local Git implementation through the playback and portra
 - A searchable curated catalogue with **129 entities**, a gazetteer of **55 places**, and **45 relationships**. Profiles show historical context, relevant mathematical significance, and supporting sources. Selected profiles include locally bundled imagery.
 - A portable Windows x64 ZIP, a source-based local launch path, and a Docker recipe. An optional CLI stages Wikidata candidates outside the application.
 - A test suite for catalogue integrity, HTTP and release checks, and desktop/mobile Chromium interactions.
+
+## P1 playback controls
+
+The [Playback and learning roadmap item](production-roadmap.md#p1-features-with-immediate-value) now has local speed and seek controls. Seek creates a paused playback frame from the intersection of the viewport and date filter, and both the timeline and map read that frame. The 0.5×, 1×, and 2× settings change the timer interval and persist across playback runs until Reset view.
+
+For follow-up work, keep manual date and category filters in their existing store fields. [The playback architecture](architecture.md#playback) describes the bounds, timer, and shared frame. Curated tours remain open. A tour implementation still needs cited stops, links to records, and a defined filter restoration path.
+
+`npm test` passed on Windows with Node 22.24.0 and headless Edge. The [verification suite](../scripts/verify.mjs) covers store transitions, keyboard seeking across BCE and CE, simulated touch seeking at a 390 px viewport, and map and profile synchronization. Physical touch devices, other browser engines, and screen readers remain unverified for this change.
 
 ## Decisions that shape the current system
 

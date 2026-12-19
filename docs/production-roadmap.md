@@ -1,6 +1,6 @@
 # Production roadmap
 
-Matlas currently has a verified localhost workflow and a portable Windows release. This roadmap proposes the work needed for a **public, read-only beta** and subsequent product development. Every item below is open unless its acceptance criteria have been verified on the intended release target. See [Project history](project-history.md) for completed work.
+Matlas currently has a verified localhost workflow and a portable Windows release. This roadmap proposes the work needed for a **public, read-only beta** and subsequent product development. See [Project history](project-history.md) for implementation and verification progress. Public beta criteria apply to the intended release target.
 
 ## Recommended first release
 
@@ -27,7 +27,7 @@ Make the public release decision after recording the results in a short release 
 | --- | --- | --- |
 | Shareable views | Define a versioned URL representation for record ID, map camera, time range, and filters. Restore it on load after checking parsed values against the catalogue and supported range | A copied URL restores the same place and date view. Unknown IDs and invalid values recover to a sensible default. Browser back and forward keep logical navigation |
 | Search and catalogue browser | Add a browsable results panel with counts by type or region, keyboard-accessible sort, and explanations for records with approximate or missing geography. Support larger result sets as evidence and coverage grow | Users can find records with exact, approximate, or unavailable locations from the same entry point, including without WebGL |
-| Playback and learning | Add playback speed controls, explicit scrubbing, and curated tours with cited records and readable captions | Keyboard and touch users can seek or change speed. A tour step always links to its record and keeps manual filters in a predictable state when it ends |
+| Playback and learning | Playback speed controls and scrubbing are implemented locally. Add curated tours with cited records and readable captions | Keyboard and touch users can seek or change speed. A tour step always links to its record and keeps manual filters in a predictable state when it ends. [Implementation handoff](project-history.md#p1-playback-controls) |
 | Catalogue maintenance | Add a reviewable diff from an imported candidate to a curated record, identifiers such as Wikidata QIDs where reliable, and duplicate detection for IDs and aliases. Keep assertions and citations visible during review | A maintainer can approve, reject, or cite every proposed correction. Approved changes still go through tests and a versioned build. Repeated imports preserve existing reviewed data |
 | Coverage and source quality | Expand underrepresented regions, traditions, people, and institutions. Add supported images and stronger source notes for approximate dates, places, or contested influence | Each new batch includes claim-level citations and an editorial note describing its coverage. Entrants with incomplete geography can be explored via search and timeline |
 | Real record routes | Add canonical record URLs, useful titles and descriptions, and optionally prebuilt record summaries for link previews and indexing | Linked records open directly and retain a consistent canonical address across releases. Unknown URLs have a friendly recovery path |

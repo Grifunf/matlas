@@ -6,7 +6,7 @@ import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Minus, Pause, Pl
 import { spotlight } from './spotlights'
 import { entities, matchesFilter, visibleIn } from './catalog'
 import { eras, extent, formatDate, formatRange, formatYear, markerColor, overlaps, year, type DateAssertion, type Entity, type YearRange } from './schema'
-import { playbackBounds, useAtlas, zoomDomain } from './store'
+import { playbackBounds, playbackSpeeds, useAtlas, zoomDomain } from './store'
 
 type Item = { entity: Entity; date: DateAssertion; index: number; x: number; end: number }
 type Group = { x: number; y: number; end: number; left: number; right: number; items: Item[]; label?: string; labelBefore?: boolean }
@@ -72,7 +72,7 @@ export function Timeline() {
   const [dateError, setDateError] = useState('')
   const anchor = useRef<number | null>(null)
   const { domain, selection, mode, filters, selectedId, selectedDate, setDomain, setSelection, setMode, select,
-    playback, togglePlayback, advancePlayback, stopPlayback } = useAtlas()
+    playback, playbackSpeed, setPlaybackSpeed, seekPlayback, togglePlayback, advancePlayback, stopPlayback } = useAtlas()
   const x = useMemo(() => scaleLinear().domain(domain).range([12, width - 12]), [domain, width])
   const base = useMemo(() => scaleLinear().domain(extent).range([12, width - 12]), [width])
   const behaviorRef = useRef<ReturnType<typeof zoom<SVGSVGElement, unknown>> | null>(null)
@@ -81,14 +81,16 @@ export function Timeline() {
   const playing = playback?.playing ?? false
   const finished = playback?.year === playback?.end && playback !== null
   const playbackAction = playing ? 'Pause' : finished ? 'Replay' : 'Play'
+  const playable = playbackBounds(domain, selection, mode)
+  const playbackYear = playback?.year ?? playable?.[0]
 
   useEffect(() => {
     if (!playing) return
     const timer = window.setInterval(() => {
       if (!document.hidden) advancePlayback()
-    }, 750)
+    }, 750 / playbackSpeed)
     return () => window.clearInterval(timer)
-  }, [playing, advancePlayback])
+  }, [playing, playbackSpeed, advancePlayback])
 
   useEffect(() => {
     const plot = plotRef.current
@@ -221,7 +223,7 @@ export function Timeline() {
       <div className="timeline-controls">
         <div className="playback-controls">
           <button className="tool-button playback-button" aria-label={`${playbackAction} timeline`}
-            disabled={!playbackBounds(domain, selection, mode)}
+            disabled={!playable}
             onClick={() => { setPicking(false); setExpanded([]); togglePlayback() }}>
             {playing ? <Pause size={14}/> : finished ? <RotateCcw size={14}/> : <Play size={14}/>}
             <span>{playbackAction}</span>
@@ -244,6 +246,30 @@ export function Timeline() {
           <button title="Pan later" aria-label="Pan timeline later" onClick={() => pan(1)}><ChevronRight size={15}/></button>
         </div>
       </div>
+    </div>
+    <div className="playback-settings">
+      <label className="playback-seek">
+        <span>Seek</span>
+        <input type="range" min={playable?.[0] ?? 0} max={playable?.[1] ?? 0} step={1} value={playbackYear ?? 0}
+          aria-label="Seek playback year" aria-valuetext={playbackYear === undefined ? undefined : formatYear(playbackYear)}
+          disabled={!playable || picking} onChange={event => {
+            setExpanded([])
+            seekPlayback(event.currentTarget.valueAsNumber)
+          }}/>
+      </label>
+      <output className="playback-clock" aria-label="Playback year" aria-live="off">
+        {playbackYear === undefined ? '' : formatYear(playbackYear)}
+      </output>
+      <label className="mode-control playback-speed">
+        <span>Speed</span>
+        <select aria-label="Playback speed" value={playbackSpeed} onChange={event => {
+          const speed = playbackSpeeds.find(value => value === Number(event.currentTarget.value))
+          if (speed !== undefined) setPlaybackSpeed(speed)
+        }}>
+          {playbackSpeeds.map(speed => <option key={speed} value={speed}>{speed}×</option>)}
+        </select>
+        <ChevronDown size={12}/>
+      </label>
     </div>
     {picking && <form className="date-picker" onSubmit={event => { event.preventDefault(); commitTypedRange() }}>
       <p>Click a year or drag a range on the timeline.</p>
@@ -345,8 +371,7 @@ export function Timeline() {
           <span>{item.entity.name}<small>{formatDate(item.date)}</small></span></button>)}</div>
     </div>}
     <div className="timeline-foot">
-      {playback ? <output className="playback-clock" aria-label="Playback year" aria-live="off">{formatYear(playback.year)}</output>
-        : <span>Drag to pan <b>·</b> Scroll to zoom</span>}
+      <span>Drag to pan <b>·</b> Scroll to zoom</span>
       <button onClick={() => { setDomain(extent); setExpanded([]) }}>Full timeline</button>
     </div>
   </section>

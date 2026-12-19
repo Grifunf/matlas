@@ -3,6 +3,8 @@ import { entityById, filtersDefault, initialId, matchesFilter, visibleIn, type F
 import { extent, overlaps, type YearRange } from './schema'
 
 export type BaseLayer = 'terrain' | 'coastlines' | 'borders'
+export const playbackSpeeds = [0.5, 1, 2] as const
+type PlaybackSpeed = typeof playbackSpeeds[number]
 type Playback = { start: number; end: number; year: number; playing: boolean }
 type State = {
   filters: Filters
@@ -16,6 +18,9 @@ type State = {
   baseLayer: BaseLayer
   connections: boolean
   playback: Playback | null
+  playbackSpeed: PlaybackSpeed
+  setPlaybackSpeed: (speed: PlaybackSpeed) => void
+  seekPlayback: (year: number) => void
   togglePlayback: () => void
   advancePlayback: () => void
   stopPlayback: () => void
@@ -56,7 +61,15 @@ const keyDate = (id: string) => {
 export const useAtlas = create<State>((set) => ({
   filters: filtersDefault, domain: extent, selection: null, mode: 'period',
   selectedId: initialId, selectedDate: keyDate(initialId), selectedPlace: null, mapRequest: 0,
-  baseLayer: 'terrain', connections: false, playback: null,
+  baseLayer: 'terrain', connections: false, playback: null, playbackSpeed: 1,
+  setPlaybackSpeed: (playbackSpeed) => set({ playbackSpeed }),
+  seekPlayback: (target) => set(state => {
+    const bounds = playbackBounds(state.domain, state.selection, state.mode)
+    if (!bounds || !Number.isFinite(target)) return state
+    const [start, end] = bounds
+    const year = Math.max(start, Math.min(end, Math.round(target)))
+    return { playback: { start, end, year, playing: false } }
+  }),
   togglePlayback: () => set(state => {
     const current = state.playback
     if (current && current.year < current.end) return { playback: { ...current, playing: !current.playing } }
@@ -113,7 +126,7 @@ export const useAtlas = create<State>((set) => ({
   toggleConnections: () => set(state => ({ connections: !state.connections })),
   reset: () => set(state => ({
     playback: null, filters: filtersDefault, domain: extent, selection: null, mode: 'period', selectedId: null,
-    selectedPlace: null, mapRequest: state.mapRequest + 1, baseLayer: 'terrain', connections: false,
+    selectedPlace: null, mapRequest: state.mapRequest + 1, baseLayer: 'terrain', connections: false, playbackSpeed: 1,
   })),
 }))
 

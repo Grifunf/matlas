@@ -32,6 +32,7 @@ flowchart LR
 | `mapRequest` | Incremented for navigation that calls for a camera move or resets the camera |
 | `baseLayer`, `connections` | Map appearance and related-place lines |
 | `playback` | Temporary `{start, end, year, playing}` frame and controls |
+| `playbackSpeed` | Timer multiplier (0.5×, 1×, or 2×). Reset view restores 1× |
 
 State lives in memory. An initial load opens the Al-Khwarizmi profile. **Reset view** clears selection, playback, and filters and returns the camera and date viewport to their defaults. Closing a profile leaves the current navigation context in place. Significance-bubble visibility is local to the map component.
 
@@ -62,7 +63,9 @@ D3 stores a transform on the chart element. User events derive the next view fro
 
 ### Playback
 
-`playbackBounds()` intersects the visible viewport with an applicable date filter and requires at least two playable integer years. Period mode applies both bounds. Cumulative mode caps the endpoint. The chart advances an active run every 750 ms while the document is visible. The step size is derived from the playable span and targets at most 32 advances. The last update clamps to the endpoint and leaves the completed frame visible.
+`playbackBounds()` intersects the visible viewport with an applicable date filter and requires at least two playable integer years. Period mode applies both bounds. Cumulative mode caps the endpoint. The chart advances an active run every 750 ms at 1× while the document is visible. Changing speed restarts the timer at the new interval and keeps the current year. The step size is derived from the playable span and targets at most 32 advances. The last update clamps to the endpoint and leaves the completed frame visible.
+
+The native range input uses those same bounds. `seekPlayback()` rounds and clamps the requested astronomical year and sets a paused frame, including before the first run. The slider announces its value in BCE/CE via `formatYear()`. Both seeking and timed advance update the same frame used by the chart and map. Keep this control outside the chart's D3 gesture surface.
 
 The map adds an extra interval check from playback start through the current year. Existing filters still apply. The chart moves a playhead and dims entries ahead of it. Explicitly choosing a record or changing the viewport or date filters ends the run. Opening a map cluster pauses it. Pause and Stop preserve the user’s underlying date selection.
 

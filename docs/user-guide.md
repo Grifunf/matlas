@@ -46,8 +46,10 @@ When the chart itself has focus, use **Left/Right** to pan and **+/-** to zoom. 
 1. Zoom or pan to the span you want to explore, or choose an era.
 2. Press **Play**. The playhead advances from the beginning of the playable span. The map reveals records as their dates or dated locations enter the elapsed interval. Upcoming entries on the chart are dimmed.
 3. **Pause** holds the current year, **Play** resumes from it, and **Replay** restarts a completed run. **Stop timeline** restores the manual view. Selecting an individual record or changing the plotted dates also ends playback.
+4. Use **Seek** to jump to a year before or during a run. Drag or tap the slider, or focus it and use the arrow keys to move one year and **Home** or **End** to jump to an endpoint. Seeking holds the chosen year. Use **Play** to continue or **Replay** at the final year.
+5. Choose **Speed** to play at 0.5×, 1×, or 2×. The speed applies to the current and subsequent runs until you change it or choose **Reset view**.
 
-A single-year or non-overlapping date selection does not provide a playable span. If the year stops advancing when the tab is in the background, return to that tab. Playback intentionally skips updates while the document is hidden.
+A single-year or non-overlapping date selection does not provide a playable span. Seeking preserves the applied date filter and open profile. If the year stops advancing when the tab is in the background, return to that tab. Playback intentionally skips updates while the document is hidden.
 
 ## Read the historical evidence
 
