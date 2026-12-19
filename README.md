@@ -24,14 +24,15 @@ npm start
 
 Open [http://127.0.0.1:4173](http://127.0.0.1:4173). For development, run `npm run dev` and open [http://127.0.0.1:5173](http://127.0.0.1:5173). Set `ATLAS_PORT` to choose a different production port. The production server binds to loopback by default and includes a `/healthz` endpoint.
 
-### Container
+### Docker Compose
+
+Start Docker, then run this from the Matlas directory.
 
 ```sh
-docker build -t matlas .
-docker run --rm -p 127.0.0.1:4173:4173 matlas
+docker compose up --build -d
 ```
 
-The multistage image copies the built assets into a Node runtime and runs as the unprivileged `node` user. On Windows x64, run `npm run package:windows` to build the portable ZIP with the active Node executable and its license.
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173). Run `docker compose down` to stop it. The [deployment runbook](docs/development-release.md#container-and-public-serving) covers alternate ports, logs, health checks, and container hosting.
 
 ## Explore the atlas
 

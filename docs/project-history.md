@@ -38,11 +38,19 @@ For follow-up work, keep manual date and category filters in their existing stor
 | Stage imported candidates in a local artifact | A curator reviews external claims and provenance before altering the published catalogue |
 | Verify the packaged Windows app in addition to the source build | Local delivery is checked against the actual ZIP and its bundled runtime |
 
+## Container deployment
+
+The existing multistage image accepts a hosting platform's `PORT`. The server and image health command both use `ATLAS_PORT`, then `PORT`, then 4173. The health command was exercised against the production server with an assigned port, an explicit override, and an unreachable port.
+
+Local startup uses [Compose](../compose.yaml) with the same Dockerfile and image health check. `docker compose up --build -d` builds and starts the service. `MATLAS_HOST_PORT` changes the loopback port on the host while the service still listens on 4173 inside the container.
+
+`npm test` passed, and the standalone Compose v2.39.4 CLI resolved both the default 4173 and an overridden 4180 loopback mapping. Compose startup reached the Docker connection step, where the Windows Docker Engine pipe was unavailable. Image build and startup, Docker's health status, and browser behavior against the running image still need verification on a Docker-capable machine. Use the [container smoke procedure](development-release.md#container-and-public-serving) to record that evidence.
+
 ## Evidence and limits
 
 For commit `71aae83`, the production build, desktop and mobile browser suite, and extracted ZIP smoke test passed on Windows using Edge for browser coverage. The extracted ZIP exercised playback, contribution bubbles, and a credited portrait. The same milestone’s history scan reported no supported credential indicators in 78 reachable blobs. Those results describe the tested revision and machine. A previous dependency audit reported zero known advisories at the time it ran.
 
-The Docker recipe awaits a container smoke run. The Wikidata importer was tested with a fixture and requires a maintainer contact for live execution. Accessibility, field performance, public hosting, release provenance, operational monitoring, and rollback are separate from the verified localhost workflow. See [the production roadmap](production-roadmap.md) for proposed public-release criteria.
+The Wikidata importer was tested with a fixture and requires a maintainer contact for live execution. Accessibility, field performance, public hosting, release provenance, operational monitoring, and rollback are separate from the verified localhost workflow. See [the production roadmap](production-roadmap.md) for proposed public-release criteria.
 
 ## Further context
 

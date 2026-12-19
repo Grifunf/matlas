@@ -30,7 +30,8 @@ Open [the dev server](http://127.0.0.1:5173). Keep the lockfile with dependency 
 | Variable | Read by | Behavior |
 | --- | --- | --- |
 | `ATLAS_HOST` | Production server | Defaults to `127.0.0.1`. The container uses `0.0.0.0` internally |
-| `ATLAS_PORT` | Production server | Defaults to `4173`. Tests use `0` for an available ephemeral loopback port |
+| `ATLAS_PORT` | Production server and container health check | Explicit Matlas port override |
+| `PORT` | Production server and container health check | Hosting platform port. Used when `ATLAS_PORT` is unset. Defaults to `4173` if both are unset |
 | `ATLAS_BROWSER_CHANNEL` | Browser verification | Optional installed Playwright-supported channel such as `msedge` |
 | `MATLAS_WIKIMEDIA_CONTACT` | Wikidata staging CLI | Maintainer email or project URL sent as part of the relevant Wikimedia User-Agent |
 
@@ -72,12 +73,33 @@ The expected health body is `ok`. Record a checksum with any release artifact in
 
 ## Container and public serving
 
+Use Docker with the Compose plugin. Run the following from the repository root to build and start Matlas in the background. Rerun the same command after source changes.
+
 ```sh
-docker build -t matlas .
-docker run --rm -p 127.0.0.1:4173:4173 matlas
+docker compose up --build -d
+docker compose logs -f matlas
 ```
 
-The Dockerfile builds on Node 22 Alpine, copies the static build into an unprivileged runtime, and uses the same server plus `/healthz`. The Windows workspace verified the portable package. Container execution remains to be verified in a Docker-capable environment. The Node runtime, browser matrix, monitoring, and rollback need separate verification for a public release.
+Open [the running atlas](http://127.0.0.1:4173). Use `docker compose down` to stop the service. [The Compose file](../compose.yaml) publishes the app to loopback. If port 4173 is occupied, set `MATLAS_HOST_PORT` to a free port and use that port in the browser. In PowerShell, for example:
+
+```powershell
+$env:MATLAS_HOST_PORT = '4180'
+docker compose up --build -d
+```
+
+The [Dockerfile](../Dockerfile) builds on Node 22 Alpine and copies the static build and production server into an unprivileged runtime. The image includes the catalogue, map, fonts, and portraits and needs no database or volume. Use a container host that builds the repository's Dockerfile or accepts a built image. Route traffic to port 4173 or the host's assigned `PORT`, set the HTTP health probe to `/healthz`, and terminate HTTPS at the hosting platform or reverse proxy. Tag each release with its Git revision and keep the previous image available for rollback. A static HTTPS host can also serve the built `dist/` directory.
+
+On a Docker-capable machine, smoke-test the default Compose configuration with port 4173 available and `MATLAS_HOST_PORT` unset.
+
+```sh
+docker compose config --quiet
+docker compose up --build --wait --wait-timeout 60
+curl -fsS http://127.0.0.1:4173/healthz
+curl -fsSI http://127.0.0.1:4173/land.geojson
+docker compose ps matlas
+```
+
+Expect the health body `ok`, an HTTP 200 response for the map asset, and container status `healthy`. Use `curl.exe` in Windows PowerShell. Open the atlas, check the map, timeline, and a profile, then run `docker compose down`. See [Project history](project-history.md#container-deployment) for the latest verification.
 
 The server accepts `GET` and `HEAD`, serves known file types from `dist/`, supplies CSP and selected other security headers, and marks hashed assets under `/assets/` as immutable. The main HTML and unhashed assets use cache revalidation. The MapLibre worker uses a blob URL permitted by the CSP. Delivery of a public site should preserve equivalent header and caching behavior with the chosen CDN or origin.
 
@@ -87,7 +109,7 @@ The server accepts `GET` and `HEAD`, serves known file types from `dist/`, suppl
 | --- | --- |
 | npm or Node is missing | Confirm Node 22 and npm are on PATH. On the existing Windows checkout, the ignored workspace runtime may be present |
 | `npm start` reports a missing build | Run `npm run build` from the repository root or extract the entire portable ZIP |
-| Port 4173 is in use | Check whether Matlas is already running. A source run can use another `ATLAS_PORT` |
+| Port 4173 is in use | Check whether Matlas is already running. For Compose set `MATLAS_HOST_PORT`. For a source run set `ATLAS_PORT` |
 | Map unavailable, search still works | Check browser WebGL and GPU settings. In browser tests use the documented browser and graphics launch configuration |
 | Browser executable missing in tests | Install Playwright Chromium or select an installed supported channel via `ATLAS_BROWSER_CHANNEL` |
 | Browser opens but a local image returns 404 | Check the registry’s case-sensitive file path, the built output, and the extracted ZIP |

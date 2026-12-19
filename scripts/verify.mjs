@@ -89,9 +89,9 @@ async function verifyCatalogue() {
   }
 }
 
-async function startServer() {
+async function startServer({ port, atlasPort }) {
   const child = spawn(process.execPath, ['scripts/serve.mjs'], {
-    env: { ...process.env, ATLAS_HOST: '127.0.0.1', ATLAS_PORT: '0' },
+    env: { ...process.env, ATLAS_HOST: '127.0.0.1', PORT: port, ATLAS_PORT: atlasPort },
     stdio: ['ignore', 'pipe', 'inherit'], windowsHide: true,
   })
   const serverUrl = new Promise((resolve, reject) => {
@@ -366,13 +366,23 @@ async function verifyBrowser(url) {
 await verifyCatalogue()
 await verifyImport()
 verifyReleaseChecks()
-const { child, url } = await startServer()
+const { child, url } = await startServer({ port: '0' })
 try {
+  assert.notEqual(new URL(url).port, '4173', 'The server uses a host-provided PORT')
   await verifyHttp(url)
   await verifyBrowser(url)
 } finally {
   const exited = once(child, 'exit')
   child.kill()
+  await exited
+}
+
+const override = await startServer({ port: 'invalid', atlasPort: '0' })
+try {
+  assert.equal(await (await fetch(override.url + '/healthz')).text(), 'ok')
+} finally {
+  const exited = once(override.child, 'exit')
+  override.child.kill()
   await exited
 }
 

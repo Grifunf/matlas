@@ -9,12 +9,12 @@ COPY scripts/check-release.mjs scripts/check-release.mjs
 RUN npm run build
 
 FROM node:22-alpine
-ENV NODE_ENV=production ATLAS_HOST=0.0.0.0 ATLAS_PORT=4173
+ENV NODE_ENV=production ATLAS_HOST=0.0.0.0
 WORKDIR /app
 COPY --from=build /app/dist dist
 COPY scripts/serve.mjs scripts/serve.mjs
 USER node
 EXPOSE 4173
-HEALTHCHECK --interval=30s --timeout=3s CMD ["node", "-e", "fetch('http://127.0.0.1:4173/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+HEALTHCHECK --interval=30s --timeout=3s CMD ["node", "-e", "const port = process.env.ATLAS_PORT ?? process.env.PORT ?? 4173; fetch('http://127.0.0.1:' + port + '/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
 CMD ["node", "scripts/serve.mjs"]
 

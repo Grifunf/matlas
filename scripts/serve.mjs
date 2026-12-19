@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 
 const directory = fileURLToPath(new URL('../dist', import.meta.url))
 const host = process.env.ATLAS_HOST ?? '127.0.0.1'
-const port = Number(process.env.ATLAS_PORT ?? 4173)
+const port = Number(process.env.ATLAS_PORT ?? process.env.PORT ?? 4173)
 const headers = {
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   'Referrer-Policy': 'no-referrer',
