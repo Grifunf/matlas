@@ -43,13 +43,19 @@ State lives in memory. An initial load opens the Al-Khwarizmi profile. **Reset v
 - **From search, the featured list, or a connection.** The store selects the target, adjusts the date viewport for context, and requests map focus. Incompatible branch, kind, discipline, or date filters can be reset so the target can be revealed.
 - **From a date or period filter.** Date selection, display mode, and category filters are evaluated with the catalogue selector functions. Changing the chart viewport alone leaves the applied filter intact. Selecting an era changes both.
 
+Keyboard search keeps focus in the combobox while the active result changes. Applying typed dates moves focus to the chart, and opening a crowded timeline group moves focus to its first entry. Keyboard selection from search or the timeline focuses the profile heading after React renders the result. Closing the profile by keyboard returns to search or the chart. These focus transitions are local to the React views.
+
 For record selection the preferred place is the explicitly chosen place, then a dated place overlapping the selected date assertion, then the first listed place. The selected date cursor is the midpoint of the selected assertion. A dated work location can enter the map later than a person’s lifespan appears on the timeline.
+
+The profile combines general citations, date evidence, the selected place assertion’s historical source, and its coordinate source. Identical URLs appear once, with the first citation title retained.
 
 ## Map rendering
 
 [WorldMap.tsx](src/WorldMap.tsx) creates one MapLibre instance, observes its container for size changes, and cleans up the observer, animation frame, and map when unmounted. It uses local GeoJSON for land, borders, water, grid, relationships, and markers, with local raster relief layers.
 
-For each eligible entity, the map creates point features from its mappable place assertions. A dated place uses its own interval. Other places use the entity’s date assertions. A place with only the `birth` role is omitted as a marker. A record with no eligible place still belongs in search and can appear on the timeline.
+The map and the places list share the catalogue visibility selector. A dated place uses its own interval. Other places use the entity’s date assertions. Birth-only assertions are omitted as map markers and from place groups. Records without a mappable association use their own dates to enter the list’s **No mapped location** group. A mapped record whose locations fall outside the current dates remains available in search and can appear on the timeline.
+
+If MapLibre fails to initialize, React replaces the map panel with [PlacesFallback](src/PlacesFallback.tsx) and hides the profile’s map-connections toggle. The list groups records by stable place ID and uses native disclosures. Applying category or date filters or seeking playback updates its results. Picking a row selects its associated place through the store, preserves the applied filters, and focuses the profile heading. Keyboard Close returns to the row when it is still visible.
 
 Ordinary features use a clustered source. Featured figures use a separate source so they remain visible at broader scales. React projects names, cluster buttons, bubbles, and a selected callout to screen coordinates. Labels try available sides and can fall back to a name when the wider contribution bubble would collide. Map scenes update on map movement and source events, with projection work grouped by animation frame. Keep keyboard activation for cluster buttons and the named-marker controls when changing the overlays.
 
@@ -74,3 +80,4 @@ The map adds an extra interval check from playback start through the current yea
 - [catalog.ts](src/catalog.ts) assembles records, places, relationships, and search terms. [schema.ts](src/schema.ts) owns historical year conversion and shared types. The [curation guide](docs/catalogue.md) owns field and source conventions. Maintainers run [import-wikidata.mjs](scripts/import-wikidata.mjs) separately to write review candidates under ignored `.artifacts/`.
 - [vite.config.ts](vite.config.ts) disables environment file loading and client environment injection. [serve.mjs](scripts/serve.mjs) serves files from `dist/`, with security headers, cache policy, and a health route. The Windows packaging script and the [Dockerfile](Dockerfile) package the same build and server. [compose.yaml](compose.yaml) configures local container startup.
 - [verify.mjs](scripts/verify.mjs) checks the catalogue, import mapping with a fixture, release scanner, production server, and Chromium browser journeys. The [runbook](docs/development-release.md) covers runtime and artifact checks. See [DECISIONS.md](DECISIONS.md) for rationale and [TECH_DEBT.md](TECH_DEBT.md) for verification limits.
+- [verify-release.mjs](scripts/verify-release.mjs) runs the existing checks on an isolated Git export, audits the locked dependencies, and verifies a static archive against the tested build. The resulting evidence identifies the tested commit and archive by SHA-256.

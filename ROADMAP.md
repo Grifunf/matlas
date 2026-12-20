@@ -21,12 +21,22 @@ Release a read-only atlas with one reviewed catalogue on an HTTPS origin. Use a 
 
 Make the rollout decision after collecting staging evidence. Record the deployment choice, test date, build revision, remaining limitations, and rollback procedure in the release note. Use the existing [release runbook](docs/development-release.md).
 
+The [clean release command](docs/development-release.md#clean-release-verification) produces revision and checksum evidence for a tested static build. Keyboard search and timeline selection have browser coverage for focus transfer into and out of a profile. If WebGL fails, readers can browse filtered places and records from the map panel. Hosting ownership, staging, and the remaining accessibility and device checks are release gates.
+
 ## P1 features with immediate value
 
 1. **Accessible catalogue browsing and shareable views.** Start catalogue browsing in P0 where it is necessary for access without WebGL. Add browse counts and sorting as needed. Define versioned links that restore record, dates, map camera, and filters and keep browser history usable.
 2. **Playback and learning.** Speed and scrubbing already ship locally. Add cited tours with readable captions, record links, and predictable restoration of manual filters.
 3. **Catalogue maintenance and coverage.** Make candidate changes reviewable, detect duplicate IDs and aliases, and use external identifiers where evidence supports them. Expand underrepresented regions and traditions with claim-level sources.
 4. **Canonical record routes.** Open stable direct record URLs, show appropriate metadata, and give invalid routes a recovery path. Consider prebuilt previews when needed.
+
+### Wikimedia sourcing, map images, and visual importance
+
+- **Pilot no-fee sourcing.** Start with a small mix of people, works, and institutions. Use Wikipedia to find candidate entries and follow their citations, and use Wikidata for structured claims and stable IDs. Record the article revision, any uncertainty, and the sources that actually support each published date, place, or relationship. Stage candidates through the existing curator workflow and bundle accepted data locally. Compare coverage and review effort before expanding the pilot. [Wikidata data access](https://www.wikidata.org/wiki/Wikidata:Data_access) · [Wikimedia API access policy](https://www.mediawiki.org/wiki/Wikimedia_APIs/Access_policy)
+- **Put selected images on the map.** Pilot portraits and manuscript or object thumbnails beside selected and featured markers. Verify each Commons file for reuse, credit its creator, document edits such as cropping, and bundle small local derivatives. Use the existing collision handling and keep named keyboard controls. Compare readability at phone width and with clustered points. [Wikimedia Commons reuse guidance](https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia)
+- **Use historical significance to size markers.** Define a small set of curator-reviewed tiers with a short, cited explanation for each elevated record. Consider documented influence, enduring use, and significance within a mathematical tradition. Use pageviews or article coverage as discovery signals and check for language, period, and geography bias. Test a bounded size range by zoom level, with distinct treatments for evidence precision, clusters, and current selection. Ensure that equally important records remain discoverable without size cues. Start with a pilot before changing the full catalogue.
+
+Use reviewed aliases to improve search, dated place assertions to trace where work happened, and sourced relationships to support comparisons, influence trails, and guided tours.
 
 ## P2 expansion with explicit triggers
 

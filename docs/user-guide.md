@@ -2,14 +2,14 @@
 
 ## Open Matlas
 
-Use the [README launch instructions](../README.md#open-on-localhost) to run from source or start the portable Windows package. The default local address is [http://127.0.0.1:4173](http://127.0.0.1:4173). The app bundles the map, catalogue, fonts, and images, so the open atlas can be explored offline. Opening a citation or image credit takes you to its external source.
+Use the [README launch instructions](../README.md#open-on-localhost) to run from source or start the portable Windows package. The default local address is [http://127.0.0.1:4173](http://127.0.0.1:4173). The app bundles the map, catalogue, fonts, and images, so the open atlas can be explored offline. Opening a citation or image credit takes you to its external source. When you select an associated place, the profile’s **Sources** section updates to show the evidence for that location when available.
 
 The desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack, and **View profile** jumps to the selected record.
 
 ## Find a person, work, or place
 
 1. Choose a featured figure to jump to the relevant dates and a documented location when available.
-2. Use search for a full or alternate name, mathematical branch, or known city. Press **Ctrl K** or **⌘ K** to focus it, then use the arrow keys and **Enter** to choose a result. **Escape** closes the list.
+2. Use search for a full or alternate name, mathematical branch, or known city. Press **Ctrl K** or **⌘ K** to focus it, then use the arrow keys and **Enter** to choose a result and move focus to its profile heading. **Escape** closes the list, and **Tab** continues to the filters.
 3. Filter with **Branch**, **Period**, or **Type** to narrow the map and timeline. Selecting a search result or related record can clear incompatible filters so you can see it.
 4. Open a record from a map label, an individual marker, a cluster list, or the timeline. Read **Why it matters** when available, and follow the sources or connections in the profile.
 
@@ -23,7 +23,7 @@ A record can have several dates and places. A lifespan is a biographical range, 
 - **Choose a basemap.** The layers menu switches between shaded relief, coastlines, and modern borders. Modern borders are geographic reference only.
 - **See connections.** Turn on **Related places** from the layers menu or the profile’s connections section. Lines show currently visible related records in different places. The profile supplies the relationship context.
 
-The map requires WebGL. Search and timeline exploration remain available when the map cannot initialize. If a record has no documented mappable place, use the timeline or search to open it.
+If the interactive map cannot start, **Places and records** takes its place. Open a place with **Enter**, **Space**, or a tap, then choose a record to open its profile at that location. Entries identify approximate regions and debated locations where the catalogue records them. **No mapped location** lists records without a mappable association. The list responds to the same category, date, and playback filters as the map.
 
 ## Work with the timeline
 
@@ -40,6 +40,8 @@ The map requires WebGL. Search and timeline exploration remain available when th
 | **Reset view** | Clear the profile and filters and restore the default map and full timeline |
 
 When the chart itself has focus, use **Left/Right** to pan and **+/-** to zoom. Tab to a chart entry and press **Enter** or **Space** to open it. Dates use BCE and CE with 1 BCE followed by 1 CE.
+
+Activate **Select dates** with the keyboard to focus **From**. **Apply** moves focus to the chart. Opening an individual record from the timeline moves focus to its heading, and opening a group focuses its first entry. From a profile heading use **Tab** to continue through the profile to its sources, or **Shift+Tab** to reach **Close record**. Closing with the keyboard returns to search, the chart, or the place-list entry that opened it.
 
 ## Play a period
 

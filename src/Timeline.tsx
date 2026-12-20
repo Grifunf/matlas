@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { scaleLinear } from 'd3-scale'
 import { select as d3Select } from 'd3-selection'
 import { zoom, zoomIdentity, zoomTransform } from 'd3-zoom'
@@ -60,9 +60,13 @@ function pack(items: Item[], width: number, selectedId: string | null, fullView:
   return groups
 }
 
-export function Timeline() {
+export function Timeline({ onKeyboardSelect }: { onKeyboardSelect: (opener: SVGSVGElement) => void }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
+  const fromRef = useRef<HTMLInputElement>(null)
+  const focusDateField = useRef(false)
+  const firstOverflowEntry = useRef<HTMLButtonElement>(null)
+  const focusOverflow = useRef(false)
   const [width, setWidth] = useState(1000)
   const [picking, setPicking] = useState(false)
   const [draft, setDraft] = useState<YearRange | null>(null)
@@ -83,6 +87,16 @@ export function Timeline() {
   const playbackAction = playing ? 'Pause' : finished ? 'Replay' : 'Play'
   const playable = playbackBounds(domain, selection, mode)
   const playbackYear = playback?.year ?? playable?.[0]
+
+  useLayoutEffect(() => {
+    if (picking && focusDateField.current) fromRef.current?.focus()
+    focusDateField.current = false
+  }, [picking])
+
+  useLayoutEffect(() => {
+    if (focusOverflow.current) firstOverflowEntry.current?.focus()
+    focusOverflow.current = false
+  }, [expanded])
 
   useEffect(() => {
     if (!playing) return
@@ -180,9 +194,10 @@ export function Timeline() {
     const shift = direction * span * 0.25
     setDomain([domain[0] + shift, domain[1] + shift])
   }
-  const choose = (item: Item) => {
+  const choose = (item: Item, fromKeyboard = false) => {
     select(item.entity.id, 'timeline', undefined, item.index)
     setExpanded([])
+    if (fromKeyboard && svgRef.current) onKeyboardSelect(svgRef.current)
   }
   const visibleRange = draft ?? selection
   const toYear = (event: PointerEvent<SVGSVGElement>) => {
@@ -215,6 +230,7 @@ export function Timeline() {
     setDomain([bounds[0] - padding, bounds[1] + padding])
     setPicking(false)
     setDateError('')
+    svgRef.current?.focus()
   }
 
   return <section className="timeline" aria-label="Historical timeline">
@@ -233,7 +249,13 @@ export function Timeline() {
         </div>
         {selection && <button className="history-selection" onClick={() => setSelection(null)} title="Clear selected period">{formatRange(selection)} <X size={12}/></button>}
         <button className={picking ? 'tool-button active' : 'tool-button'} title="Select a date or drag a range" aria-pressed={picking}
-          onClick={() => { stopPlayback(); setPicking(!picking); setExpanded([]); setDateError('') }}><CalendarRange size={15}/><span>Select dates</span></button>
+          onClick={event => {
+            focusDateField.current = !picking && event.detail === 0
+            stopPlayback()
+            setPicking(!picking)
+            setExpanded([])
+            setDateError('')
+          }}><CalendarRange size={15}/><span>Select dates</span></button>
         <label className="mode-control"><select aria-label="Timeline display mode" value={mode} onChange={event => {
           const value = event.target.value as typeof mode
           setMode(value)
@@ -273,7 +295,7 @@ export function Timeline() {
     </div>
     {picking && <form className="date-picker" onSubmit={event => { event.preventDefault(); commitTypedRange() }}>
       <p>Click a year or drag a range on the timeline.</p>
-      <label>From <input inputMode="text" placeholder="−300 or 825" value={inputStart} onChange={event => setInputStart(event.target.value.replace('−', '-'))}/></label>
+      <label>From <input ref={fromRef} inputMode="text" placeholder="−300 or 825" value={inputStart} onChange={event => setInputStart(event.target.value.replace('−', '-'))}/></label>
       <label>To <input inputMode="text" placeholder="Optional" value={inputEnd} onChange={event => setInputEnd(event.target.value.replace('−', '-'))}/></label>
       <button type="submit">Apply</button>
       {dateError && <p role="alert">{dateError}</p>}
@@ -342,14 +364,19 @@ export function Timeline() {
           const count = group.items.length
           const ahead = playback && group.items.every(({ date }) => date.range[0] > playback.year)
           const label = count === 1 ? item.entity.name : `${count} events near ${formatYear(Math.round(dateOf(item)))}`
-          const open = () => {
+          const open = (fromKeyboard = false) => {
             if (picking) return
-            if (count === 1) choose(item)
-            else { stopPlayback(); setExpanded(group.items) }
+            if (count === 1) choose(item, fromKeyboard)
+            else {
+              if (fromKeyboard && expanded === group.items) firstOverflowEntry.current?.focus()
+              else focusOverflow.current = fromKeyboard
+              stopPlayback()
+              setExpanded(group.items)
+            }
           }
           return <g key={item.entity.id + ':' + item.index} className={ahead ? 'timeline-item upcoming' : 'timeline-item'}
             role="button" aria-label={label} tabIndex={picking ? -1 : 0}
-            onClick={open} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open() } }}>
+            onClick={() => open()} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(true) } }}>
             <title>{count === 1 ? `${label} · ${formatDate(item.date)}` : label}</title>
             <rect x={group.left - 9} y={group.y - 9} width={Math.max(20, group.right - group.left + 18)} height="18" fill="transparent"/>
             {group.end > group.x + 5 && count === 1 && <line x1={group.x} x2={group.end} y1={group.y} y2={group.y}
@@ -365,9 +392,13 @@ export function Timeline() {
       </svg>
     </div>
     {expanded.length > 0 && <div className="timeline-overflow">
-      <div className="map-choices-title"><strong>{expanded.length} timeline entries</strong><button aria-label="Close timeline entries" onClick={() => setExpanded([])}><X size={15}/></button></div>
-      <div className="map-choices-scroll">{[...expanded].sort((a, b) => dateOf(a) - dateOf(b)).map(item =>
-        <button key={item.entity.id + item.index} onClick={() => choose(item)}><i style={{ background: markerColor(item.entity.kind) }}/>
+      <div className="map-choices-title"><strong>{expanded.length} timeline entries</strong><button aria-label="Close timeline entries" onClick={event => {
+        setExpanded([])
+        if (event.detail === 0) svgRef.current?.focus()
+      }}><X size={15}/></button></div>
+      <div className="map-choices-scroll">{[...expanded].sort((a, b) => dateOf(a) - dateOf(b)).map((item, index) =>
+        <button key={item.entity.id + item.index} ref={index === 0 ? firstOverflowEntry : undefined}
+          onClick={event => choose(item, event.detail === 0)}><i style={{ background: markerColor(item.entity.kind) }}/>
           <span>{item.entity.name}<small>{formatDate(item.date)}</small></span></button>)}</div>
     </div>}
     <div className="timeline-foot">

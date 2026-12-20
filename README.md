@@ -83,7 +83,7 @@ The build checks public and generated assets for sensitive filenames and common 
 
 ## Coverage and roadmap
 
-Dates and sites for some early material are approximate. Records with uncertain locations can be explored on the timeline and through search. The default geographic view and optional modern borders use present-day Natural Earth geography. Eras are global navigation aids with approximate boundaries. The seed collection represents each requested historical tradition and is weighted toward Europe and the Mediterranean. WebGL is required to draw the map. The timeline and search are available when WebGL is unavailable.
+Dates and sites for some early material are approximate. Records with uncertain locations can be explored on the timeline and through search. The default geographic view and optional modern borders use present-day Natural Earth geography. Eras are global navigation aids with approximate boundaries. The seed collection represents each requested historical tradition and is weighted toward Europe and the Mediterranean. If WebGL is unavailable, the atlas shows a filtered list of places and records in the map panel.
 
 See the [roadmap](ROADMAP.md) for proposed coverage and features.
 

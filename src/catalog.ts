@@ -125,6 +125,16 @@ export function visibleIn(value: YearRange, selection: YearRange | null, mode: M
   return !selection || overlaps(value, mode === 'period' ? selection : [extent[0], selection[1]])
 }
 
+export function visibleMapRecords(filters: Filters, selection: YearRange | null, mode: Mode, playback: YearRange | null) {
+  const dateVisible = (date: YearRange) => visibleIn(date, selection, mode) && visibleIn(date, playback, 'period')
+  return entities.filter(entity => matchesFilter(entity, filters)).flatMap(entity => {
+    const mapped = entity.places.filter(assertion => assertion.role !== 'birth')
+    const recordVisible = entity.dates.some(date => dateVisible(date.range))
+    const locations = mapped.filter(assertion => assertion.date ? dateVisible(assertion.date) : recordVisible)
+    return locations.length || (!mapped.length && recordVisible) ? [{ entity, locations }] : []
+  })
+}
+
 export function relatedTo(id: string) {
   return relationships.filter(edge => edge.from === id || edge.to === id).map(edge => ({
     ...edge, entity: entityById[edge.from === id ? edge.to : edge.from], incoming: edge.to === id,

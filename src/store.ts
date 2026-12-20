@@ -28,7 +28,7 @@ type State = {
   setDomain: (domain: YearRange) => void
   setSelection: (range: YearRange | null) => void
   setMode: (mode: Mode) => void
-  select: (id: string, origin: 'map' | 'timeline' | 'navigation', place?: string, date?: number) => void
+  select: (id: string, origin: 'map' | 'places' | 'timeline' | 'navigation', place?: string, date?: number) => void
   close: () => void
   setBaseLayer: (layer: BaseLayer) => void
   toggleConnections: () => void
@@ -115,10 +115,10 @@ export const useAtlas = create<State>((set) => ({
       ?? entity.places[0]
     return {
       playback: null, selectedId: id, selectedDate: cursor, selectedPlace: placeToFocus?.place ?? null, domain,
-      mapRequest: state.mapRequest + (origin !== 'map' ? 1 : 0),
+      mapRequest: state.mapRequest + (origin === 'navigation' || origin === 'timeline' ? 1 : 0),
       filters: matchesFilter(entity, state.filters) ? state.filters : { ...filtersDefault, discipline: entity.disciplines[0] },
-      selection: visibleIn(bounds, state.selection, state.mode) &&
-        (!placeToFocus?.date || visibleIn(placeToFocus.date, state.selection, state.mode)) ? state.selection : null,
+      selection: origin === 'places' || (visibleIn(bounds, state.selection, state.mode) &&
+        (!placeToFocus?.date || visibleIn(placeToFocus.date, state.selection, state.mode))) ? state.selection : null,
     }
   }),
   close: () => set({ selectedId: null }),

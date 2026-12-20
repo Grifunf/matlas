@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
-import { chromium, expect } from '@playwright/test'
+import { chromium, expect, firefox, webkit } from '@playwright/test'
 import { createServer } from 'vite'
 import { fetchCandidates } from './import-wikidata.mjs'
 import { checkContent } from './check-release.mjs'
@@ -16,7 +16,7 @@ async function verifyCatalogue() {
     server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] },
   })
   try {
-    const { entities, places, relationships, visibleIn } = await vite.ssrLoadModule('/src/catalog.ts')
+    const { entities, filtersDefault, places, relationships, visibleIn, visibleMapRecords } = await vite.ssrLoadModule('/src/catalog.ts')
     const { extent, formatRange, formatYear, range } = await vite.ssrLoadModule('/src/schema.ts')
     const { playbackBounds, useAtlas } = await vite.ssrLoadModule('/src/store.ts')
     const { portraits } = await vite.ssrLoadModule('/src/portraits.ts')
@@ -28,6 +28,13 @@ async function verifyCatalogue() {
     assert.equal(formatRange(range(-1, 1)), '1 BCE – 1 CE')
     assert.equal(visibleIn(range(-300), range(1000), 'cumulative'), true)
     assert.equal(visibleIn(range(-300), range(1000), 'period'), false)
+    const mapRecord = (id, selection, mode, playback = null) =>
+      visibleMapRecords(filtersDefault, selection, mode, playback).find(({ entity }) => entity.id === id)
+    assert.equal(mapRecord('al-khwarizmi', range(800), 'period'), undefined, 'Baghdad uses the dated work assertion')
+    assert.equal(mapRecord('al-khwarizmi', range(825), 'period').locations[0].place, 'baghdad')
+    assert.equal(mapRecord('al-khwarizmi', range(825), 'cumulative', range(780, 812)), undefined)
+    assert.equal(mapRecord('al-khwarizmi', range(825), 'cumulative', range(780, 813)).locations[0].place, 'baghdad')
+    assert.deepEqual(mapRecord('liu-commentary', range(263), 'period').locations, [])
     assert.deepEqual(playbackBounds(range(-50, 50), range(-10, 10), 'period'), range(-10, 10))
     assert.deepEqual(playbackBounds(range(-50, 50), range(10), 'cumulative'), range(-50, 10))
     assert.equal(playbackBounds(range(-50, 50), range(10), 'period'), null)
@@ -59,10 +66,15 @@ async function verifyCatalogue() {
     assert.equal(useAtlas.getState().playback, null)
     useAtlas.getState().reset()
     assert.equal(useAtlas.getState().playbackSpeed, 1)
-    const validSource = source => Boolean(source.title) && new URL(source.url).protocol === 'https:'
+    const validSource = source => Boolean(source.title.trim()) && new URL(source.url).protocol === 'https:'
+    const verifyImage = (image, id) => {
+      assert.ok(image.alt.trim() && validSource(image.source), 'Image needs alt text and a source: ' + id)
+      assert.ok(existsSync(new URL('../dist/' + image.src, import.meta.url)), 'Packaged image missing: ' + id)
+    }
     for (const [id, portrait] of Object.entries(portraits)) {
-      assert.ok(ids.has(id) && portrait.alt && validSource(portrait.source), id)
-      assert.ok(existsSync(new URL('../dist/' + portrait.src, import.meta.url)), 'Packaged portrait missing: ' + id)
+      assert.ok(ids.has(id), 'Portrait references an unknown record: ' + id)
+      verifyImage(portrait, id)
+      if (portrait.license) assert.equal(new URL(portrait.license).protocol, 'https:', id)
     }
     for (const [id, place] of Object.entries(places)) {
       assert.equal(place.coordinates.length, 2, id)
@@ -73,12 +85,17 @@ async function verifyCatalogue() {
     for (const record of entities) {
       assert.ok(record.name && record.context && record.dates.length && record.sources.length, record.id)
       assert.ok(record.sources.every(validSource), record.id)
+      if (record.image) verifyImage(record.image, record.id)
       for (const date of record.dates) {
         const [start, end] = date.range
         assert.ok(Number.isInteger(start) && Number.isInteger(end) &&
           start >= extent[0] && end <= extent[1] && start <= end, record.id)
+        if (date.source) assert.ok(validSource(date.source), 'Invalid date source: ' + record.id)
       }
-      for (const assertion of record.places) assert.ok(places[assertion.place], record.id)
+      for (const assertion of record.places) {
+        assert.ok(places[assertion.place], record.id)
+        if (assertion.source) assert.ok(validSource(assertion.source), 'Invalid place source: ' + record.id)
+      }
     }
     for (const link of relationships) {
       assert.ok(ids.has(link.from) && ids.has(link.to) && validSource(link.source), link.from + ' → ' + link.to)
@@ -196,6 +213,32 @@ async function verifyBrowser(url) {
   }
   try {
     await page.goto(url)
+    await page.keyboard.press('Tab')
+    await expect(search).toBeFocused()
+    await expect(search).toHaveAttribute('aria-expanded', 'true')
+    await page.keyboard.press('Tab')
+    await expect(page.getByRole('combobox', { name: 'Mathematical branch' })).toBeFocused()
+    await expect(search).toHaveAttribute('aria-expanded', 'false')
+    await page.keyboard.press('Control+k')
+    await page.keyboard.type('al jabr')
+    await page.keyboard.press('ArrowDown')
+    await expect(page.getByRole('option', { name: /The Compendious Book on Calculation/i })).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'The Compendious Book on Calculation', exact: true })).toBeFocused()
+    for (let step = 0; step < 12 && !(await page.locator('.sources a:focus').count()); step++) {
+      await page.keyboard.press('Tab')
+    }
+    await expect(page.locator('.sources a').first()).toBeFocused()
+    await page.getByRole('button', { name: 'Close record' }).press('Enter')
+    await expect(search).toBeFocused()
+    await page.reload()
+    await page.getByRole('button', { name: /^\d+ events near/ }).first().press('Space')
+    await expect(page.locator('.timeline-overflow .map-choices-scroll button').first()).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('complementary', { name: 'Selected record' }).getByRole('heading', { level: 2 })).toBeFocused()
+    await page.getByRole('button', { name: 'Close record' }).press('Enter')
+    await expect(page.getByLabel('Time chart')).toBeFocused()
+    await page.reload()
     await expect(page.getByRole('heading', { name: 'Matlas', exact: true })).toBeVisible()
     await checkSelected('Al-Khwarizmi')
     await expect(map.locator('.maplibregl-canvas')).toBeVisible()
@@ -264,6 +307,17 @@ async function verifyBrowser(url) {
       .evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
     await expect(page.getByRole('link', { name: 'License' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/3.0/')
 
+    await searchFor('du bois', 'Du Bois’s statistical charts')
+    const atlantaEvidence = page.getByRole('link', { name: 'Creation of the charts · Library of Congress' })
+    await page.getByRole('button', { name: /^Paris/ }).click()
+    await expect(atlantaEvidence).toHaveCount(0)
+    await page.getByRole('button', { name: /^Atlanta/ }).click()
+    await expect(atlantaEvidence).toBeVisible()
+    await expect(atlantaEvidence).toHaveAttribute('href', 'https://blogs.loc.gov/picturethis/2020/04/african-americans-at-the-turn-of-the-20th-century-a-graphic-visualization/')
+    await expect(page.getByRole('link', { name: 'The Paris Exposition charts · Library of Congress' })).toHaveCount(1)
+    await page.getByRole('button', { name: /^Paris/ }).click()
+    await expect(atlantaEvidence).toHaveCount(0)
+
     await searchFor('al jabr', 'The Compendious Book on Calculation')
     await expect(page.locator('.notation .katex')).toBeVisible()
     await page.getByRole('button', { name: /Al-Khwarizmi written by/ }).click()
@@ -300,14 +354,22 @@ async function verifyBrowser(url) {
 
     await page.getByRole('combobox', { name: 'Historical period' }).selectOption('modern')
     await expect(dateRange).toHaveText('1900–2025 CE')
-    await page.getByRole('button', { name: 'Select dates' }).click()
+    await page.getByRole('button', { name: 'Select dates' }).press('Enter')
+    await expect(page.getByRole('textbox', { name: 'From' })).toBeFocused()
     await page.getByRole('textbox', { name: 'From' }).fill('0')
-    await page.getByRole('button', { name: 'Apply' }).click()
+    await page.keyboard.press('Enter')
     await expect(page.getByRole('alert')).toContainText('3200 BCE')
     await page.getByRole('textbox', { name: 'From' }).fill('-1700')
     await page.getByRole('textbox', { name: 'To' }).fill('-1600')
-    await page.getByRole('button', { name: 'Apply' }).click()
+    await page.keyboard.press('Enter')
     await expect(page.getByRole('button', { name: '1700–1600 BCE' })).toBeVisible()
+    await expect(page.getByLabel('Time chart')).toBeFocused()
+    await page.keyboard.press('Tab')
+    await expect(page.locator('.timeline-item:focus')).toHaveCount(1)
+    await page.keyboard.press('Enter')
+    const datedProfile = page.getByRole('complementary', { name: 'Selected record' })
+    await expect(datedProfile.getByRole('heading', { level: 2 })).toBeFocused()
+    await expect(datedProfile.locator('.sources a').first()).toBeVisible()
     await page.getByRole('button', { name: 'Full timeline' }).click()
     const earlyRecord = page.getByRole('button', { name: /Early Mesopotamian numerals/ })
     await expect(earlyRecord).toHaveCount(0)
@@ -354,10 +416,121 @@ async function verifyBrowser(url) {
     await expect(page.getByRole('button', { name: 'Play timeline' })).toBeVisible()
     assert.deepEqual([...externalRequests], [], 'The browser requested no remote resources during exploration')
     assert.deepEqual(errors, [], 'Browser emitted no errors')
-    console.log('Desktop and mobile browser checks passed.')
+    await verifyPlacesFallback(url, channel)
+    console.log(`Desktop and mobile browser checks passed (${browser.version()}).`)
   } catch (error) {
     await snapshot('matlas-test-failure').catch(() => undefined)
     throw error
+  } finally {
+    await browser.close()
+  }
+}
+
+async function verifyPlacesFallback(url, channel) {
+  const browser = await chromium.launch({ channel, headless: true, args: ['--disable-webgl'] })
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' })
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    const list = page.getByRole('region', { name: 'Places and records' })
+    const profile = page.getByRole('complementary', { name: 'Selected record' })
+    const group = name => list.getByText(name, { exact: true }).and(list.locator('summary'))
+    const applyDates = async year => {
+      await page.getByRole('button', { name: 'Select dates' }).press('Enter')
+      await page.getByRole('textbox', { name: 'From' }).fill(year)
+      await page.keyboard.press('Enter')
+      await expect(page.getByLabel('Time chart')).toBeFocused()
+    }
+
+    await page.goto(url)
+    await expect(list).toBeVisible()
+    await expect(page.locator('.maplibregl-canvas, .map-tools')).toHaveCount(0)
+    await expect(profile.getByRole('button', { name: 'Show related places on map' })).toHaveCount(0)
+    await applyDates('825')
+    await group('Baghdad').press('Enter')
+    await page.keyboard.press('Tab')
+    const firstRecord = list.getByRole('button', { name: /^Al-Khwarizmi/ })
+    await expect(firstRecord).toBeFocused()
+    await page.keyboard.press('Enter')
+    await expect(profile.getByRole('heading', { name: 'Al-Khwarizmi', exact: true })).toBeFocused()
+    await expect(profile.locator('.detail-meta')).toContainText('Baghdad')
+    await expect(profile.locator('.sources a').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: '825 CE', exact: true })).toBeVisible()
+    await profile.getByRole('button', { name: 'Close record' }).press('Enter')
+    await expect(firstRecord).toBeFocused()
+
+    await applyDates('-1650')
+    await expect(group('Baghdad')).toHaveCount(0)
+    await group('Luxor (Thebes)').tap()
+    await list.getByRole('button', { name: /Ahmes.*Approximate region/ }).tap()
+    await expect(profile.getByRole('heading', { name: 'Ahmes', exact: true })).toBeFocused()
+    await expect(profile.locator('.detail-meta')).toContainText('(approx.)')
+
+    await applyDates('263')
+    await group('No mapped location').tap()
+    await list.getByRole('button', { name: /^Liu Hui’s Nine Chapters commentary/ }).tap()
+    await expect(profile.getByRole('heading', { name: 'Liu Hui’s Nine Chapters commentary', exact: true })).toBeFocused()
+    await expect(profile.locator('.sources a').first()).toBeVisible()
+    await page.setViewportSize({ width: 320, height: 800 })
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+
+    await page.getByRole('combobox', { name: 'Mathematical branch' }).selectOption('Probability')
+    await expect(list.getByRole('status')).toHaveText('No records match these filters.')
+    assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
+    console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')
+  } finally {
+    await browser.close()
+  }
+}
+
+async function verifyEngine(url, engine) {
+  const browser = await engine.launch({ headless: true })
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    const map = page.getByRole('region', { name: 'World map' })
+    const places = page.getByRole('region', { name: 'Places and records' })
+    const profile = page.getByRole('complementary', { name: 'Selected record' })
+    const search = page.getByRole('combobox', { name: 'Search the atlas' })
+    const dateRange = page.locator('.timeline-name > span')
+    await page.goto(url)
+    const mapAvailable = await Promise.any([
+      expect(map.locator('.cluster-glyph').first()).toBeVisible({ timeout: 15000 }).then(() => true),
+      expect(places).toBeVisible({ timeout: 15000 }).then(() => false),
+    ])
+
+    await search.fill('al jabr')
+    await search.press('ArrowDown')
+    await search.press('Enter')
+    await expect(profile.getByRole('heading', { name: 'The Compendious Book on Calculation', exact: true })).toBeFocused()
+    await expect(profile.locator('.sources a').first()).toBeVisible()
+    const beforeZoom = await dateRange.innerText()
+    await page.getByRole('button', { name: 'Zoom in timeline' }).click()
+    await expect(dateRange).not.toHaveText(beforeZoom)
+
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.addInitScript(() => {
+      const getContext = HTMLCanvasElement.prototype.getContext
+      HTMLCanvasElement.prototype.getContext = function (type, ...options) {
+        return type.startsWith('webgl') || type === 'experimental-webgl' ? null : getContext.call(this, type, ...options)
+      }
+    })
+    await page.reload()
+    await expect(places).toBeVisible()
+    await page.getByRole('button', { name: 'Select dates' }).press('Enter')
+    await expect(page.getByRole('textbox', { name: 'From' })).toBeFocused()
+    await page.keyboard.type('825')
+    await page.keyboard.press('Enter')
+    await expect(page.getByLabel('Time chart')).toBeFocused()
+    await places.getByText('Baghdad', { exact: true }).press('Enter')
+    const record = places.getByRole('button', { name: /^Al-Khwarizmi/ })
+    await record.press('Enter')
+    await expect(profile.getByRole('heading', { name: 'Al-Khwarizmi', exact: true })).toBeFocused()
+    await expect(profile.locator('.sources a').first()).toBeVisible()
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    assert.deepEqual(errors, [], `${engine.name()} emitted no page errors`)
+    console.log(`${engine.name()} ${browser.version()}: search, timeline zoom, and place-to-profile passed (${mapAvailable ? 'map rendered by default' : 'fallback shown by default'}).`)
   } finally {
     await browser.close()
   }
@@ -371,6 +544,11 @@ try {
   assert.notEqual(new URL(url).port, '4173', 'The server uses a host-provided PORT')
   await verifyHttp(url)
   await verifyBrowser(url)
+  if (process.argv.includes('--cross-browser')) {
+    const results = await Promise.allSettled([firefox, webkit].map(engine => verifyEngine(url, engine)))
+    const failures = results.flatMap(result => result.status === 'rejected' ? [result.reason] : [])
+    if (failures.length) throw new AggregateError(failures, 'Additional browser smoke checks failed')
+  }
 } finally {
   const exited = once(child, 'exit')
   child.kill()

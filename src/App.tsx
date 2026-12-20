@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowDownRight, ArrowRight, BookOpen, CalendarDays, ChevronDown, ExternalLink,
   GitBranch, ListFilter, MapPin, Orbit, RotateCcw, Search, Sparkles, X } from 'lucide-react'
 import katex from 'katex'
@@ -10,9 +10,13 @@ import { WorldMap } from './WorldMap'
 import { spotlight, spotlights } from './spotlights'
 import { portraits } from './portraits'
 
-function SearchBox() {
+type FocusTarget = HTMLElement | SVGElement
+
+function SearchBox({ inputRef, onKeyboardSelect }: {
+  inputRef: RefObject<HTMLInputElement | null>
+  onKeyboardSelect: (opener: FocusTarget) => void
+}) {
   const { select } = useAtlas()
-  const inputRef = useRef<HTMLInputElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
@@ -40,24 +44,27 @@ function SearchBox() {
       window.removeEventListener('keydown', keyboard)
       window.removeEventListener('pointerdown', dismiss)
     }
-  }, [])
+  }, [inputRef])
 
-  const go = (entry: Entity) => {
+  const go = (entry: Entity, fromKeyboard = false) => {
     select(entry.id, 'navigation')
     setQuery('')
     setOpen(false)
-    inputRef.current?.blur()
+    if (fromKeyboard && inputRef.current) onKeyboardSelect(inputRef.current)
+    else inputRef.current?.blur()
   }
 
-  return <form className="search-box" ref={formRef} role="search" onSubmit={event => {
+  return <form className="search-box" ref={formRef} role="search" onBlur={event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+  }} onSubmit={event => {
     event.preventDefault()
     const result = results[Math.max(0, cursor)]
-    if (result) go(result)
+    if (open && result) go(result, true)
   }}>
     <Search size={17} aria-hidden="true"/>
     <input ref={inputRef} role="combobox" aria-label="Search the atlas" aria-autocomplete="list" aria-expanded={open}
-      aria-controls="search-results" aria-activedescendant={open && cursor >= 0 ? 'search-item-' + cursor : undefined}
-      placeholder="Search people, places, ideas…" value={query} onFocus={() => setOpen(true)}
+      aria-controls={open ? 'search-results' : undefined} aria-activedescendant={open && cursor >= 0 ? 'search-item-' + cursor : undefined}
+      placeholder="Search people, places, ideas…" value={query} onFocus={() => { setOpen(true); setCursor(-1) }}
       onChange={event => { setOpen(true); setQuery(event.target.value); setCursor(-1) }}
       onKeyDown={event => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -69,9 +76,9 @@ function SearchBox() {
         }
       }}/>
     <kbd>Ctrl K</kbd>
-    {open && <div className="search-results" id="search-results" role="listbox" aria-label="Search results">
+    {open && <div className="search-results" id="search-results" role="listbox" aria-label="Search results" tabIndex={-1}>
       {results.length === 0 && <p>No matching records.</p>}
-      {results.map((entry, index) => <button type="button" key={entry.id} id={'search-item-' + index} role="option"
+      {results.map((entry, index) => <button type="button" key={entry.id} id={'search-item-' + index} role="option" tabIndex={-1}
         aria-selected={cursor === index} onClick={() => go(entry)}>
         <i style={{ background: markerColor(entry.kind) }}/>
         <span>{entry.name}<small>{kinds[entry.kind]} · {formatDate(entry.dates[0])}</small></span><ArrowRight size={15}/>
@@ -139,11 +146,19 @@ function FeaturedFigures() {
   </section>
 }
 
-function Details({ entry }: { entry: Entity }) {
-  const { close, select, selectedPlace, connections, toggleConnections } = useAtlas()
+function Details({ entry, headingRef, onClose, mapUnavailable }: {
+  entry: Entity
+  headingRef: RefObject<HTMLHeadingElement | null>
+  onClose: (fromKeyboard: boolean) => void
+  mapUnavailable: boolean
+}) {
+  const { select, selectedPlace, connections, toggleConnections } = useAtlas()
   const related = useMemo(() => relatedTo(entry.id), [entry.id])
   const primary = entry.places.find(assertion => assertion.place === selectedPlace) ?? entry.places[0]
   const location = primary && places[primary.place]
+  const citations = [...entry.sources, ...entry.dates.map(date => date.source), primary?.source, location?.source]
+    .filter(source => source !== undefined)
+  const sources = citations.filter((source, index) => citations.findIndex(item => item.url === source.url) === index)
   const notation = useMemo(() => entry.notation
     ? katex.renderToString(entry.notation, { throwOnError: false, trust: false }) : null, [entry.notation])
   const featured = spotlight(entry.id)
@@ -156,10 +171,11 @@ function Details({ entry }: { entry: Entity }) {
   return <aside className="details" aria-label="Selected record" id="selected-profile" tabIndex={-1}>
     <div className="details-top"><span>{featured ? <Sparkles size={14}/> : <i style={{ background: markerColor(entry.kind) }}/>}
       {featured ? 'Featured mathematician' : kinds[entry.kind]}</span>
-      <button className="detail-close" aria-label="Close record" title="Close record" onClick={close}><X size={18}/></button>
+      <button className="detail-close" aria-label="Close record" title="Close record"
+        onClick={event => onClose(event.detail === 0)}><X size={18}/></button>
     </div>
     <div className="details-body" ref={bodyRef} key={entry.id}>
-      <h2>{entry.name}</h2>
+      <h2 ref={headingRef} tabIndex={-1}>{entry.name}</h2>
       {(featured || entry.subtitle) && <p className="subtitle">{featured?.contribution ?? entry.subtitle}</p>}
       <div className="detail-meta">
         <span><CalendarDays size={14}/>{formatDate(entry.dates[0])}</span>
@@ -189,38 +205,61 @@ function Details({ entry }: { entry: Entity }) {
       </section>}
       <div className="branch-tags">{entry.branches.map(branch => <span key={branch}>{branch}</span>)}</div>
       {related.length > 0 && <section className="detail-section">
-        <div className="section-line"><h3>Connections</h3><button title="Show related places on map" aria-label="Show related places on map" aria-pressed={connections}
-          className={connections ? 'connection-toggle active' : 'connection-toggle'} onClick={toggleConnections}><GitBranch size={16}/></button></div>
+        <div className="section-line"><h3>Connections</h3>{!mapUnavailable && <button title="Show related places on map" aria-label="Show related places on map" aria-pressed={connections}
+          className={connections ? 'connection-toggle active' : 'connection-toggle'} onClick={toggleConnections}><GitBranch size={16}/></button>}</div>
         <div className="related-list">{related.map(link => <button key={link.entity.id + link.type} onClick={() => select(link.entity.id, 'navigation')}>
           <span>{link.entity.name}<small>{link.incoming && <ArrowDownRight size={10}/>} {link.type}{link.note && ' · ' + link.note}</small></span><ArrowRight size={14}/>
         </button>)}</div>
       </section>}
       <section className="detail-section sources">
         <h3><BookOpen size={14}/> Sources</h3>
-        {entry.sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={12}/></a>)}
-        {location && <a href={location.source.url} target="_blank" rel="noreferrer">{location.source.title}<ExternalLink size={12}/></a>}
+        {sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={12}/></a>)}
       </section>
     </div>
   </aside>
 }
 
 export function App() {
-  const { selectedId } = useAtlas()
+  const { selectedId, close } = useAtlas()
+  const searchInput = useRef<HTMLInputElement>(null)
+  const profileHeading = useRef<HTMLHeadingElement>(null)
+  const profileOpener = useRef<{ record: string | null; target: FocusTarget } | null>(null)
+  const [focusRequest, setFocusRequest] = useState(0)
+  const [mapUnavailable, setMapUnavailable] = useState(false)
   const entry = selectedId ? entityById[selectedId] : undefined
+
+  useLayoutEffect(() => {
+    if (focusRequest) profileHeading.current?.focus()
+  }, [focusRequest])
+
+  const focusProfile = (target: FocusTarget) => {
+    profileOpener.current = { record: useAtlas.getState().selectedId, target }
+    setFocusRequest(request => request + 1)
+  }
+
+  const closeProfile = (fromKeyboard: boolean) => {
+    const opener = profileOpener.current
+    profileOpener.current = null
+    close()
+    if (!fromKeyboard) return
+    const target = opener?.record === selectedId && opener.target.isConnected ? opener.target : searchInput.current
+    target?.focus()
+  }
+
   return <div className="atlas-app">
     <header className="masthead">
       <div className="brand">
         <div className="brand-mark"><Orbit size={26} strokeWidth={1.45}/></div>
         <div><h1>Matlas</h1><p>The history of mathematics in geography and time</p></div>
       </div>
-      <SearchBox/>
+      <SearchBox inputRef={searchInput} onKeyboardSelect={focusProfile}/>
     </header>
     <Toolbar/>
     <main className={entry ? 'explorer with-details' : 'explorer'}>
       <FeaturedFigures/>
-      <WorldMap/>
-      {entry && <Details entry={entry}/>}
-      <Timeline/>
+      <WorldMap unavailable={mapUnavailable} onUnavailable={setMapUnavailable} onOpenProfile={focusProfile}/>
+      {entry && <Details entry={entry} headingRef={profileHeading} onClose={closeProfile} mapUnavailable={mapUnavailable}/>}
+      <Timeline onKeyboardSelect={focusProfile}/>
     </main>
   </div>
 }

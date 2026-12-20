@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownRight, Compass, Globe2, Layers3, LocateFixed, Minus, Plus, Sparkles, X } from 'lucide-react'
 import maplibregl, { type GeoJSONSource, type Map as AtlasMap, type StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, Point } from 'geojson'
-import { entities, entityById, matchesFilter, places, relatedTo, visibleIn } from './catalog'
+import { entityById, places, relatedTo, visibleMapRecords } from './catalog'
 import { formatDate, kinds, markerColor, type Coordinate } from './schema'
 import { useAtlas, type BaseLayer } from './store'
 import { spotlight, spotlights } from './spotlights'
+import { PlacesFallback } from './PlacesFallback'
 
 const asset = (file: string) => import.meta.env.BASE_URL + file
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
@@ -96,14 +97,17 @@ type Projection = {
   selected: { x: number; y: number } | null
 }
 
-export function WorldMap() {
+export function WorldMap({ unavailable, onUnavailable, onOpenProfile }: {
+  unavailable: boolean
+  onUnavailable: (value: boolean) => void
+  onOpenProfile: (opener: HTMLButtonElement) => void
+}) {
   const host = useRef<HTMLDivElement>(null)
   const mapRef = useRef<AtlasMap | null>(null)
   const selectedRef = useRef<Coordinate | null>(null)
   const significanceRef = useRef(true)
   const refreshRef = useRef<() => void>(() => undefined)
   const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
   const [layerMenu, setLayerMenu] = useState(false)
   const [showSignificance, setShowSignificance] = useState(true)
   const [choices, setChoices] = useState<MarkerProperties[]>([])
@@ -118,22 +122,17 @@ export function WorldMap() {
   const playbackStart = playback?.start
   const playbackYear = playback?.year
 
+  const records = useMemo(() => visibleMapRecords(filters, selection, mode,
+    playbackStart === undefined || playbackYear === undefined ? null : [playbackStart, playbackYear]),
+  [filters, selection, mode, playbackStart, playbackYear])
   const markers = useMemo<Markers>(() => ({
     type: 'FeatureCollection',
-    features: entities.filter(entity => matchesFilter(entity, filters)).flatMap(entity =>
-      entity.places.filter(place => {
-        if (place.role === 'birth') return false
-        const dates = place.date ? [place.date] : entity.dates.map(date => date.range)
-        return dates.some(date => visibleIn(date, selection, mode) &&
-          (playbackStart === undefined || playbackYear === undefined || visibleIn(date, [playbackStart, playbackYear], 'period')))
-      })
-        .map(assertion => ({
-          type: 'Feature', geometry: { type: 'Point', coordinates: places[assertion.place].coordinates },
-          properties: { id: entity.id, name: entity.name, place: assertion.place, color: markerColor(entity.kind),
-            approximate: assertion.precision !== 'city' },
-        })),
-    ),
-  }), [filters, selection, mode, playbackStart, playbackYear])
+    features: records.flatMap(({ entity, locations }) => locations.map(assertion => ({
+      type: 'Feature', geometry: { type: 'Point', coordinates: places[assertion.place].coordinates },
+      properties: { id: entity.id, name: entity.name, place: assertion.place, color: markerColor(entity.kind),
+        approximate: assertion.precision !== 'city' },
+    }))),
+  }), [records])
   const activeLocation = markers.features.some(feature => feature.properties.id === selectedId &&
     feature.properties.place === activePlace?.place) ? location : undefined
 
@@ -166,7 +165,8 @@ export function WorldMap() {
         minZoom: 0, maxZoom: 9, renderWorldCopies: false, attributionControl: false, dragRotate: false,
       })
     } catch {
-      setFailed(true)
+      element.replaceChildren()
+      onUnavailable(true)
       return
     }
 
@@ -267,7 +267,7 @@ export function WorldMap() {
       refreshRef.current = () => undefined
       map.remove()
     }
-  }, [])
+  }, [onUnavailable])
 
   useEffect(() => {
     if (!ready) return
@@ -331,16 +331,17 @@ export function WorldMap() {
     map.easeTo({ center: home, zoom: homeZoom(map.getContainer().clientWidth, map.getContainer().clientHeight), duration: 450 })
   }
 
+  if (unavailable) return <PlacesFallback records={records} onOpenProfile={onOpenProfile}/>
+
   return <section className="map-frame" aria-label="World map">
     <div ref={host} className="atlas-map" />
-    {failed && <div className="map-unavailable"><Globe2 /><p>The map requires WebGL. Search and the timeline remain available.</p></div>}
     <div className="cartography" aria-hidden="true">
       {projection.labels.map(label => <span key={label.name} className={label.water ? 'water-label' : 'land-label'} style={{ left: label.x, top: label.y }}>{label.name}</span>)}
     </div>
-    {!failed && projection.clusters.map(cluster => <button key={cluster.key} className="cluster-glyph"
+    {projection.clusters.map(cluster => <button key={cluster.key} className="cluster-glyph"
       aria-label={`Explore ${cluster.count} nearby records`} style={{ left: cluster.x, top: cluster.y }}
       onClick={() => void revealCluster(cluster.key, cluster.count, cluster.coordinates)}>•••</button>)}
-    {!failed && projection.featured.map(person => <button key={person.id + person.place} className={person.alignLeft ? 'map-featured left' : 'map-featured'}
+    {projection.featured.map(person => <button key={person.id + person.place} className={person.alignLeft ? 'map-featured left' : 'map-featured'}
       style={{ left: person.x, top: person.y }} aria-label={person.label} aria-description={person.bubble}
       onClick={() => select(person.id, 'map', person.place)}>{person.label}
       {showSignificance && person.bubble && <small className="map-significance">{person.bubble}</small>}</button>)}
@@ -355,7 +356,7 @@ export function WorldMap() {
     </div>}
     <div className="map-meta"><Globe2 size={15}/><span>World map</span></div>
     {selected && <a className="profile-jump" href="#selected-profile">View profile <ArrowDownRight size={13}/></a>}
-    {!failed && markers.features.length === 0 && <p className="map-empty" role="status">No mapped records match this view.</p>}
+    {markers.features.length === 0 && <p className="map-empty" role="status">No mapped records match this view.</p>}
     <div className="map-tools">
       <button className="map-tool" aria-label="Map layers" title="Map layers" aria-expanded={layerMenu} onClick={() => setLayerMenu(!layerMenu)}><Layers3 size={17}/></button>
       {layerMenu && <div className="map-layer-menu">
@@ -371,7 +372,7 @@ export function WorldMap() {
       </div>
       <button className="map-tool" title="Reset map position" aria-label="Reset map position" onClick={resetMap}><LocateFixed size={17}/></button>
     </div>
-    {!failed && <div className="compass-rose" aria-hidden="true"><span>N</span><Compass size={39} strokeWidth={0.75}/></div>}
+    <div className="compass-rose" aria-hidden="true"><span>N</span><Compass size={39} strokeWidth={0.75}/></div>
     <div className="map-legend"><span><Sparkles size={12}/>Featured</span><span><i className="legend-person"/>Person</span><span><i className="legend-idea"/>Idea</span><span><i className="legend-record"/>Record</span><span><i className="legend-institution"/>Institution</span></div>
     <a className="map-credit" href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
     {hover && !choices.length && <div className="map-hover" style={{ left: hover.x, top: hover.y }}>{hover.label}</div>}

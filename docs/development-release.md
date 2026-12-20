@@ -21,6 +21,7 @@ Open [the dev server](http://127.0.0.1:5173). Keep the lockfile with dependency 
 | `npm run preview` | Preview an existing build through Vite. Use `npm start` to check the packaged server’s HTTP behavior |
 | `npm test` | Rebuild, then run catalogue, import, release-check, HTTP, and browser validation |
 | `npm run verify` | Run the same validation against the existing build |
+| `npm run verify:release -- [revision]` | Verify a clean export of a committed revision and write a static archive with release evidence |
 | `npm run check:history` | Scan blobs reachable from the local Git refs for common credential indicators |
 | `npm run package:windows` | Rebuild, scan the release assets, and create the portable ZIP |
 | `npm run import:wikidata -- --help` | Show the optional import command and its contact requirement |
@@ -43,13 +44,24 @@ Run the built-in regression suite with `npm test`. On Windows it can fall back t
 
 [scripts/verify.mjs](../scripts/verify.mjs) checks:
 
-- Unique IDs, sources and coordinate bounds, relationship references, portrait assets, date conversion and boundary behavior, and the playback store.
+- Unique IDs, general and assertion sources, coordinate bounds, relationship references, bundled record images and portraits, date conversion and boundary behavior, and the playback store.
 - The Wikidata request and provenance transformation using a fixture.
 - HTTP health, asset content types, expected headers, private-path rejection, and allowed request methods.
 - Desktop and mobile exploration, including search, clusters, relationship navigation, notation, map layers, filters, keyboard cluster activation, reduced motion, timeline zoom and pan gestures, date brushing, featured portraits, playback, and significance bubbles.
+- Keyboard search and date navigation, including focus when opening and closing profiles, reaching source links, and opening crowded timeline entries.
+- Place browsing with WebGL disabled, including dated locations, approximate regions, unlocated records, and keyboard and simulated touch activation.
 - Browser console failures and unexpected external requests during exploration.
 
 The suite saves desktop and mobile screenshots in `.artifacts/` and attempts to capture a failure screenshot. The most useful manual checks after a UI change are the map and timeline at full width and phone width, keyboard navigation, the selected profile, date filters, and a direct wheel/drag gesture. For data changes, check the exact new or edited record in the UI and trace its sources. For a documentation-only change, check internal links, file names, commands, and Git whitespace.
+
+To add the Firefox and WebKit smoke checks to an existing production build, install the Playwright engines and pass the additional flag.
+
+```sh
+npx playwright install firefox webkit
+npm run verify -- --cross-browser
+```
+
+The additional checks cover keyboard search, source links, timeline zoom, and place-to-profile navigation at a narrow viewport with WebGL disabled. The run reports whether each engine rendered the map in its default headless configuration. Record physical touch, browser zoom, and Safari results on the actual targets in the [P0 smoke matrix](project-history.md#p0-browser-smoke-matrix).
 
 ```sh
 npm run check:history
@@ -57,6 +69,20 @@ npm audit --audit-level=low
 ```
 
 The audit reaches the configured npm registry by default. The release scanner is a local pattern check for selected credential formats and sensitive paths. Its output gives the rule and file without the matched value. A clean scan establishes that its supported indicators found no matches in the scanned scope. Use the [public beta gates](../ROADMAP.md#p0-public-beta) for the broader review.
+
+## Clean release verification
+
+Use Node 22, Git, and a `tar` command with gzip support (`tar.exe` on Windows). The runner needs a supported browser and access to the configured npm registry. On Linux, provision Playwright Chromium and its system libraries before running the check. On Windows, the browser suite can use installed Edge.
+
+```sh
+npm run verify:release -- HEAD
+```
+
+Pass a commit or tag to verify that candidate. The command exports tracked files from the resolved commit to an isolated build directory. It installs the lockfile with `npm ci`, builds and exercises the production server with `npm test`, scans local Git history including the candidate, and runs an audit of runtime and development dependencies. The source checkout can have local edits because builds use the Git export.
+
+The static archive contains the contents of `dist/`, with `index.html` at its root. The command extracts it and compares every file path and SHA-256 with the tested build. A successful run saves `matlas-static.tar.gz` and `release.json` in the printed `.artifacts/matlas-release-*` directory. The report records the full revision, runtime, platform, successful checks, and archive digest. Retain the command output and report for the candidate. A registry error or advisory makes the command fail. Browser screenshots from the test run are collected under `verification/` when available.
+
+Use this command on a release runner after the runner is selected. Verify headers, cache behavior, and rollback on the chosen staging target. Use the channel-specific smoke procedure below for any Windows ZIP or Compose image included in a release.
 
 ## Windows portable package
 
@@ -110,7 +136,7 @@ The server accepts `GET` and `HEAD`, serves known file types from `dist/`, suppl
 | npm or Node is missing | Confirm Node 22 and npm are on PATH. On the existing Windows checkout, the ignored workspace runtime may be present |
 | `npm start` reports a missing build | Run `npm run build` from the repository root or extract the entire portable ZIP |
 | Port 4173 is in use | Check whether Matlas is already running. For Compose set `MATLAS_HOST_PORT`. For a source run set `ATLAS_PORT` |
-| Map unavailable, search still works | Check browser WebGL and GPU settings. In browser tests use the documented browser and graphics launch configuration |
+| The atlas shows Places and records in the map panel | Use the place list, or check browser WebGL and GPU settings if you need the interactive map |
 | Browser executable missing in tests | Install Playwright Chromium or select an installed supported channel via `ATLAS_BROWSER_CHANNEL` |
 | Browser opens but a local image returns 404 | Check the registry’s case-sensitive file path, the built output, and the extracted ZIP |
 | Play is disabled | Use a viewport that overlaps the selected period across multiple integer years, or clear a single-year filter |

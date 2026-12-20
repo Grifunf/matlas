@@ -47,6 +47,16 @@ Al-Khwarizmi illustrates the separation of dates and locations. His profile has 
 
 Source and media acknowledgments are listed in the [README](../README.md#sources-and-assets). For new portraits, use a verified reusable image, retain license attribution, and use wording that identifies later depictions, reconstructions, or disputed sitters. Store the file locally. Keep a documented picture source and license in the profile and credits. For a relevant manuscript or artwork associated with an entity, use its `image` field. A portrait associated with that ID takes precedence in the profile.
 
+The profile’s **Sources** section lists general sources, date assertion sources, the current place assertion’s historical source, and its coordinate source when available. It displays each link once. Update the assertion itself when correcting its source so the evidence follows the selected place.
+
+## Editorial review and corrections
+
+Record the catalogue revision, stable record or place ID, assertion or image path, upstream link, decision, and reviewer in the release evidence. Check each dated or geographical claim at the precision the app displays. For relationships, check that the source supports the asserted direction, label, and any qualification. For an image, compare the shipped derivative with its file record and retain the creator, reuse terms, modification notes, and accurate alt text. Record open questions so the release owner can decide whether to correct or withdraw the affected material.
+
+Use the release contact once a maintainer has published it. Reports should identify the affected record or image, the suspected issue, and any supporting evidence. The editorial reviewer checks the claim, records the disposition, and proposes a focused catalogue or asset change. Preserve stable IDs for corrected records. If a claim or asset needs withdrawal, remove its appearance from the relevant views and distribution and check any references to it. Run the normal catalogue and browser checks, then record the corrected or withdrawn revision in the release note. Keep the reporter’s contact details out of the public record.
+
+The public contact and named reviewer are release prerequisites in [BETA-07](../TASKS.md#open-work). See the [editorial review sample](project-history.md#p0-editorial-review-sample) for a worked example.
+
 ## Optional Wikidata staging
 
 [import-wikidata.mjs](../scripts/import-wikidata.mjs) accepts explicit QIDs or defaults to `Q9038` and `Q8747`. It deduplicates IDs, makes batches of up to 25, sends English-language label requests, and uses Wikimedia’s retry guidance for rate limits and max-lag responses. The staging file includes its fetch time, source links, Wikidata revision, and selected raw claims with ranks, references, and qualifiers.
