@@ -1,4 +1,28 @@
 {
+  "warsaw": {
+    "name": "Warsaw",
+    "coordinates": [21.01178, 52.22977],
+    "source": {
+      "title": "GeoNames · Warsaw",
+      "url": "https://www.geonames.org/756135/warsaw.html"
+    }
+  },
+  "krakow": {
+    "name": "Kraków",
+    "coordinates": [19.93658, 50.06143],
+    "source": {
+      "title": "GeoNames · Kraków",
+      "url": "https://www.geonames.org/3094802/krakow.html"
+    }
+  },
+  "wroclaw": {
+    "name": "Wrocław (Breslau)",
+    "coordinates": [17.03006, 51.10286],
+    "source": {
+      "title": "GeoNames · Wrocław",
+      "url": "https://www.geonames.org/3081368/wroclaw.html"
+    }
+  },
   "pune": {
     "name": "Pune (Poona)",
     "coordinates": [73.85535, 18.51957],

@@ -74,15 +74,19 @@ function requireContact(contact) {
   }
 }
 
-export async function discoverCategory(category, limit, contact, fetcher = fetch, previous) {
+export async function discoverCategory(category, limit, contact, fetcher = fetch, previous, edition = previous?.edition ?? 'en') {
   if (!/^Category:[^|\r\n]+$/u.test(category) || !category.slice(9).trim()) {
-    throw new Error('Provide an English Wikipedia title starting with Category:.')
+    throw new Error('Provide a Wikipedia title starting with the canonical Category: prefix.')
+  }
+  if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(edition) || edition.length > 20) {
+    throw new Error('Provide a Wikipedia edition code, such as en or pl.')
   }
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
     throw new Error('Category limit must be an integer from 1 to 50.')
   }
   if (previous && !previous.continuation) return previous
   requireContact(contact)
+  const origin = 'https://' + edition + '.wikipedia.org'
   const pages = new Map(previous?.pages.map(page => [page.pageId, page]))
   const target = pages.size + limit
   const seenCursors = new Set()
@@ -91,23 +95,29 @@ export async function discoverCategory(category, limit, contact, fetcher = fetch
     const cursor = continuation?.gcmcontinue
     if (seenCursors.has(cursor)) throw new Error('Wikipedia repeated a category cursor.')
     seenCursors.add(cursor)
-    const data = await requestJson(wikipedia, {
+    const data = await requestJson(origin + '/w/api.php', {
       action: 'query', generator: 'categorymembers', gcmtitle: category,
       gcmnamespace: '0', gcmtype: 'page', gcmlimit: String(target - pages.size),
-      prop: 'pageprops', ppprop: 'wikibase_item', formatversion: '2',
+      prop: 'pageprops|revisions', ppprop: 'wikibase_item', rvprop: 'ids|timestamp', formatversion: '2',
       ...(cursor ? { continue: continuation.continue, gcmcontinue: cursor } : {}),
     }, contact, fetcher)
     if (data.query?.pages !== undefined && !Array.isArray(data.query.pages)) {
       throw new Error('Wikipedia category response did not contain a page list.')
     }
-    for (const { pageid, title, pageprops } of data.query?.pages ?? []) {
+    for (const { pageid, title, pageprops, revisions } of data.query?.pages ?? []) {
       const item = pageprops?.wikibase_item
-      pages.set(pageid, { pageId: pageid, title, wikidataId: /^Q[1-9]\d*$/.test(item) ? item : null })
+      const revision = revisions?.[0]
+      const article = revision?.revid ? {
+        revision: revision.revid, timestamp: revision.timestamp,
+        url: origin + '/wiki/Special:PermanentLink/' + revision.revid,
+      } : pages.get(pageid)?.article
+      pages.set(pageid, { pageId: pageid, title, wikidataId: /^Q[1-9]\d*$/.test(item) ? item : null,
+        ...(article ? { article } : {}) })
     }
     continuation = data.continue
   } while (continuation && pages.size < target)
   return {
-    category, url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(category.replaceAll(' ', '_')),
+    category, edition, url: origin + '/wiki/' + encodeURIComponent(category.replaceAll(' ', '_')),
     pages: [...pages.values()], continuation,
   }
 }
@@ -201,14 +211,14 @@ export function measureCoverage(discovery, candidates) {
   for (const candidate of candidates) {
     for (const id of [candidate.id, ...(candidate.provenance.redirectedFrom ?? [])]) items.set(id, candidate)
   }
-  const summarize = pages => {
-    const unique = new Map(pages.map(page => {
+  const summarize = sources => {
+    const unique = new Map(sources.flatMap(source => source.pages.map(page => {
       const item = items.get(page.wikidataId)
-      return [item?.id ?? page.wikidataId ?? 'page:' + page.pageId, {
+      return [item?.id ?? page.wikidataId ?? (source.edition ?? 'en') + ':page:' + page.pageId, {
         linked: Boolean(page.wikidataId),
         matched: item?.catalogueMatches.some(match => match.reason === 'wikidata-id') ?? false,
       }]
-    }))
+    })))
     const entries = [...unique.values()]
     const matched = entries.filter(entry => entry.matched).length
     return {
@@ -218,9 +228,9 @@ export function measureCoverage(discovery, candidates) {
     }
   }
   return {
-    ...summarize(discovery.flatMap(source => source.pages)),
+    ...summarize(discovery),
     categories: discovery.map(source => ({
-      category: source.category, exhausted: !source.continuation, ...summarize(source.pages),
+      category: source.category, edition: source.edition ?? 'en', exhausted: !source.continuation, ...summarize([source]),
     })),
   }
 }
@@ -230,6 +240,7 @@ async function main() {
     allowPositionals: true,
     options: {
       category: { type: 'string', multiple: true, default: [] },
+      edition: { type: 'string', default: 'en' },
       limit: { type: 'string', default: '12' },
       resume: { type: 'string' },
       help: { type: 'boolean' },
@@ -237,20 +248,27 @@ async function main() {
   })
   if (values.help) {
     console.log('npm run import:wikidata -- [QID ...] [--category "Category:Title" ...] [--limit N]\n' +
-      'Use --resume MANIFEST to continue its saved categories. The limit applies to new pages per category.\n' +
+      'Use --resume MANIFEST to continue its saved categories. Use --edition CODE for new categories.\n' +
+      'The limit applies to new pages per category.\n' +
       'Set MATLAS_WIKIMEDIA_CONTACT to your Wikimedia API contact.')
     return
   }
   const contact = process.env.MATLAS_WIKIMEDIA_CONTACT
-  if (values.resume && values.category.length) throw new Error('Use either --resume or --category.')
   const previous = values.resume ? JSON.parse(await readFile(values.resume, 'utf8')) : null
   if (previous && (!Array.isArray(previous.discovery) || !previous.discovery.length || !Array.isArray(previous.candidates))) {
     throw new Error('Resume requires a manifest with discovered categories and candidates.')
   }
   const discovery = []
-  const savedSources = previous?.discovery ?? [...new Set(values.category)].map(category => ({ category }))
-  for (const source of savedSources) {
-    discovery.push(await discoverCategory(source.category, Number(values.limit), contact, fetch, previous ? source : undefined))
+  const sources = [...(previous?.discovery ?? [])].map(source => ({
+    category: source.category, edition: source.edition ?? 'en', previous: source,
+  }))
+  for (const category of new Set(values.category)) {
+    if (!sources.some(source => source.category === category && source.edition === values.edition)) {
+      sources.push({ category, edition: values.edition })
+    }
+  }
+  for (const source of sources) {
+    discovery.push(await discoverCategory(source.category, Number(values.limit), contact, fetch, source.previous, source.edition))
   }
   const ids = discovery.length ? [
     ...positionals, ...discovery.flatMap(source => source.pages.flatMap(page => page.wikidataId ? [page.wikidataId] : [])),

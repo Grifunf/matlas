@@ -249,6 +249,21 @@ async function verifyImport(entities, normalize) {
     inventoried: coverage.inventoried, matched: coverage.matched, unlinked: coverage.unlinked, percent: coverage.percent,
   }, { inventoried: 3, matched: 1, unlinked: 1, percent: 33.3 })
   assert.equal(coverage.categories[1].matched, 1)
+  const polish = await discoverCategory('Category:Polscy matematycy', 2, 'maintainer@example.invalid', async url => {
+    const request = new URL(url)
+    assert.equal(request.hostname, 'pl.wikipedia.org')
+    assert.equal(request.searchParams.get('prop'), 'pageprops|revisions')
+    return Response.json({ query: { pages: [
+      { pageid: 20, title: 'Ten sam matematyk', pageprops: { wikibase_item: 'Q9038' }, revisions: [{ revid: 101 }] },
+      { pageid: 21, title: 'Artykuł bez identyfikatora', revisions: [{ revid: 102 }] },
+    ] } })
+  }, undefined, 'pl')
+  assert.equal(polish.edition, 'pl')
+  assert.equal(polish.pages[0].article.url, 'https://pl.wikipedia.org/wiki/Special:PermanentLink/101')
+  const multilingualCoverage = measureCoverage([resumed, manual, polish], candidate)
+  assert.equal(multilingualCoverage.inventoried, 4)
+  assert.equal(multilingualCoverage.unlinked, 2)
+  assert.equal(multilingualCoverage.matched, 1)
   const groupedIds = Array.from({ length: 26 }, (_, index) => 'Q' + (index + 200))
   const requests = []
   const grouped = await fetchCandidates(groupedIds, 'maintainer@example.invalid', async url => {
@@ -674,6 +689,10 @@ async function verifyPlacesFallback(url, channel) {
       ['aloka chakravarty', 'Aloka Chakravarty', '2020', 'ViewPresentation.cfm?file=301209.pdf'],
       ['r. p. paranjpe', 'R. P. Paranjpye', '1902', '/pdf/Paranjapye.pdf', 'Pune (Poona)'],
       ['v. ramaswami aiyar', 'V. Ramaswamy Aiyer', '1894', '/Extras/Founding_Indian_Math_Soc/', 'Bengaluru'],
+      ['samuel dickstein', 'Samuel Dickstein', '1919', '/Biographies/Dickstein/', 'Warsaw'],
+      ['jakob rosanes', 'Jakob Rosanes', '1876', '/Biographies/Rosanes/', 'Wrocław (Breslau)'],
+      ['kazimierz zorawski', 'Kazimierz Żorawski', '1895', '/Biographies/Zorawski/', 'Kraków'],
+      ['teofil zebrawski', 'Teofil Żebrawski', '1873', '/article/view/SHS.16.009.6152'],
       ['fujita sadasuke', 'Fujita Sadasuke', '1789', '/math/e/s1/c5.html'],
       ['aloka chakravarty', 'Aloka Chakravarty', '2020', 'ViewPresentation.cfm?file=301209.pdf'],
       ['r. p. paranjpe', 'R. P. Paranjpye', '1902', '/pdf/Paranjapye.pdf', 'Pune (Poona)'],

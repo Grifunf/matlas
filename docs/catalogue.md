@@ -11,6 +11,7 @@ The shipped catalogue is assembled in [catalog.ts](../src/catalog.ts). It contai
 | [people.ts](../src/people.ts), [works.ts](../src/works.ts) | Sourced, structured list of people and dated works or events |
 | [people-reviewed.ts](../src/people-reviewed.ts) | Reviewed people with external IDs, independently sourced milestones and dated places |
 | [people-wikimedia-cohort.ts](../src/people-wikimedia-cohort.ts) | Biographies reviewed from the completed Wikipedia category inventory |
+| [people-polish-cohort.ts](../src/people-polish-cohort.ts) | Biographies reviewed from the English and Polish category inventories |
 | [catalog.ts](../src/catalog.ts) | Richer records, per-record overrides, assembled entity index, and relationships |
 | [places.json](../src/places.json) | Named places, WGS84 positions, and coordinate sources |
 | [spotlights.ts](../src/spotlights.ts) | Ordered editorial highlights with one-line contributions and significance text |
@@ -68,6 +69,8 @@ The [bulk catalogue plan](bulk-catalogue.md) compares Wikimedia retrieval option
 Use repeatable `--category` options to discover articles directly in English Wikipedia categories. `--limit` counts article pages per category, with a default of 12 and a maximum of 50. The manifest preserves the category, page IDs and titles, missing Wikidata IDs and any remaining continuation token. Explicit QIDs can be included alongside the categories.
 
 Use `--resume PATH` to continue a saved manifest. The limit then counts new pages per category. Existing Wikidata and Wikipedia pins are carried forward. The manifest reports exact Wikidata matches over the unique inventoried identities, both overall and per category. Name or alias matches remain review leads. Resuming an exhausted inventory can refresh the catalogue comparison without a Wikimedia request. [Coverage evidence](mathematician-cohort-02.md)
+
+Use `--edition pl` with `--category` to add Polish Wikipedia discovery, including when resuming an existing inventory. Use the canonical `Category:` prefix with the local category name. The manifest preserves the edition and permanent article revision for discovered pages. Known people deduplicate by Wikidata ID, while pages missing a QID stay separate by edition and page ID. [English and Polish coverage](mathematician-cohort-03.md)
 
 ```powershell
 $env:MATLAS_WIKIMEDIA_CONTACT = '<your project contact URL or email>'
