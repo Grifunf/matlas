@@ -531,6 +531,30 @@ async function verifyPlacesFallback(url, channel) {
     await expect(page.getByRole('combobox', { name: 'Mathematical branch' })).toHaveValue('')
     await expect(page.getByRole('combobox', { name: 'Historical period' })).toHaveValue('')
     await expect(dateRange).toHaveText('3200 BCE – 2025 CE')
+    const kolkataBatch = [
+      ['p. c. mahalanobis', 'Prasanta Chandra Mahalanobis', '1905', 'https://insaindia.res.in/BM/BM5_7901.pdf'],
+      ['indian statistical institute', 'Indian Statistical Institute', '1931', 'https://www.isical.ac.in/static/about/timeline'],
+      ['sankhya', 'Sankhyā: The Indian Journal of Statistics', '1933', 'https://www.nature.com/articles/132998a0'],
+    ]
+    for (const [query, name, year, source] of kolkataBatch) {
+      const search = page.getByRole('combobox', { name: 'Search the atlas' })
+      const heading = profile.getByRole('heading', { name, exact: true })
+      await search.fill(query)
+      await page.getByRole('option', { name: new RegExp('^' + name) }).click()
+      await expect(heading).toBeInViewport()
+      await applyDates(year)
+      const timelineEntry = page.getByLabel('Time chart').getByRole('button', { name, exact: true })
+      await timelineEntry.press('Enter')
+      await expect(heading).toBeFocused()
+      const kolkata = group('Kolkata (Calcutta)')
+      const record = list.getByRole('button', { name: new RegExp('^' + name) })
+      if (!(await record.isVisible())) await kolkata.tap()
+      await record.tap()
+      await expect(record).toHaveAttribute('aria-current', 'true')
+      await expect(profile.locator('.detail-meta')).toContainText('Kolkata (Calcutta)')
+      await expect(profile.locator('.sources a[href="' + source + '"]')).toBeVisible()
+      await expect(profile.getByRole('link', { name: 'GeoNames · Kolkata' })).toBeVisible()
+    }
     assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
     console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')
   } finally {

@@ -10,6 +10,10 @@ export const places: Record<string, Place> = Object.fromEntries(
 )
 export const initialId = 'al-khwarizmi'
 const scholarSource = mac('Biographies/Al-Khwarizmi', 'Al-Khwarizmi')
+const mahalanobisMemoir = {
+  title: 'C. R. Rao, biographical memoir · Indian National Science Academy',
+  url: 'https://insaindia.res.in/BM/BM5_7901.pdf',
+}
 const scholar: Entity = {
   id: initialId, name: 'Al-Khwarizmi', aliases: ['Muḥammad ibn Mūsā al-Khwārizmī', 'Algoritmi'],
   kind: 'person', disciplines: ['mathematics'], branches: ['Algebra', 'Arithmetic', 'Trigonometry'],
@@ -42,6 +46,18 @@ const biographical = people.map(row => {
 
 export const entities: Entity[] = [
   scholar, ...biographical, ...works.map(work),
+  {
+    id: 'mahalanobis', name: 'Prasanta Chandra Mahalanobis', aliases: ['P. C. Mahalanobis'],
+    kind: 'person', disciplines: ['mathematics'], branches: ['Probability'],
+    dates: [{ role: 'lifespan', range: range(1893, 1972), precision: 'range', source: mahalanobisMemoir }],
+    places: [{ place: 'kolkata', role: 'worked', precision: 'city', source: mahalanobisMemoir,
+      note: 'Kolkata represents his statistical work in Calcutta, including at the Indian Statistical Institute.' }],
+    context: 'Mahalanobis developed methods for large-scale sample surveys and founded the Indian Statistical Institute in Calcutta.',
+    sources: [mahalanobisMemoir, {
+      title: 'Founder profile · Indian Statistical Institute',
+      url: 'https://www.isical.ac.in/static/about/our_founder',
+    }],
+  },
   {
     id: 'mirzakhani', name: 'Maryam Mirzakhani', kind: 'person', disciplines: ['mathematics'],
     branches: ['Geometry', 'Topology'], dates: [{ role: 'lifespan', range: range(1977, 2017), precision: 'range' }],

@@ -16,4 +16,4 @@ Matlas is a local-first atlas of the history of mathematics. A static catalogue 
 | [Technical debt](../TECH_DEBT.md) | Find known limitations and the evidence needed to close them |
 | [Agent instructions](../AGENTS.md) | Follow the required planning, verification, and handoff workflow |
 
-The catalogue currently contains **129 entities, 55 places, and 45 relationships**. The timeline viewport spans **3200 BCE to 2025 CE**. These are implementation facts. The proposed public-release criteria and feature ideas live in the roadmap.
+The catalogue currently contains **132 entities, 56 places, and 45 relationships**. The timeline viewport spans **3200 BCE to 2025 CE**. These are implementation facts. The proposed public-release criteria and feature ideas live in the roadmap.

@@ -1,4 +1,15 @@
 {
+  "kolkata": {
+    "name": "Kolkata (Calcutta)",
+    "coordinates": [
+      88.36304,
+      22.56263
+    ],
+    "source": {
+      "title": "GeoNames · Kolkata",
+      "url": "https://www.geonames.org/1275004/kolkata.html"
+    }
+  },
   "luxor": {
     "name": "Luxor (Thebes)",
     "coordinates": [

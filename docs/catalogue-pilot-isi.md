@@ -32,3 +32,9 @@ Codex reviewed this local batch on 20 December 2026 at the maintainer's directio
 - Approved the journal's 1933 inaugural publication, editorship and city-level association. Use the June 1933 catalogue evidence and contemporary reporting. Exclude a publisher credit and exact press location.
 - Approved the institute's 1931 foundation in the Statistical Laboratory at Presidency College. Use a year-level timeline marker, with registration described separately.
 - Approved a shared Kolkata city marker at `[88.36304, 22.56263]` and the existing Probability branch for these statistics records. The marker is representative of the city. Leave institution campus coordinates, the journal's later series, new relationships and media out of this batch. [GeoNames Kolkata](https://www.geonames.org/1275004/kolkata.html)
+
+## Production verification
+
+The approved person is in `src/catalog.ts`, the institution and work use the work builder via `src/works.ts`, and the city is in `src/places.json`. The built catalogue validates 132 records, 56 places, and 45 relationships.
+
+The Edge production checks open all three records by search, apply a date in each record's range, activate each timeline entry by keyboard, and select each from the Kolkata group with WebGL disabled. The checks verify profile focus, current place selection, the historical source, and the GeoNames coordinate citation. The institution and journal use their 1931 and 1933 dates.
