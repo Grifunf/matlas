@@ -45,6 +45,8 @@ State lives in memory. An initial load opens the Al-Khwarizmi profile. **Reset v
 
 Keyboard search keeps focus in the combobox while the active result changes. Applying typed dates moves focus to the chart, and opening a crowded timeline group moves focus to its first entry. Keyboard selection from search or the timeline focuses the profile heading after React renders the result. Closing the profile by keyboard returns to search or the chart. These focus transitions are local to the React views.
 
+Pointer search brings the selected heading into view after rendering on the stacked layout, using an immediate scroll and preserving the pointer activation focus behavior.
+
 For record selection the preferred place is the explicitly chosen place, then a dated place overlapping the selected date assertion, then the first listed place. The selected date cursor is the midpoint of the selected assertion. A dated work location can enter the map later than a person’s lifespan appears on the timeline.
 
 The profile combines general citations, date evidence, the selected place assertion’s historical source, and its coordinate source. Identical URLs appear once, with the first citation title retained.

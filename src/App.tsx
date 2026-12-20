@@ -12,9 +12,10 @@ import { portraits } from './portraits'
 
 type FocusTarget = HTMLElement | SVGElement
 
-function SearchBox({ inputRef, onKeyboardSelect }: {
+function SearchBox({ inputRef, onKeyboardSelect, onPointerSelect }: {
   inputRef: RefObject<HTMLInputElement | null>
   onKeyboardSelect: (opener: FocusTarget) => void
+  onPointerSelect: () => void
 }) {
   const { select } = useAtlas()
   const formRef = useRef<HTMLFormElement>(null)
@@ -51,7 +52,10 @@ function SearchBox({ inputRef, onKeyboardSelect }: {
     setQuery('')
     setOpen(false)
     if (fromKeyboard && inputRef.current) onKeyboardSelect(inputRef.current)
-    else inputRef.current?.blur()
+    else {
+      inputRef.current?.blur()
+      onPointerSelect()
+    }
   }
 
   return <form className="search-box" ref={formRef} role="search" onBlur={event => {
@@ -226,17 +230,20 @@ export function App() {
   const searchInput = useRef<HTMLInputElement>(null)
   const profileHeading = useRef<HTMLHeadingElement>(null)
   const profileOpener = useRef<{ record: string | null; target: FocusTarget } | null>(null)
-  const [focusRequest, setFocusRequest] = useState(0)
+  const [profileRequest, setProfileRequest] = useState<{ focus: boolean } | null>(null)
   const [mapUnavailable, setMapUnavailable] = useState(false)
   const entry = selectedId ? entityById[selectedId] : undefined
 
   useLayoutEffect(() => {
-    if (focusRequest) profileHeading.current?.focus()
-  }, [focusRequest])
+    if (profileRequest?.focus) profileHeading.current?.focus()
+    else if (profileRequest && window.matchMedia('(max-width: 940px)').matches) {
+      profileHeading.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
+    }
+  }, [profileRequest])
 
   const focusProfile = (target: FocusTarget) => {
     profileOpener.current = { record: useAtlas.getState().selectedId, target }
-    setFocusRequest(request => request + 1)
+    setProfileRequest({ focus: true })
   }
 
   const closeProfile = (fromKeyboard: boolean) => {
@@ -254,7 +261,8 @@ export function App() {
         <div className="brand-mark"><Orbit size={26} strokeWidth={1.45}/></div>
         <div><h1>Matlas</h1><p>The history of mathematics in geography and time</p></div>
       </div>
-      <SearchBox inputRef={searchInput} onKeyboardSelect={focusProfile}/>
+      <SearchBox inputRef={searchInput} onKeyboardSelect={focusProfile}
+        onPointerSelect={() => setProfileRequest({ focus: false })}/>
     </header>
     <Toolbar/>
     <main className={entry ? 'explorer with-details' : 'explorer'}>
