@@ -96,10 +96,12 @@ async function verifyCatalogue() {
       assert.ok(record.name && record.context && record.dates.length && record.sources.length, record.id)
       assert.ok(record.sources.every(validSource), record.id)
       if (record.image) verifyImage(record.image, record.id)
-      for (const date of record.dates) {
-        const [start, end] = date.range
+      for (const dates of [...record.dates.map(date => date.range), ...record.places.flatMap(place => place.date ? [place.date] : [])]) {
+        const [start, end] = dates
         assert.ok(Number.isInteger(start) && Number.isInteger(end) &&
           start >= extent[0] && end <= extent[1] && start <= end, record.id)
+      }
+      for (const date of record.dates) {
         if (date.source) assert.ok(validSource(date.source), 'Invalid date source: ' + record.id)
       }
       for (const assertion of record.places) {
@@ -685,6 +687,8 @@ async function verifyPlacesFallback(url, channel) {
       ['indian statistical institute', 'Indian Statistical Institute', '1931', 'https://www.isical.ac.in/static/about/timeline', 'Kolkata (Calcutta)', 'Kolkata'],
       ['sankhya', 'Sankhyā: The Indian Journal of Statistics', '1933', 'https://www.nature.com/articles/132998a0', 'Kolkata (Calcutta)', 'Kolkata'],
       ['florence nightingale', 'Florence Nightingale', '1853', 'https://mathshistory.st-andrews.ac.uk/Biographies/Nightingale/', 'London', 'London'],
+      ['eduardo de habich', 'Edward Jan Habich', '1876', 'https://www.cip.org.pe/publicaciones/revista-digital/revista-digital-ingenieria-nacional-edicion-07.pdf#page=7', 'Lima', 'Lima'],
+      ['martynas pocobutas', 'Marcin Poczobutt-Odlanicki', '1766', 'https://www.vle.lt/straipsnis/martynas-pocobutas/', 'Vilnius (Wilno)', 'Vilnius'],
       ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
     for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {
@@ -733,6 +737,8 @@ async function verifyPlacesFallback(url, channel) {
       ['jakob rosanes', 'Jakob Rosanes', '1876', '/Biographies/Rosanes/', 'Wrocław (Breslau)'],
       ['kazimierz zorawski', 'Kazimierz Żorawski', '1895', '/Biographies/Zorawski/', 'Kraków'],
       ['teofil zebrawski', 'Teofil Żebrawski', '1873', '/article/view/SHS.16.009.6152'],
+      ['baruch solomon lowenstein', 'Baruch Solomon Löwenstein', '1863', '/articles/10149'],
+      ['ramachandra rao', 'R. Ramachandra Rao', '1907', '/Extras/Founding_Indian_Math_Soc/'],
       ['fujita sadasuke', 'Fujita Sadasuke', '1789', '/math/e/s1/c5.html'],
       ['aloka chakravarty', 'Aloka Chakravarty', '2020', 'ViewPresentation.cfm?file=301209.pdf'],
       ['r. p. paranjpe', 'R. P. Paranjpye', '1902', '/pdf/Paranjapye.pdf', 'Pune (Poona)'],

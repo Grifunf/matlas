@@ -14,15 +14,18 @@ type Biography = {
   branches: string[]
   context: string
   source: Citation
+  additionalSources?: Citation[]
   appointment?: { place: string; year: number; note: string }
 }
 
 const biographies: Biography[] = [
   {
     id: 'hoene-wronski', wikidataId: 'Q331856', name: 'Józef Maria Hoene-Wroński', aliases: ['J. M. Hoene-Wronski'],
-    years: [1778, 1853], branches: ['Analysis'],
+    years: [1776, 1853], datePrecision: 'debated', branches: ['Analysis'],
     context: 'Hoene-Wroński proposed series expansions whose coefficients involved determinants later called Wronskians.',
-    source: mac('Biographies/Wronski', 'Józef Hoene-Wroński'),
+    source: { title: 'Piotr Pragacz, Notes on the life and work of Józef Maria Hoene-Wroński', url: 'https://www.impan.pl/~pragacz/download/hwa.pdf' },
+    additionalSources: [mac('Biographies/Wronski', 'Alternate birth year · Józef Hoene-Wroński')],
+    attributionNote: 'Piotr Pragacz’s historical study dates his birth to 1776. MacTutor gives 1778.',
   },
   {
     id: 'samuel-dickstein', wikidataId: 'Q321952', name: 'Samuel Dickstein',
@@ -194,13 +197,164 @@ const biographies: Biography[] = [
     source: { title: 'Antoni Przeborski · University of Warsaw Press',
       url: 'https://www.wuw.pl/data/include/cms/monumenta-ebook/pdf/Portrety-Uczonych-Profesorowie-UW-1915-1945-M-Z.pdf#page=137' },
   },
+  {
+    id: 'adam-danielewicz', wikidataId: 'Q4678932', name: 'Adam Danielewicz', aliases: ['Adam Bolesław Danielewicz'],
+    years: [1846, 1935], branches: ['Probability'],
+    context: 'Danielewicz wrote on the probability of measurement errors and the law of large numbers. He compiled mortality tables for Warsaw.',
+    source: { title: 'Adam Bolesław Danielewicz · Statistics Poland', url: 'https://stat.gov.pl/cps/rde/xbcr/gus/POZ_Zasluzeni_statystycy_dla_nauki.pdf#page=10' },
+  },
+  {
+    id: 'lucjan-zarzecki', wikidataId: 'Q6697664', name: 'Lucjan Zarzecki',
+    years: [1873, 1925], branches: ['Arithmetic'],
+    context: 'Zarzecki taught mathematics in Warsaw and wrote about how to teach introductory arithmetic.',
+    source: { title: 'Lucjan Zarzecki, Notes on teaching introductory arithmetic · Digital Repository of Scientific Institutes',
+      url: 'https://rcin.org.pl/dlibra/publication/12553/edition/67004/uwagi-metodyczne-o-nauczaniu-arytmetyki-poczatkowej-zarzecki-lucjan-1873-1925' },
+    additionalSources: [{ title: 'Lucjan Zarzecki · 1925 obituary', url: 'https://pbc.gda.pl/Content/99333/1925_2.pdf#page=3' }],
+  },
+  {
+    id: 'edward-jan-habich', wikidataId: 'Q5343739', name: 'Edward Jan Habich', aliases: ['Eduardo de Habich'],
+    years: [1835, 1909], datePrecision: 'debated', branches: ['Geometry'],
+    context: 'Habich published on transformations of surfaces and directed the engineering school that became the National University of Engineering in Lima.',
+    source: { title: 'Eduardo Juan de Habich Mayersberger · Colegio de Ingenieros del Perú',
+      url: 'https://www.cip.org.pe/publicaciones/revista-digital/revista-digital-ingenieria-nacional-edicion-07.pdf#page=7' },
+    additionalSources: [{ title: 'Scientific bibliography of Habich · National Library of Peru',
+      url: 'https://revistafenix.bnp.gob.pe/index.php/fenix/article/download/361/1893/451#page=1' }],
+    attributionNote: 'These life dates follow the Colegio de Ingenieros del Perú. The earlier bibliography gives 1837–1910.',
+    appointment: { place: 'lima', year: 1876, note: 'Habich directed the engineering school when it opened in Lima in 1876.' },
+  },
+  {
+    id: 'tytus-babczynski', wikidataId: 'Q7861871', name: 'Tytus Babczyński',
+    years: [1830, 1910], branches: ['Algebra', 'Analysis'],
+    context: 'Babczyński taught higher algebra, differential and integral calculus, and mathematical physics at the Warsaw Main School.',
+    source: { title: 'Tytus Babczyński · Polish Biographical Dictionary',
+      url: 'https://www.ipsb.nina.gov.pl/a/biografia/tytus-babczynski-1830-1910-matematyk-i-fizyk-profesor-uw' },
+    appointment: { place: 'warsaw', year: 1867, note: 'Babczyński was teaching higher algebra and calculus at the Warsaw Main School in 1867.' },
+  },
+  {
+    id: 'marcin-poczobutt-odlanicki', wikidataId: 'Q1354652', name: 'Marcin Poczobutt-Odlanicki',
+    aliases: ['Martynas Počobutas', 'Marcin Odlanicki Poczobutt'],
+    years: [1728, 1810], branches: ['Trigonometry'],
+    context: 'Poczobutt taught at Vilnius University and directed its observatory. He determined the observatory’s coordinates in 1766 and helped measure the positions of other towns.',
+    source: { title: 'Martynas Počobutas · Universal Lithuanian Encyclopedia', url: 'https://www.vle.lt/straipsnis/martynas-pocobutas/' },
+    appointment: { place: 'vilnius', year: 1766, note: 'Poczobutt determined the observatory’s coordinates while directing it in Vilnius.' },
+  },
+  {
+    id: 'mieczyslaw-lazarski', wikidataId: 'Q11780087', name: 'Mieczysław Łazarski',
+    years: [1852, 1930], branches: ['Geometry'],
+    context: 'Łazarski researched projective constructions, including projections of conics. He wrote a two-volume textbook on descriptive geometry.',
+    source: { title: 'Mieczysław Łazarski · Polish Biographical Dictionary', url: 'https://www.ipsb.nina.gov.pl/a/biografia/mieczyslaw-lazarski' },
+    appointment: { place: 'lviv', year: 1887, note: 'Łazarski received a professorship in descriptive geometry at Lviv Polytechnic in 1887.' },
+  },
+  {
+    id: 'placyd-dziwinski', wikidataId: 'Q4160855', name: 'Placyd Dziwiński', aliases: ['Placyd Zdzisław Dziwiński'],
+    years: [1851, 1936], branches: ['Analysis'],
+    context: 'Dziwiński taught mathematics at Lviv Polytechnic. His analysis lectures circulated as lithographed notes and were later published as part of his mathematics course.',
+    source: { title: 'Leopolis semper fidelis exhibition · Cracow University of Technology Library',
+      url: 'https://repozytorium.biblos.pk.edu.pl/redo/resources/25677/file/suwFiles/GorczycaB_LeopolisSemper.pdf#page=13' },
+    additionalSources: [{ title: 'Placyd Dziwiński, Theorems and formulas of higher analysis · Institute of Mathematics PAS',
+      url: 'https://rcin.org.pl/dlibra/publication/5697/edition/1945/' }],
+    appointment: { place: 'lviv', year: 1886, note: 'Lecture notes from the 1885–1886 academic year document Dziwiński’s teaching at Lviv Polytechnic.' },
+  },
+  {
+    id: 'adrian-krzyzanowski', wikidataId: 'Q4240588', name: 'Adrian Krzyżanowski',
+    years: [1788, 1852], branches: [],
+    context: 'Krzyżanowski taught mathematics in Kielce and became a professor of mathematical sciences in Warsaw. He also wrote on the history of earlier Polish scholars.',
+    source: { title: 'Czesław Erber, Biographical study of Adrian Krzyżanowski',
+      url: 'https://bazhum.muzhp.pl/media/texts/rocznik-muzeum-swietokrzyskiego/1975-tom-9/rocznik_muzeum_swietokrzyskiego-r1975-t9-s213-245.pdf#page=11' },
+  },
+  {
+    id: 'marian-baraniecki', wikidataId: 'Q11769297', name: 'Marian Baraniecki', aliases: ['Marian Aleksander Baraniecki'],
+    years: [1848, 1895], branches: ['Algebra', 'Analysis'],
+    context: 'Baraniecki published on algebra and the theory of functions and wrote textbooks for secondary and higher education.',
+    source: { title: 'Bronisław Średniawa, Polish textbooks on the history of physics, astronomy and mathematics',
+      url: 'https://bazhum.muzhp.pl/media/files/Analecta_studia_i_materialy_z_dziejow_nauki/Analecta_studia_i_materialy_z_dziejow_nauki-r2005-t14-n1_2_%2827_28%29/Analecta_studia_i_materialy_z_dziejow_nauki-r2005-t14-n1_2_%2827_28%29-s99-125/Analecta_studia_i_materialy_z_dziejow_nauki-r2005-t14-n1_2_%2827_28%29-s99-125.pdf#page=16' },
+    appointment: { place: 'krakow', year: 1885, note: 'Baraniecki took up a mathematics chair at the Jagiellonian University in 1885.' },
+  },
+  {
+    id: 'franciszek-narwojsz', wikidataId: 'Q2039521', name: 'Franciszek Ksawery Narwojsz', aliases: ['Franciszek Narwoysz'],
+    years: [1742, 1819], branches: ['Analysis', 'Geometry'],
+    context: 'Narwojsz taught Newtonian calculus, analytic geometry and applications of logarithms in Vilnius. He also worked on infinite series and probability.',
+    source: { title: 'Franciszek Ksawery Narwojsz · Polish Biographical Dictionary',
+      url: 'https://www.ipsb.nina.gov.pl/a/biografia/franciszek-ksawery-narwojsz-h-kosciesza' },
+    appointment: { place: 'vilnius', year: 1793, note: 'Narwojsz became professor of pure mathematics at the Principal School of Vilnius in 1793.' },
+  },
+  {
+    id: 'augustyn-fraczkiewicz', wikidataId: 'Q9162141', name: 'Augustyn Frączkiewicz',
+    years: [1796, 1883], branches: ['Geometry', 'Analysis'],
+    context: 'Frączkiewicz wrote on elementary geometry and trigonometry. His 1828 dissertation discussed a formula of Cauchy for sums of series.',
+    source: { title: 'Augustyn Frączkiewicz · Polish Biographical Dictionary',
+      url: 'https://www.ipsb.nina.gov.pl/a/biografia/augustyn-fraczkiewicz-1796-1883-matematyk' },
+    appointment: { place: 'warsaw', year: 1862, note: 'Frączkiewicz returned to teach at the Warsaw Main School when it opened in 1862.' },
+  },
+  {
+    id: 'fryderyk-wilhelm-lempe', wikidataId: 'Q9264100', name: 'Fryderyk Wilhelm Lempe',
+    years: [1821, 1822], dateRole: 'activity', branches: [], subtitle: '1821–1822 lectures on applied mathematics',
+    context: 'Lempe taught applied mathematics at the Mining Academy in Kielce. Teofil Żebrawski’s surviving notes record Lempe’s lectures from 1821 to 1822.',
+    source: { title: 'Lempe’s applied mathematics lectures · Kórnik Library, Polish Academy of Sciences', url: 'https://platforma.bk.pan.pl/pl/search_results/196411' },
+  },
+  {
+    id: 'karol-maszkowski', wikidataId: 'Q4286233', name: 'Karol Maszkowski',
+    years: [1831, 1886], branches: ['Geometry'],
+    context: 'Maszkowski taught at Lviv Polytechnic and published teaching material on descriptive geometry for secondary schools.',
+    source: { title: 'Karol Maszkowski · Przegląd Techniczny obituary, 1886',
+      url: 'https://jbc.bj.uj.edu.pl/Content/695336/0011_NDIGCZAS040468_110468148.pdf#page=20' },
+  },
+  {
+    id: 'gabriel-judah-lichtenfeld', wikidataId: 'Q5515702', name: 'Gabriel Judah Lichtenfeld', aliases: ['Gabriel Juda Lichtenfeld'],
+    years: [1811, 1887], branches: ['Geometry'],
+    context: 'Lichtenfeld wrote on mathematics in Hebrew and published an introductory guide to surveying in 1865.',
+    source: { title: 'Gabriel Judah Lichtenfeld · Encyclopaedia Judaica',
+      url: 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/lichtenfeld-gabriel-judah' },
+  },
+  {
+    id: 'franciszek-sapalski', wikidataId: 'Q18424746', name: 'Franciszek Sapalski', aliases: ['Franciszek Wincenty Józef Sapalski'],
+    years: [1791, 1838], branches: ['Geometry'],
+    context: 'Sapalski taught descriptive geometry in Kraków and published a textbook on the subject in 1822.',
+    source: { title: 'Franciszek Sapalski · Encyclopedia of Kraków', url: 'https://encyklopediakrakowa.pl/slawni-i-zapomniani/106-s/902-sapalski-franciszek.html' },
+    appointment: { place: 'krakow', year: 1817, note: 'Sapalski took up the chair of applied mathematics and descriptive geometry in Kraków in 1817.' },
+  },
+  {
+    id: 'karol-hertz', wikidataId: 'Q11736072', name: 'Karol Hertz',
+    years: [1882, 1882], dateRole: 'activity', branches: ['Geometry'], subtitle: '1882 geometry textbook',
+    context: 'Hertz prepared a geometry course for boys’ and girls’ schools. His introduction also describes its use for home study.',
+    source: { title: 'Karol Hertz, Geometry course · Pedagogical Digital Library', url: 'https://pbc.uken.krakow.pl/Content/339/PDF/20181210_kurs_geometryi_k_hertz.pdf#page=8' },
+    attributionNote: 'The date marks the preface of the geometry course. Published sources differ on his birth year.',
+  },
+  {
+    id: 'baruch-solomon-lowenstein', wikidataId: 'Q55604948', name: 'Baruch Solomon Löwenstein',
+    years: [1863, 1863], dateRole: 'activity', branches: ['Geometry', 'Trigonometry'], subtitle: '1863 annotated calendar mathematics',
+    context: 'Löwenstein explained passages in earlier Hebrew mathematical writing. In 1863 he published an annotated edition of a text on calendars, geometry and trigonometry.',
+    source: { title: 'Baruch Solomon Löwenstein · Jewish Encyclopedia', url: 'https://www.jewishencyclopedia.com/articles/10149' },
+  },
+  {
+    id: 'roman-zulinski', wikidataId: 'Q1978539', name: 'Roman Żuliński',
+    years: [1859, 1859], dateRole: 'activity', branches: ['Analysis'], subtitle: '1859 textbook on calculus',
+    context: 'Żuliński wrote a Polish textbook on the principles of differential and integral calculus. It was published in Warsaw in 1859.',
+    source: { title: 'Mathematics books in the Kraszewski collection · Lublin Provincial Public Library', url: 'https://bc.wbp.lublin.pl/Content/299/biblub2011.pdf#page=55' },
+  },
+  {
+    id: 'jan-kanty-steczkowski', wikidataId: 'Q94694133', name: 'Jan Kanty Steczkowski',
+    years: [1800, 1881], branches: ['Geometry', 'Trigonometry'],
+    context: 'Steczkowski wrote textbooks on geometry and spherical trigonometry and published a construction of tangents to conic sections from external points.',
+    source: { title: 'Mathematical publications in the Annals of the Kraków Learned Society',
+      url: 'https://repozytorium.biblos.pk.edu.pl/redo/resources/28833/file/suwFiles/KoronskiJ_PraceMatematyczne.pdf#page=15' },
+    additionalSources: [{ title: 'Jan Kanty Steczkowski, Elementary mathematics · Institute of Mathematics PAS', url: 'https://rcin.org.pl/dlibra/publication/5708/edition/67474/' }],
+  },
+  {
+    id: 'karol-hube', wikidataId: 'Q20830465', name: 'Karol Hube',
+    years: [1769, 1845], branches: [],
+    context: 'Hube taught higher mathematics at the Jagiellonian University and wrote about Copernicus’s contributions to astronomy.',
+    source: { title: 'Mathematical publications in the Annals of the Kraków Learned Society',
+      url: 'https://repozytorium.biblos.pk.edu.pl/redo/resources/28833/file/suwFiles/KoronskiJ_PraceMatematyczne.pdf#page=15' },
+    appointment: { place: 'krakow', year: 1810, note: 'Hube began teaching higher mathematics at the Jagiellonian University in 1810.' },
+  },
 ]
 
-export const polishCohortPeople = biographies.map<Entity>(({ years, dateRole, datePrecision, source, appointment, ...record }) => ({
+export const polishCohortPeople = biographies.map<Entity>(({ years, dateRole, datePrecision, source, additionalSources = [], appointment, ...record }) => ({
   ...record, kind: 'person', disciplines: ['mathematics'],
   dates: [{ role: dateRole ?? 'lifespan', range: range(...years), precision: datePrecision ?? (years[0] === years[1] ? 'year' : 'range'), source }],
   places: appointment ? [{
     place: appointment.place, role: 'worked', date: range(appointment.year), precision: 'city', note: appointment.note, source,
   }] : [],
-  sources: [source],
+  sources: [source, ...additionalSources],
 }))

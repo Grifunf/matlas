@@ -37,6 +37,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | CAT-13 | P1 | Review the Polish mathematician cohort | Done | CAT-11 category inventory | Added 25 verified biographies. Coverage moved from 25/108 to 50/108 on the same inventory. [Review and verification](docs/mathematician-cohort-03.md) |
 | CAT-07 | P1 | Pilot sourced relationship intake | Done | CAT-01 | Staged 20 claims, reviewed two student edges and verified profile navigation, citations and date-filtered related places. [Pilot](docs/relationship-pilot.md) |
 | CAT-14 | P2 | Compare coverage against lists and Wikidata occupations | Ready | CAT-11 | Add a pinned Wikipedia list inventory and compare its QIDs against both category editions and a bounded Wikidata occupation cohort |
+| CAT-15 | P1 | Review the next staged biography batch and audit catalogue consistency | Done | CAT-13 and the saved 108-person inventory | Reviewed 21 profiles and corrected a disputed lifespan. Offline replay reached 71/108, and the production browser suite passed. [Review evidence](docs/mathematician-cohort-04.md) |
+| CAT-16 | P1 | Review the remaining category backlog in another batch | Ready | CAT-15 | Review documented mathematical work and teaching, qualify incomplete dates, check Polish names in search, and replay the existing coverage baseline |
 | CAT-08 | P1 | Calibrate an editorial importance rubric | Done | CAT-05 and existing sourced records | Reviewed 11 records at three tiers and recorded all eight elevation rationales and sample biases. [Rubric and audit](docs/importance-pilot.md) |
 | SCI-01 | P2 | Pilot catalogue and navigation for a second science | Queued | CAT-06’s reviewed bulk pilot | Stage a small second-discipline sample and test shared IDs, cross-discipline links, discipline-specific branches, filters, map and timeline density and inclusive interface copy before broad taxonomy changes |
 | MAP-01 | P1 | Pilot licensed thumbnails on the map | Queued | BETA-07 media review and performance baseline from BETA-09 | Use a few approved local assets in selected or featured markers. Record creator, license and modifications. Verify collision, keyboard access, narrow layouts, credit discovery, and asset cost |
@@ -65,6 +67,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 ## Session handoff
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
+
+- **CAT-15** — Codex. Baseline `046dee4`. User priority puts review of staged people ahead of CAT-14 discovery. Added 21 independently sourced biographies, two audited city coordinates and a correction for Hoene-Wroński. Offline replay preserved all pins, and `npm test -- --cross-browser` passed. CAT-16 starts from the 37 unmatched candidates in `.artifacts/wikidata-candidates.json`. [Claim review and tests](docs/mathematician-cohort-04.md)
 
 - **CAT-08** — Codex. Baseline `9c29846`. Reviewed 11 existing records, verified their IDs and kinds, and checked local links and whitespace. MAP-02 is queued for the BETA-09 performance baseline. CAT-14 is the next ready catalogue task. [Rubric, decisions and handoff](docs/importance-pilot.md)
 

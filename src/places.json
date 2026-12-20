@@ -23,6 +23,22 @@
       "url": "https://www.geonames.org/3081368/wroclaw.html"
     }
   },
+  "vilnius": {
+    "name": "Vilnius (Wilno)",
+    "coordinates": [25.27980, 54.68916],
+    "source": {
+      "title": "GeoNames · Vilnius",
+      "url": "https://www.geonames.org/593116/vilnius.html"
+    }
+  },
+  "lima": {
+    "name": "Lima",
+    "coordinates": [-77.02824, -12.04318],
+    "source": {
+      "title": "GeoNames · Lima",
+      "url": "https://www.geonames.org/3936456/lima.html"
+    }
+  },
   "pune": {
     "name": "Pune (Poona)",
     "coordinates": [73.85535, 18.51957],

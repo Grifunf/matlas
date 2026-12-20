@@ -233,6 +233,15 @@ const biographies: Omit<Entity, 'kind' | 'disciplines'>[] = [
     context: 'Sengupta studied Indian mathematical astronomy. His Ancient Indian Chronology uses historical astronomical methods to examine chronological evidence.',
     sources: [sengupta],
   },
+  {
+    id: 'r-ramachandra-rao', name: 'R. Ramachandra Rao', wikidataId: 'Q7273950',
+    branches: [],
+    dates: [{ role: 'activity', range: range(1907), precision: 'year', source: societyHistory }],
+    places: [],
+    subtitle: '1907 founding member of the Indian Mathematical Society',
+    context: 'Rao helped establish the Indian Mathematical Society and its library. He later supported Srinivasa Ramanujan and tried to arrange a scholarship for him.',
+    sources: [societyHistory, { title: 'Srinivasa Ramanujan · MacTutor', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/' }],
+  },
 ]
 
 export const wikimediaCohortPeople: Entity[] = biographies.map(record => ({
