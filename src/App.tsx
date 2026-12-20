@@ -206,7 +206,8 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
           <span>{formatDate(item)}<small>{item.role}</small></span><ArrowRight size={14}/></button>)}</div>
       </section>}
       {entry.places.length > 1 && <section className="detail-section"><h3>Associated places</h3>
-        <div className="related-list">{entry.places.map(assertion => <button key={assertion.place} onClick={() => select(entry.id, 'navigation', assertion.place)}>
+        <div className="related-list">{entry.places.map(assertion => <button key={assertion.place}
+          aria-current={assertion === primary ? 'true' : undefined} onClick={() => select(entry.id, 'navigation', assertion.place)}>
           <span>{places[assertion.place].name}<small>{assertion.note ?? assertion.role}</small></span><MapPin size={14}/></button>)}</div>
       </section>}
       <div className="branch-tags">{entry.branches.map(branch => <span key={branch}>{branch}</span>)}</div>

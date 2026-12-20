@@ -47,6 +47,20 @@ const biographical = people.map(row => {
 export const entities: Entity[] = [
   scholar, ...biographical, ...works.map(work),
   {
+    id: 'florence-nightingale', name: 'Florence Nightingale', kind: 'person',
+    disciplines: ['mathematics'], branches: ['Probability'],
+    dates: [{ role: 'lifespan', range: range(1820, 1910), precision: 'range', source: mac('Biographies/Nightingale', 'Florence Nightingale') }],
+    places: [{ place: 'london', role: 'worked', date: range(1853), precision: 'city',
+      source: mac('Biographies/Nightingale', 'Florence Nightingale'),
+      note: 'This marker records her appointment as superintendent of a London nursing institution in 1853.' }],
+    context: 'Nightingale used records of illness and mortality to argue for reforms in military hospitals and later in civilian health care.',
+    significance: 'Her use of polar area diagrams helped communicate mortality statistics to readers who were unfamiliar with statistical tables.',
+    sources: [mac('Biographies/Nightingale', 'Florence Nightingale'), {
+      title: 'Florence Nightingale · King’s College London',
+      url: 'https://www.kcl.ac.uk/people/florence-nightingale',
+    }],
+  },
+  {
     id: 'mahalanobis', name: 'Prasanta Chandra Mahalanobis', aliases: ['P. C. Mahalanobis'],
     kind: 'person', disciplines: ['mathematics'], branches: ['Probability'],
     dates: [{ role: 'lifespan', range: range(1893, 1972), precision: 'range', source: mahalanobisMemoir }],
@@ -113,6 +127,7 @@ export const relationships: Relationship[] = [
   edge('bridges', 'discovered by', 'euler'),
   edge('disquisitiones', 'written by', 'gauss'),
   edge('analytical-notes', 'written by', 'lovelace'),
+  edge('nightingale-army-health', 'written by', 'florence-nightingale'),
   edge('riemann-hypothesis', 'related to', 'riemann', 'riemann'),
   edge('hilbert-problems', 'related to', 'hilbert'),
   edge('poincare-conjecture', 'related to', 'poincare', 'poincare'),

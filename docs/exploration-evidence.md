@@ -1,5 +1,13 @@
 # Local exploration journeys
 
+## Profile reading and place state
+
+Profile titles have more leading, image credits sit on a solid surface below each image, and citation rows are separated. Associated places expose the active choice visually and through `aria-current`.
+
+The desktop regression confirms that choosing Atlanta on Du Bois’s profile marks it current, clears the Paris indicator and shows the Atlanta evidence. At 320 CSS px, the Al-Jabr profile passed the title, credit and overflow checks. The Al-Jabr and Nightingale report captures are `.artifacts/matlas-320-profile.png` and `.artifacts/matlas-nightingale-320.png`. `npm test -- --cross-browser` passed on Edge, Firefox and WebKit.
+
+## Before and after the first interaction pass
+
 The baseline was built from `5d05464` and served by the production Node 22.24.0 server. Edge 159.0.4402.72 ran headlessly on Windows with software WebGL at 1440 × 900 and 390 × 844. The pointer journey chose Emmy Noether and then Maryam Mirzakhani, dragged and wheel-zoomed the map, brushed a custom range and dragged the playback seek control. Raw results, driver, traces and screenshots are in ignored `.artifacts/` under `baseline`, `interaction` and `exploration.mjs`.
 
 | Journey | Desktop elapsed ms, before → after | Phone elapsed ms, before → after |

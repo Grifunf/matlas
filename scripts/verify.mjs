@@ -321,6 +321,8 @@ async function verifyBrowser(url) {
     await page.getByRole('button', { name: /^Paris/ }).click()
     await expect(atlantaEvidence).toHaveCount(0)
     await page.getByRole('button', { name: /^Atlanta/ }).click()
+    await expect(page.getByRole('button', { name: /^Atlanta/ })).toHaveAttribute('aria-current', 'true')
+    await expect(page.getByRole('button', { name: /^Paris/ })).not.toHaveAttribute('aria-current', 'true')
     await expect(atlantaEvidence).toBeVisible()
     await expect(atlantaEvidence).toHaveAttribute('href', 'https://blogs.loc.gov/picturethis/2020/04/african-americans-at-the-turn-of-the-20th-century-a-graphic-visualization/')
     await expect(page.getByRole('link', { name: 'The Paris Exposition charts · Library of Congress' })).toHaveCount(1)
@@ -531,12 +533,14 @@ async function verifyPlacesFallback(url, channel) {
     await expect(page.getByRole('combobox', { name: 'Mathematical branch' })).toHaveValue('')
     await expect(page.getByRole('combobox', { name: 'Historical period' })).toHaveValue('')
     await expect(dateRange).toHaveText('3200 BCE – 2025 CE')
-    const kolkataBatch = [
-      ['p. c. mahalanobis', 'Prasanta Chandra Mahalanobis', '1905', 'https://insaindia.res.in/BM/BM5_7901.pdf'],
-      ['indian statistical institute', 'Indian Statistical Institute', '1931', 'https://www.isical.ac.in/static/about/timeline'],
-      ['sankhya', 'Sankhyā: The Indian Journal of Statistics', '1933', 'https://www.nature.com/articles/132998a0'],
+    const catalogueJourneys = [
+      ['p. c. mahalanobis', 'Prasanta Chandra Mahalanobis', '1905', 'https://insaindia.res.in/BM/BM5_7901.pdf', 'Kolkata (Calcutta)', 'Kolkata'],
+      ['indian statistical institute', 'Indian Statistical Institute', '1931', 'https://www.isical.ac.in/static/about/timeline', 'Kolkata (Calcutta)', 'Kolkata'],
+      ['sankhya', 'Sankhyā: The Indian Journal of Statistics', '1933', 'https://www.nature.com/articles/132998a0', 'Kolkata (Calcutta)', 'Kolkata'],
+      ['florence nightingale', 'Florence Nightingale', '1853', 'https://mathshistory.st-andrews.ac.uk/Biographies/Nightingale/', 'London', 'London'],
+      ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
-    for (const [query, name, year, source] of kolkataBatch) {
+    for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {
       const search = page.getByRole('combobox', { name: 'Search the atlas' })
       const heading = profile.getByRole('heading', { name, exact: true })
       await search.fill(query)
@@ -546,15 +550,18 @@ async function verifyPlacesFallback(url, channel) {
       const timelineEntry = page.getByLabel('Time chart').getByRole('button', { name, exact: true })
       await timelineEntry.press('Enter')
       await expect(heading).toBeFocused()
-      const kolkata = group('Kolkata (Calcutta)')
       const record = list.getByRole('button', { name: new RegExp('^' + name) })
-      if (!(await record.isVisible())) await kolkata.tap()
+      if (!(await record.isVisible())) await group(place).tap()
       await record.tap()
       await expect(record).toHaveAttribute('aria-current', 'true')
-      await expect(profile.locator('.detail-meta')).toContainText('Kolkata (Calcutta)')
+      await expect(profile.locator('.detail-meta')).toContainText(place)
       await expect(profile.locator('.sources a[href="' + source + '"]')).toBeVisible()
-      await expect(profile.getByRole('link', { name: 'GeoNames · Kolkata' })).toBeVisible()
+      await expect(profile.getByRole('link', { name: 'GeoNames · ' + coordinateTitle })).toBeVisible()
     }
+    await expect(list.getByRole('button', { name: /^Florence Nightingale/ })).toHaveCount(0)
+    await page.screenshot({ path: fileURLToPath(new URL('matlas-nightingale-320.png', artifacts)) })
+    await profile.getByRole('button', { name: /Florence Nightingale written by/ }).press('Enter')
+    await expect(profile.getByRole('heading', { name: 'Florence Nightingale', exact: true })).toBeVisible()
     assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
     console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')
   } finally {

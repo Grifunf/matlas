@@ -12,6 +12,11 @@ export const manuscript = {
 }
 
 export const works: WorkRow[] = [
+  ['nightingale-army-health', 'Notes on the Health of the British Army', 'publication', 1858, 1858, 'london', 'Probability',
+    { title: 'Digitized report · Wellcome Collection', url: 'https://wellcomecollection.org/works/jxwtskzc' },
+    'Nightingale’s report examined British Army hospital conditions and mortality using evidence from the Crimean War. It was submitted to the Secretary of State for War.',
+    { aliases: ['Notes on matters affecting the health, efficiency, and hospital administration of the British Army'],
+      placeNote: 'London is where the 1858 report was printed.' }],
   ['early-numerals','Early Mesopotamian numerals','concept',-3200,-3000,'uruk','Arithmetic',chron(1),'Numerical signs on early Mesopotamian clay tablets record quantities for administrative purposes.',{locationPrecision:'region',placeNote:'A regional marker for early writing in southern Mesopotamia.',featured:true}],
   ['moscow-papyrus','Moscow Mathematical Papyrus','publication',-1850,-1850,'luxor','Geometry',egypt,'One problem computes the volume of a truncated square pyramid.',{datePrecision:'circa',locationPrecision:'region',placeNote:'Representative marker for ancient Upper Egypt. The modern collection is in Moscow.',notation:String.raw`V=\frac{h}{3}(a^2+ab+b^2)`}],
   ['plimpton','Plimpton 322','publication',-1800,-1600,'mesopotamia','Number theory',{title:'Babylonian mathematics · Open University',url:'https://www.open.edu/openlearn/mod/oucontent/view.php?id=1976&printable=1'},'The Old Babylonian tablet records numbers related to right-triangle side lengths. Its original function remains debated.',{locationPrecision:'debated',placeNote:'Southern Mesopotamia is shown as a regional approximation.',attributionNote:'Author, original use and exact findspot are uncertain.',notation:String.raw`a^2+b^2=c^2`,featured:true}],

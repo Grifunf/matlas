@@ -13,7 +13,7 @@ The desktop layout places featured figures beside the map and the profile. The t
 3. Filter with **Branch**, **Period**, or **Type** to narrow the map and timeline. Selecting a search result or related record can clear incompatible filters so you can see it.
 4. Open a record from a map label, an individual marker, a cluster list, or the timeline. Read **Why it matters** when available, and follow the sources or connections in the profile.
 
-A record can have several dates and places. A lifespan is a biographical range, while a publication or discovery is a separate assertion. The profile’s associated dates and places provide more precise navigation for records with multiple entries.
+A record can have several dates and places. A lifespan is a biographical range, while a publication or discovery is a separate assertion. The profile’s associated dates and places provide more precise navigation for records with multiple entries. The highlighted place is the one shown in the profile’s location and source details.
 
 ## Work with the map
 
