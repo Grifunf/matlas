@@ -21,7 +21,7 @@ The [resumed cohort](mathematician-cohort-02.md) records exact-ID coverage for a
 
 Start with high-specificity edges. For example, Wikidata’s author property can propose a work-to-person `written by` edge. Verify authorship against the exact edition or archive record and resolve both endpoints to stable Matlas IDs. Employment can propose `worked at` when the source and qualifiers support the role. A person-to-person student claim cannot be mapped to the institution-oriented `studied at` predicate without a suitable target and evidence. Save the source claim, direction, applicable interval, and disposition before integration. [Author property](https://www.wikidata.org/wiki/Property:P50) · [Employer property](https://www.wikidata.org/wiki/Property:P108) · [Student of property](https://www.wikidata.org/wiki/Property:P1066)
 
-Treat article links, shared institutions and co-mentions as leads. Require a source that supports the exact direction and strength of an influence or collaboration claim. Keep unresolved targets and conflicting claims in staging. Begin with a small connected set of existing records and verify both directions in profiles and date-filtered related places before adding denser graph views.
+Treat article links, shared institutions and co-mentions as leads. Require a source that supports the exact direction and strength of an influence or collaboration claim. Person-to-person study has its own `student of` predicate. Keep unresolved targets and conflicting claims in staging. [Reviewed relationship pilot](relationship-pilot.md)
 
 ## Live pilot
 

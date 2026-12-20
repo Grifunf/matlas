@@ -48,7 +48,7 @@ export type Relationship = {
   to: string
   type: 'influenced by' | 'discovered by' | 'proved by' | 'generalizes' | 'depends on' |
     'collaborated with' | 'studied at' | 'worked at' | 'published in' | 'belongs to' |
-    'written by' | 'related to'
+    'written by' | 'student of' | 'related to'
   source: Citation
   note?: string
 }

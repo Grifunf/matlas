@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
 import { createServer } from 'vite'
-import { discoverCategory, fetchCandidates, measureCoverage, reviewCandidates } from './import-wikidata.mjs'
+import { discoverCategory, fetchCandidates, measureCoverage, reviewCandidates, reviewRelationships } from './import-wikidata.mjs'
 import { checkContent } from './check-release.mjs'
 
 const artifacts = new URL('../.artifacts/', import.meta.url)
@@ -17,7 +17,7 @@ async function verifyCatalogue() {
     server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] },
   })
   try {
-    const { entities, filtersDefault, normalize, places, relationships, visibleIn, visibleMapRecords } = await vite.ssrLoadModule('/src/catalog.ts')
+    const { entities, filtersDefault, normalize, places, relationships, relatedTo, relatedPlaceCoordinates, visibleIn, visibleMapRecords } = await vite.ssrLoadModule('/src/catalog.ts')
     await verifyImport(entities, normalize)
     const { extent, formatRange, formatYear, range } = await vite.ssrLoadModule('/src/schema.ts')
     const { playbackBounds, useAtlas } = await vite.ssrLoadModule('/src/store.ts')
@@ -40,6 +40,11 @@ async function verifyCatalogue() {
     assert.equal(mapRecord('al-khwarizmi', range(825), 'cumulative', range(780, 812)), undefined)
     assert.equal(mapRecord('al-khwarizmi', range(825), 'cumulative', range(780, 813)).locations[0].place, 'baghdad')
     assert.deepEqual(mapRecord('liu-commentary', range(263), 'period').locations, [])
+    assert.equal(relatedTo('takebe-katahiro').find(edge => edge.entity.id === 'seki-takakazu').incoming, false)
+    assert.equal(relatedTo('seki-takakazu').find(edge => edge.entity.id === 'takebe-katahiro').incoming, true)
+    const periodRecords = year => visibleMapRecords(filtersDefault, range(year), 'period', null)
+    assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1895)), [places.leipzig.coordinates])
+    assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1900)), [])
     assert.deepEqual(playbackBounds(range(-50, 50), range(-10, 10), 'period'), range(-10, 10))
     assert.deepEqual(playbackBounds(range(-50, 50), range(10), 'cumulative'), range(-50, 10))
     assert.equal(playbackBounds(range(-50, 50), range(10), 'period'), null)
@@ -159,6 +164,22 @@ function verifyReleaseChecks() {
 }
 
 async function verifyImport(entities, normalize) {
+  const statement = (id, rank = 'normal') => ({ id: 'Q101$' + id, rank, value: { id }, references: [{ hash: 'fixture' }] })
+  const knownTeacher = statement('Q202')
+  const proposals = reviewRelationships([{
+    id: 'Q101', provenance: { revision: 42, redirectedFrom: ['Q100'] },
+    statements: {
+      studentOf: [knownTeacher, statement('Q303'), statement('Q404'), statement('Q202', 'deprecated'), statement('Q101')],
+      employer: [statement('Q303')],
+    },
+  }], [
+    { id: 'learner', kind: 'person', wikidataId: 'Q100' },
+    { id: 'teacher', kind: 'person', wikidataId: 'Q202' },
+    { id: 'school', kind: 'institution', wikidataId: 'Q303' },
+  ], [{ from: 'learner', to: 'school', type: 'worked at' }])
+  assert.deepEqual(proposals.map(({ status }) => status), ['existing', 'review', 'incompatible', 'unresolved', 'deprecated', 'incompatible'])
+  assert.deepEqual(proposals[1], { type: 'student of', field: 'studentOf', status: 'review',
+    fromQid: 'Q101', toQid: 'Q202', from: 'learner', to: 'teacher', sourceRevision: 42, statement: knownTeacher })
   const category = await discoverCategory('Category:Fixture mathematicians', 2, 'maintainer@example.invalid', async url => {
     const request = new URL(url)
     assert.equal(request.hostname, 'en.wikipedia.org')
@@ -447,6 +468,19 @@ async function verifyBrowser(url) {
     await page.getByRole('button', { name: /Al-Khwarizmi written by/ }).click()
     await checkSelected('Al-Khwarizmi')
 
+    await searchFor('kazimierz zorawski', 'Kazimierz Żorawski')
+    const connections = page.getByRole('button', { name: 'Show related places on map' })
+    const initialConnections = await connections.getAttribute('aria-pressed')
+    await connections.press('Enter')
+    await expect(connections).toHaveAttribute('aria-pressed', initialConnections === 'true' ? 'false' : 'true')
+    await connections.press('Enter')
+    const relationshipSource = page.getByRole('link', { name: /Oberwolfach Reports/ })
+    await expect(relationshipSource).toBeVisible()
+    await page.getByRole('button', { name: /Sophus Lie teacher/ }).press('Enter')
+    await checkSelected('Sophus Lie')
+    await expect(relationshipSource).toBeVisible()
+    await expect(page.getByRole('button', { name: /Kazimierz Żorawski student/ })).toBeVisible()
+
     await page.getByRole('button', { name: 'Zoom in timeline' }).click()
     await expect(dateRange).not.toHaveText('3200 BCE – 2025 CE')
     const beforePan = await dateRange.innerText()
@@ -675,6 +709,12 @@ async function verifyPlacesFallback(url, channel) {
     await page.screenshot({ path: fileURLToPath(new URL('matlas-nightingale-320.png', artifacts)) })
     await profile.getByRole('button', { name: /Florence Nightingale written by/ }).press('Enter')
     await expect(profile.getByRole('heading', { name: 'Florence Nightingale', exact: true })).toBeVisible()
+    await page.getByRole('combobox', { name: 'Search the atlas' }).fill('takebe')
+    await page.getByRole('option', { name: /^Takebe Katahiro/ }).tap()
+    await profile.getByRole('button', { name: /Seki Takakazu teacher/ }).tap()
+    await expect(profile.getByRole('heading', { name: 'Seki Takakazu', exact: true })).toBeVisible()
+    await expect(profile.getByRole('button', { name: /Takebe Katahiro student/ })).toBeVisible()
+    await expect(profile.locator('.sources a[href$="/Biographies/Takebe/"]')).toBeVisible()
     for (const [query, name, year, source, place = 'No mapped location'] of [
       ['shushu jiuzhang', 'Mathematical Treatise in Nine Sections', '1247', '/Biographies/Qin_Jiushao/'],
       ['takebe', 'Takebe Katahiro', '1722', '/Biographies/Takebe/'],

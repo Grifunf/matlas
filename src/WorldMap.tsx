@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownRight, Compass, Globe2, Layers3, LocateFixed, Minus, Plus, Sparkles, X } from 'lucide-react'
 import maplibregl, { type GeoJSONSource, type Map as AtlasMap, type StyleSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, Point } from 'geojson'
-import { entityById, places, relatedTo, visibleMapRecords } from './catalog'
+import { entityById, places, relatedPlaceCoordinates, visibleMapRecords } from './catalog'
 import { formatDate, kinds, markerColor, type Coordinate } from './schema'
 import { useAtlas, type BaseLayer } from './store'
 import { spotlight, spotlights } from './spotlights'
@@ -313,17 +313,15 @@ export function WorldMap({ unavailable, onUnavailable, onOpenProfile }: {
     if (!ready) return
     const paths: FeatureCollection<LineString> = {
       type: 'FeatureCollection',
-      features: selectedId && activeLocation && connections ? relatedTo(selectedId).flatMap(({ entity }) => {
-        const assertion = entity.places.find(item => item.place !== activePlace?.place &&
-          markers.features.some(feature => feature.properties.id === entity.id && feature.properties.place === item.place))
-        if (!assertion) return []
-        return [{ type: 'Feature', properties: {}, geometry: { type: 'LineString',
-          coordinates: [activeLocation.coordinates, places[assertion.place].coordinates] } }]
-      }) : [],
+      features: selectedId && activePlace && activeLocation && connections
+        ? relatedPlaceCoordinates(selectedId, activePlace.place, records).map(coordinates => ({
+          type: 'Feature', properties: {}, geometry: { type: 'LineString',
+            coordinates: [activeLocation.coordinates, coordinates] },
+        })) : [],
     }
     const source = mapRef.current?.getSource('paths') as GeoJSONSource | undefined
     source?.setData(paths)
-  }, [ready, selectedId, activeLocation, activePlace, connections, markers])
+  }, [ready, selectedId, activeLocation, activePlace, connections, records])
 
   function resetMap() {
     const map = mapRef.current

@@ -12,6 +12,7 @@ const fields = {
   P31: 'instanceOf', P569: 'birthDate', P570: 'deathDate', P19: 'birthplace', P20: 'deathPlace',
   P625: 'coordinates', P937: 'workLocation', P69: 'educatedAt', P108: 'employer',
   P101: 'fieldOfWork', P106: 'occupation', P577: 'publicationDate', P50: 'author', P571: 'inception',
+  P1066: 'studentOf', P184: 'doctoralAdvisor',
 }
 
 export function asCandidate(item) {
@@ -206,6 +207,40 @@ export function reviewCandidates(candidates, entities, normalize) {
   })
 }
 
+const relationshipRules = [
+  ['author', 'written by', 'publication', 'person'],
+  ['employer', 'worked at', 'person', 'institution'],
+  ['educatedAt', 'studied at', 'person', 'institution'],
+  ['studentOf', 'student of', 'person', 'person'],
+  ['doctoralAdvisor', 'student of', 'person', 'person'],
+]
+
+export function reviewRelationships(candidates, entities, relationships) {
+  const byQid = new Map(entities.filter(entity => entity.wikidataId).map(entity => [entity.wikidataId, entity]))
+  const edgeKey = (from, type, to) => JSON.stringify([from, type, to])
+  const existing = new Set(relationships.map(edge => edgeKey(edge.from, edge.type, edge.to)))
+  for (const candidate of candidates) {
+    const ids = [candidate.id, ...(candidate.provenance.redirectedFrom ?? [])]
+    const entity = ids.map(id => byQid.get(id)).find(Boolean)
+    if (entity) for (const id of ids) byQid.set(id, entity)
+  }
+  return candidates.flatMap(candidate => relationshipRules.flatMap(([field, type, fromKind, toKind]) =>
+    (candidate.statements[field] ?? []).map(statement => {
+      const targetId = statement.value?.id ?? null
+      const from = byQid.get(candidate.id)
+      const to = byQid.get(targetId)
+      let status = 'review'
+      if (statement.rank === 'deprecated') status = 'deprecated'
+      else if (!from || !to) status = 'unresolved'
+      else if (from.id === to.id || from.kind !== fromKind || to.kind !== toKind) status = 'incompatible'
+      else if (existing.has(edgeKey(from.id, type, to.id))) status = 'existing'
+      return {
+        type, field, status, fromQid: candidate.id, toQid: targetId,
+        from: from?.id ?? null, to: to?.id ?? null, sourceRevision: candidate.provenance.revision, statement,
+      }
+    })))
+}
+
 export function measureCoverage(discovery, candidates) {
   const items = new Map()
   for (const candidate of candidates) {
@@ -294,9 +329,11 @@ async function main() {
     optimizeDeps: { noDiscovery: true, include: [] },
   })
   let reviewed
+  let relationshipProposals
   try {
-    const { entities, normalize } = await vite.ssrLoadModule('/src/catalog.ts')
+    const { entities, normalize, relationships } = await vite.ssrLoadModule('/src/catalog.ts')
     reviewed = reviewCandidates(candidates, entities, normalize)
+    relationshipProposals = reviewRelationships(reviewed, entities, relationships)
   } finally {
     await vite.close()
   }
@@ -307,7 +344,7 @@ async function main() {
   try {
     await writeFile(temporary, JSON.stringify({
       wikidataLicense: 'CC0-1.0', fetchedAt: new Date().toISOString(), discovery, candidates: reviewed,
-      coverage: measureCoverage(discovery, reviewed),
+      coverage: measureCoverage(discovery, reviewed), relationshipProposals,
     }, null, 2) + '\n')
     await rename(temporary, output)
   } finally {

@@ -162,7 +162,8 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
   const related = useMemo(() => relatedTo(entry.id), [entry.id])
   const primary = entry.places.find(assertion => assertion.place === selectedPlace) ?? entry.places[0]
   const location = primary && places[primary.place]
-  const citations = [...entry.sources, ...entry.dates.map(date => date.source), primary?.source, location?.source]
+  const citations = [...entry.sources, ...entry.dates.map(date => date.source), primary?.source, location?.source,
+    ...related.map(link => link.source)]
     .filter(source => source !== undefined)
   const sources = citations.filter((source, index) => citations.findIndex(item => item.url === source.url) === index)
   const notation = useMemo(() => entry.notation
@@ -215,7 +216,8 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
         <div className="section-line"><h3>Connections</h3>{!mapUnavailable && <button title="Show related places on map" aria-label="Show related places on map" aria-pressed={connections}
           className={connections ? 'connection-toggle active' : 'connection-toggle'} onClick={toggleConnections}><GitBranch size={16}/></button>}</div>
         <div className="related-list">{related.map(link => <button key={link.entity.id + link.type} onClick={() => select(link.entity.id, 'navigation')}>
-          <span>{link.entity.name}<small>{link.incoming && <ArrowDownRight size={10}/>} {link.type}{link.note && ' · ' + link.note}</small></span><ArrowRight size={14}/>
+          <span>{link.entity.name}<small>{link.incoming && <ArrowDownRight size={10}/>} {link.type === 'student of'
+            ? (link.incoming ? 'student' : 'teacher') : link.type}{link.note && ' · ' + link.note}</small></span><ArrowRight size={14}/>
         </button>)}</div>
       </section>}
       <section className="detail-section sources">

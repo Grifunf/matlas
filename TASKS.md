@@ -35,7 +35,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | CAT-12 | P1 | Review the deferred and resumed biography cohort | Done | CAT-09 and CAT-10 discovery | Seventeen additions and four pending dispositions took measured coverage to 25/29. Production verification passed. [Editorial evidence](docs/mathematician-cohort-02.md#seventeen-accepted-profiles) |
 | CAT-11 | P2 | Expand coverage across Wikipedia editions | Done | CAT-10 | Exhausted and replayed the English and Polish category inventories. Preserved 92 article pins and resolved 79 identities across the two editions. [Inventory](docs/mathematician-cohort-03.md) |
 | CAT-13 | P1 | Review the Polish mathematician cohort | Done | CAT-11 category inventory | Added 25 verified biographies. Coverage moved from 25/108 to 50/108 on the same inventory. [Review and verification](docs/mathematician-cohort-03.md) |
-| CAT-07 | P1 | Pilot sourced relationship intake | Ready | CAT-01 | Map supported claims to typed directed edges, flag unresolved endpoints, record accept/reject decisions and verify the accepted edges in profiles and related places |
+| CAT-07 | P1 | Pilot sourced relationship intake | Done | CAT-01 | Staged 20 claims, reviewed two student edges and verified profile navigation, citations and date-filtered related places. [Pilot](docs/relationship-pilot.md) |
 | CAT-14 | P2 | Compare coverage against lists and Wikidata occupations | Ready | CAT-11 | Add a pinned Wikipedia list inventory and compare its QIDs against both category editions and a bounded Wikidata occupation cohort |
 | CAT-08 | P1 | Calibrate an editorial importance rubric | Ready | CAT-05 and existing sourced records | Review examples at each tier across eras, regions and record kinds. Give each elevation a cited rationale and check coverage bias before map implementation |
 | SCI-01 | P2 | Pilot catalogue and navigation for a second science | Queued | CAT-06’s reviewed bulk pilot | Stage a small second-discipline sample and test shared IDs, cross-discipline links, discipline-specific branches, filters, map and timeline density and inclusive interface copy before broad taxonomy changes |
@@ -65,6 +65,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 ## Session handoff
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
+
+- **CAT-07** — Codex. Baseline `b58ce22`. The importer stages authorship, employment, education and student claims against exact catalogue IDs. Offline comparison of the live batch found two integrated edges and 18 unresolved claims. Production tests passed on Edge, Firefox and WebKit. CAT-08 reviews importance across record types before MAP-02. [Decisions and checks](docs/relationship-pilot.md)
 
 - **CAT-11 / CAT-13** — Codex. Baseline `45cd2e5`. The Polish cohort is in `src/people-polish-cohort.ts`. Offline replay matched all 25 additions by Wikidata ID and preserved the 92 bilingual article pins. The production suite passed on Edge, Firefox and WebKit. Fifty-four newly inventoried people remain queued for review. CAT-14 can add list and occupation comparisons on top of the saved 108-person inventory. [Coverage and claim sources](docs/mathematician-cohort-03.md)
 

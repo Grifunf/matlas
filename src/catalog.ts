@@ -55,6 +55,13 @@ export const entities: Entity[] = [
     wikidataId: 'Q662447',
   },
   {
+    ...person(['sophus-lie', 'Sophus Lie', 1842, 1899, '', 'Geometry', 'Lie',
+      'Lie developed a theory of continuous groups of transformations and used it to study differential equations.']),
+    wikidataId: 'Q30769', aliases: ['Marius Sophus Lie'],
+    places: [{ place: 'leipzig', role: 'worked', date: range(1886, 1898), precision: 'city',
+      source: mac('Biographies/Lie', 'Sophus Lie'), note: 'This marker covers his professorship in Leipzig.' }],
+  },
+  {
     id: 'florence-nightingale', name: 'Florence Nightingale', kind: 'person',
     disciplines: ['mathematics'], branches: ['Probability'],
     dates: [{ role: 'lifespan', range: range(1820, 1910), precision: 'range', source: mac('Biographies/Nightingale', 'Florence Nightingale') }],
@@ -148,6 +155,11 @@ export const relationships: Relationship[] = [
   edge('fermat-proof', 'related to', 'fermat'),
   edge('ricci-flow', 'related to', 'poincare-conjecture'),
   edge('mirzakhani-medal', 'related to', 'mirzakhani'),
+  edge('takebe-katahiro', 'student of', 'seki-takakazu'),
+  { from: 'kazimierz-zorawski', type: 'student of', to: 'sophus-lie', source: {
+    title: 'Oberwolfach Reports · History of Mathematics, 2023',
+    url: 'https://publications.mfo.de/bitstream/handle/mfo/4083/OWR_2023_47.pdf?isAllowed=y&sequence=4#page=31',
+  }, note: 'Żorawski studied with Lie in Leipzig before completing his doctorate in 1891.' },
   { ...edge('al-jabr', 'related to', 'elements'), note: 'Historians have debated the influence of Euclid’s geometry on Al-Khwarizmi’s algebra.' },
 ]
 
@@ -179,6 +191,14 @@ export function relatedTo(id: string) {
   return relationships.filter(edge => edge.from === id || edge.to === id).map(edge => ({
     ...edge, entity: entityById[edge.from === id ? edge.to : edge.from], incoming: edge.to === id,
   }))
+}
+
+export function relatedPlaceCoordinates(id: string, fromPlace: string, records: ReturnType<typeof visibleMapRecords>) {
+  return relatedTo(id).flatMap(({ entity }) => {
+    const record = records.find(({ entity: candidate }) => candidate.id === entity.id)
+    const assertion = record?.locations.find(location => location.place !== fromPlace)
+    return assertion ? [places[assertion.place].coordinates] : []
+  })
 }
 
 export const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
