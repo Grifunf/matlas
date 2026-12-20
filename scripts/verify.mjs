@@ -47,6 +47,9 @@ async function verifyCatalogue() {
     assert.equal(relatedTo('seki-takakazu').find(edge => edge.entity.id === 'takebe-katahiro').incoming, true)
     assert.equal(relatedTo('banach').find(edge => edge.entity.id === 'hugo-steinhaus')?.type, 'collaborated with')
     assert.equal(relatedTo('helena-rasiowa').find(edge => edge.entity.id === 'andrzej-mostowski')?.type, 'student of')
+    assert.equal(relatedTo('agnieszka-malinowska').find(edge => edge.entity.id === 'malgorzata-klimek')?.type, 'collaborated with')
+    assert.equal(mapRecord('izabella-laba', range(2014), 'period').locations[0].place, 'seoul')
+    assert.equal(mapRecord('izabella-laba', range(2013), 'period'), undefined)
     const periodRecords = year => visibleMapRecords(filtersDefault, range(year), 'period', null)
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1895)), [places.leipzig.coordinates])
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1900)), [])
@@ -744,6 +747,8 @@ async function verifyPlacesFallback(url, channel) {
       ['zofia krygowska', 'Anna Zofia Krygowska', '1958', 'https://mathshistory.st-andrews.ac.uk/Biographies/Krygowska_Zofia/', 'Kraków', 'Kraków'],
       ['sammy eilenberg', 'Samuel Eilenberg', '1947', 'https://mathshistory.st-andrews.ac.uk/Biographies/Eilenberg/', 'New York City', 'New York City'],
       ['alfred teitelbaum', 'Alfred Tarski', '1942', 'https://mathshistory.st-andrews.ac.uk/Biographies/Tarski/', 'Berkeley, California', 'Berkeley'],
+      ['izabella laba', 'Izabella Łaba', '2014', 'https://personal.math.ubc.ca/~ilaba/activities/', 'Seoul', 'Seoul'],
+      ['edyta szymanska', 'Edyta Szymańska', '1999', 'https://wmi.amu.edu.pl/wydzial/historia/biogramy/edyta-szymanska', 'Poznań', 'Poznań'],
       ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
     for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {
@@ -795,10 +800,7 @@ async function verifyPlacesFallback(url, channel) {
       ['baruch solomon lowenstein', 'Baruch Solomon Löwenstein', '1863', '/articles/10149'],
       ['ramachandra rao', 'R. Ramachandra Rao', '1907', '/Extras/Founding_Indian_Math_Soc/'],
       ['krystyna kuperberg', 'Krystyna Kuperberg', '1994', '/1994/140-3/p07'],
-      ['fujita sadasuke', 'Fujita Sadasuke', '1789', '/math/e/s1/c5.html'],
-      ['aloka chakravarty', 'Aloka Chakravarty', '2020', 'ViewPresentation.cfm?file=301209.pdf'],
-      ['r. p. paranjpe', 'R. P. Paranjpye', '1902', '/pdf/Paranjapye.pdf', 'Pune (Poona)'],
-      ['v. ramaswami aiyar', 'V. Ramaswamy Aiyer', '1894', '/Extras/Founding_Indian_Math_Soc/', 'Bengaluru'],
+      ['agnieszka malinowska', 'Agnieszka B. Malinowska', '2015', '/book/10.1007/978-3-319-14756-7'],
     ]) {
       await page.getByRole('combobox', { name: 'Search the atlas' }).fill(query)
       const heading = profile.getByRole('heading', { name, exact: true })

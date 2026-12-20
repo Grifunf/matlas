@@ -158,6 +158,10 @@ export const relationships: Relationship[] = [
   edge('helena-rasiowa', 'student of', 'andrzej-mostowski'),
   edge('samuel-eilenberg', 'student of', 'karol-borsuk'),
   edge('jozef-marcinkiewicz', 'collaborated with', 'juliusz-schauder'),
+  { from: 'malgorzata-klimek', type: 'collaborated with', to: 'agnieszka-malinowska', source: {
+    title: 'Variational methods for the fractional Sturm–Liouville problem · Journal of Mathematical Analysis and Applications',
+    url: 'https://www.sciencedirect.com/science/article/pii/S0022247X14001383',
+  }, note: 'Klimek and Malinowska published this 2014 paper with Tatiana Odzijewicz.' },
   edge('incompleteness', 'proved by', 'godel'),
   edge('computable-numbers', 'written by', 'turing'),
   edge('weil', 'worked at', 'institute-advanced-study'),

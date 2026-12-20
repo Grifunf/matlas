@@ -42,7 +42,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | CAT-17 | P1 | Review the last 20 candidates in the current inventory | Done | CAT-16 | Added 16 biographies, documented four deferrals, and verified 104/108 matches and two new cities. [Final category review](docs/mathematician-cohort-06.md) |
 | CAT-18 | P1 | Review the first expanded-source biography batch | Done | CAT-14 | Added 14 people, linked Banach and reviewed a collaboration. Offline replay reached 119/255. [Review and checks](docs/mathematician-cohort-07.md) |
 | CAT-19 | P1 | Review a second expanded-source biography batch | Done | CAT-18 | Reviewed 17 biographies and three relationships. Reached 136/255 exact identity matches. [Review and checks](docs/mathematician-cohort-08.md) |
-| CAT-20 | P1 | Review more mathematicians from the list and occupation sources | Queued | CAT-19 | Verify a batch of women mathematicians against research and institutional sources, with dated evidence and replay on the same 255-person inventory |
+| CAT-20 | P1 | Review more mathematicians from the list and occupation sources | Done | CAT-19 | Reviewed 12 women mathematicians and one collaboration. Reached 148/255 exact identity matches. [Review and checks](docs/mathematician-cohort-09.md) |
+| CAT-21 | P1 | Continue review of the expanded mathematician inventory | Queued | CAT-20 | Verify another group of dated mathematical biographies against independent sources, check for alternate-name duplicates and replay on the same 255-person inventory |
 | CAT-08 | P1 | Calibrate an editorial importance rubric | Done | CAT-05 and existing sourced records | Reviewed 11 records at three tiers and recorded all eight elevation rationales and sample biases. [Rubric and audit](docs/importance-pilot.md) |
 | SCI-01 | P2 | Pilot catalogue and navigation for a second science | Queued | CAT-06’s reviewed bulk pilot | Stage a small second-discipline sample and test shared IDs, cross-discipline links, discipline-specific branches, filters, map and timeline density and inclusive interface copy before broad taxonomy changes |
 | MAP-01 | P1 | Pilot licensed thumbnails on the map | Queued | BETA-07 media review and performance baseline from BETA-09 | Use a few approved local assets in selected or featured markers. Record creator, license and modifications. Verify collision, keyboard access, narrow layouts, credit discovery, and asset cost |
@@ -71,6 +72,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 ## Session handoff
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
+
+- **CAT-20** — Codex. Baseline `429953d`. Verified 12 biographies and a collaboration. Cross-browser tests passed, including profile journeys for Seoul, Poznań and an unlocated publication. Offline replay reached 148/255. CAT-21 can continue from `.artifacts/wikidata-candidates.json`. [Claim review and tests](docs/mathematician-cohort-09.md)
 
 - **CAT-19** — Codex. Baseline `b2121e6`. Reviewed 17 biographies and three relationships. Cross-browser checks passed, including the 1947 New York City and 1942 Berkeley profiles. Offline replay reached 136/255. [Claim review and tests](docs/mathematician-cohort-08.md)
 
