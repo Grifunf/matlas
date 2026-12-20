@@ -35,6 +35,16 @@ Start with UI-01 and UI-02 in the [task board](TASKS.md#open-work). UI-03 follow
 
 ## P1 features with immediate value
 
+### Production catalogue sequence
+
+1. **Clean the workspace first.** Remove verified redundant local output, preserve release evidence and source inputs, and give older diagnostics and test installations clear homes. Track the cleanup under WORK-01.
+2. **Pilot a free bulk intake.** Extend the existing Wikidata importer using small cohorts, Wikipedia article revisions, and repeatable field-level review. Keep fetches out of the shipped application. CAT-05 documents the source options, CAT-01 builds the candidate diffs, and CAT-06 covers the first approved bulk-sourced batch.
+3. **Pilot sourced connections and importance.** CAT-07 reviews explicit relationship claims and endpoint identity. CAT-08 defines and reviews importance before MAP-02 uses it in the map. Start with a cross-tradition sample before a larger graph or a catalogue-wide ranking.
+
+The [bulk catalogue plan](docs/bulk-catalogue.md) records the API and dump choices, claim gates, and initial importance rubric.
+
+### Additional product work
+
 1. **Accessible catalogue browsing and shareable views.** Start catalogue browsing in P0 where it is necessary for access without WebGL. Add browse counts and sorting as needed. Define versioned links that restore record, dates, map camera, and filters and keep browser history usable.
 2. **Playback and learning.** Speed and scrubbing already ship locally. Add cited tours with readable captions, record links, and predictable restoration of manual filters.
 3. **Catalogue maintenance and coverage.** Make candidate changes reviewable, detect duplicate IDs and aliases, and use external identifiers where evidence supports them. Expand underrepresented regions and traditions with claim-level sources.

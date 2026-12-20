@@ -11,6 +11,18 @@ npm run dev
 
 Open [the dev server](http://127.0.0.1:5173). Keep the lockfile with dependency changes and use `npm ci` in a fresh checkout. The previous Windows packaging workflow used a portable Node runtime in the ignored `.tools/` directory. That folder is specific to the current workspace. If PowerShell blocks the npm script shim, use `npm.cmd` from the same Node installation.
 
+### Workspace layout
+
+Keep source in `src/`, distributed assets in `public/`, runnable project commands in `scripts/`, and durable evidence in `docs/`. `dist/` and `node_modules/` are generated workspace directories.
+
+Portable runtimes, browser caches and local asset-generation inputs live under ignored `.tools/`. Keep retained Node download archives together in `.tools/downloads/`. Preserve local script inputs at the paths those scripts expect.
+
+Verification and packaging commands write to ignored `.artifacts/`. Keep current screenshots, recorded journeys and packages at their documented paths. Move ad hoc logs to `.artifacts/logs/` and inactive local package extracts worth preserving to `.artifacts/archive/`. Before deleting an extracted package or runtime, verify it is inactive and reproducible from its retained archive or the documented build.
+
+#### Local cleanup evidence
+
+On the workspace based on `649f777`, a per-file comparison against retained ZIP contents found two identical extracts. The superseded `.tools/node-v22.16.0-win-x64/` and inactive `.artifacts/live-playback/` extract were removed, totaling 190,713,343 bytes of file content. The recovery ZIPs are `.tools/downloads/node.zip` and `.artifacts/Matlas-windows-x64.zip`. The two nonidentical historical extracts, `installed-matlas` and `live-matlas`, moved to `.artifacts/archive/`. Twenty diagnostics moved to `.artifacts/logs/` and two Node ZIPs moved to `.tools/downloads/`. The current Node 22.24.0 installation, browser cache, build evidence and asset-generation inputs remain available. `npm test` passed using the retained Node runtime, including desktop, phone-width, and WebGL-disabled production browser checks. The log is `.artifacts/logs/workspace-cleanup-test.log`.
+
 ### Command reference
 
 | Command | Result |

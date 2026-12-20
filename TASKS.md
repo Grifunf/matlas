@@ -8,6 +8,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 | ID | Milestone | Task | Status | Depends on | Acceptance evidence |
 | --- | --- | --- | --- | --- | --- |
+| WORK-01 | P0 | Clean and organize the local workspace | Done | Clean tracked baseline and local inventory | Removed 190,713,343 bytes of verified duplicate extracts, organized diagnostics and archives, and passed `npm test`. [Cleanup evidence](docs/development-release.md#local-cleanup-evidence) |
 | BETA-01 | P0 | Select hosting and ownership | Blocked | Maintainer input for host, URLs, owner, and publication authority | Record the proposed origin, staging URL, deployment owner, delivery channel, and rollback approach. Record the approved decision when available |
 | BETA-03 | P0 | Smoke-test the Compose image | Blocked | Docker-capable runner or workstation | Run the [Compose procedure](docs/development-release.md#container-and-public-serving), verify container health, map asset delivery, and map, timeline, and profile in a browser. Record the engine, revision, and results. Required for beta if distributing the image |
 | BETA-04 | P0 | Audit core accessibility journeys | In progress | Assistive-technology and touch test setup for remaining checks | Record issues and pass/fail evidence for search-to-profile and date-to-record, including profile sources, focus, contrast, zoom, touch, motion, and announcements |
@@ -26,9 +27,13 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | CAT-03 | P1 | Stage real records from live Wikipedia sources | Done | UI-02 and the BETA-07B review procedure | [Kolkata statistics pilot](docs/catalogue-pilot-isi.md) records the person, work, institution, permanent revisions, QIDs, cited sources, duplicate check and open claims |
 | CAT-02 | P1 | Ship one reviewed underrepresented batch | Done | Approved CAT-03 claims and geography | All three accepted records pass production search, timeline, Kolkata place browsing and profile citation checks. [Verification](docs/catalogue-pilot-isi.md#production-verification) |
 | CAT-04 | P1 | Add Nightingale and her army health report | Done | CAT-02 review workflow | Search, timeline, dated London browsing, citations and authorship passed. [Catalogue evidence](docs/catalogue-nightingale.md) |
-| CAT-01 | P1 | Show Wikidata candidate diffs for curator review | Queued | CAT-03 pilot findings | Use the real sample to show proposed fields, provenance, duplicate IDs or aliases, and external IDs. Verify repeat imports preserve published records |
+| CAT-05 | P1 | Evaluate free bulk Wikimedia sources | Done | Existing Wikidata CLI and CAT-03 pilot | [Source comparison and pilot design](docs/bulk-catalogue.md) covers Action APIs, bounded discovery and dump scale-up |
+| CAT-01 | P1 | Show Wikimedia candidate diffs for curator review | Ready | CAT-03 and CAT-05 | Stage Wikidata fields and pinned Wikipedia revisions. Show provenance, duplicate candidates and external IDs. Verify repeat imports preserve published records using a fixture |
+| CAT-06 | P1 | Review and ship the first bulk-sourced cohort | Queued | CAT-01 and configured Wikimedia contact | Stage about 25 candidates across two underrepresented traditions. Record per-claim decisions and verify the accepted subset in the shipped app |
+| CAT-07 | P1 | Pilot sourced relationship intake | Queued | CAT-01 | Map supported claims to typed directed edges, flag unresolved endpoints, record accept/reject decisions and verify the accepted edges in profiles and related places |
+| CAT-08 | P1 | Calibrate an editorial importance rubric | Ready | CAT-05 and existing sourced records | Review examples at each tier across eras, regions and record kinds. Give each elevation a cited rationale and check coverage bias before map implementation |
 | MAP-01 | P1 | Pilot licensed thumbnails on the map | Queued | BETA-07 media review and performance baseline from BETA-09 | Use a few approved local assets in selected or featured markers. Record creator, license and modifications. Verify collision, keyboard access, narrow layouts, credit discovery, and asset cost |
-| MAP-02 | P1 | Define and pilot importance tiers | Queued | BETA-07 review criteria and CAT-03 evidence sample | Document a cited rubric and example records across traditions and eras. Verify bounded marker sizes across zoom levels, readable clusters, and a non-size cue for elevated records |
+| MAP-02 | P1 | Pilot reviewed importance tiers on the map | Queued | CAT-08 and BETA-09 performance baseline | Verify bounded marker sizes across zoom levels, readable clusters, equivalent search access, and a non-size cue for elevated records |
 | NAV-03 | P1 | Add canonical record routes | Queued | NAV-01 URL decisions | Stable direct URLs open their intended record with useful metadata. Unknown routes provide a recovery path |
 
 ## Completed local work
@@ -53,6 +58,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 ## Session handoff
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
+
+- **WORK-01 / CAT-05** — Codex. Baseline `649f777`. Workspace hygiene took precedence at the maintainer’s request. [Cleanup evidence](docs/development-release.md#local-cleanup-evidence) records the verified deletions, archive locations and passing `npm test`. Start CAT-01 with reproducible candidate diffs on fixtures. The live cohort in CAT-06 needs a configured project contact. [Bulk plan](docs/bulk-catalogue.md)
 
 - **UI-04 / CAT-04** — Codex. Profile reading and current-place cues are in `App.tsx` and `styles.css`. The Nightingale entries and connection are in `catalog.ts` and `works.ts`. `npm test -- --cross-browser` passed. The map pilots still await staging and media review. [Profile evidence](docs/exploration-evidence.md#profile-reading-and-place-state) · [Catalogue evidence](docs/catalogue-nightingale.md)
 

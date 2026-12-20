@@ -59,6 +59,8 @@ The public contact and named reviewer are release prerequisites in [BETA-07](../
 
 ## Optional Wikidata staging
 
+The [bulk catalogue plan](bulk-catalogue.md) compares Wikimedia retrieval options and defines the staged review for claims, connections and importance.
+
 [import-wikidata.mjs](../scripts/import-wikidata.mjs) accepts explicit QIDs or defaults to `Q9038` and `Q8747`. It deduplicates IDs, makes batches of up to 25, sends English-language label requests, and uses Wikimedia’s retry guidance for rate limits and max-lag responses. The staging file includes its fetch time, source links, Wikidata revision, and selected raw claims with ranks, references, and qualifiers.
 
 ```powershell
