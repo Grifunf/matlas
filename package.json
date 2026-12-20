@@ -10,6 +10,7 @@
     "start": "node scripts/serve.mjs",
     "test": "npm run build && node scripts/verify.mjs",
     "verify": "node scripts/verify.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
     "check:history": "node scripts/check-release.mjs --history",
     "package:windows": "npm run build && node scripts/package-windows.mjs",
     "import:wikidata": "node scripts/import-wikidata.mjs"

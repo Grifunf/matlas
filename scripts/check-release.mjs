@@ -49,9 +49,10 @@ function git(args) {
   return command.stdout
 }
 
-function scanHistory() {
+function scanHistory(revision) {
   let checked = 0
-  for (const record of git(['rev-list', '--all', '--objects']).trim().split('\n')) {
+  const revisions = revision ? ['--end-of-options', revision] : []
+  for (const record of git(['rev-list', '--all', '--objects', ...revisions]).trim().split('\n')) {
     const split = record.indexOf(' ')
     if (split === -1) continue
     const id = record.slice(0, split)
@@ -67,7 +68,9 @@ function scanHistory() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   try {
     if (process.argv.includes('--history')) {
-      console.log(`Scanned ${scanHistory()} local Git history blobs. No credential indicators found.`)
+      const revision = process.argv[process.argv.indexOf('--history') + 1]
+      if (revision && !/^[0-9a-f]{40,64}$/.test(revision)) throw new Error('Expected a full Git commit ID.')
+      console.log(`Scanned ${scanHistory(revision)} local Git history blobs. No credential indicators found.`)
     } else {
       const directory = process.argv.includes('--public') ? 'public' : 'dist'
       await scanAssets(directory, directory === 'public')
