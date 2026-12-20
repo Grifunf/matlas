@@ -44,6 +44,11 @@ const biographical = people.map(row => {
     entry.places.push({ place: 'paris', role: 'worked', date: range(1672, 1676), precision: 'city',
       source: entry.sources[0], note: 'Leibniz worked on the calculus during his years in Paris.' })
   }
+  if (entry.id === 'banach') {
+    entry.wikidataId = 'Q180217'
+    entry.places[0] = { place: 'lviv', role: 'worked', date: range(1922), precision: 'city',
+      source: entry.sources[0], note: 'Banach became extraordinary professor of mathematics at Jan Kazimierz University in 1922.' }
+  }
   return entry
 })
 
@@ -149,6 +154,7 @@ export const relationships: Relationship[] = [
   edge('poincare-conjecture', 'related to', 'poincare', 'poincare'),
   edge('noether-theorem', 'proved by', 'noether'),
   edge('hardy', 'collaborated with', 'ramanujan'),
+  edge('banach', 'collaborated with', 'hugo-steinhaus'),
   edge('incompleteness', 'proved by', 'godel'),
   edge('computable-numbers', 'written by', 'turing'),
   edge('weil', 'worked at', 'institute-advanced-study'),

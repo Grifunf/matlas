@@ -55,6 +55,14 @@
       "url": "https://www.geonames.org/2792413/liege.html"
     }
   },
+  "ithaca": {
+    "name": "Ithaca",
+    "coordinates": [-76.49661, 42.44063],
+    "source": {
+      "title": "GeoNames · Ithaca",
+      "url": "https://www.geonames.org/5122432"
+    }
+  },
   "pune": {
     "name": "Pune (Poona)",
     "coordinates": [73.85535, 18.51957],

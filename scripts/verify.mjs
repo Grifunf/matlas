@@ -40,9 +40,12 @@ async function verifyCatalogue() {
     assert.equal(mapRecord('al-khwarizmi', range(825), 'period').locations[0].place, 'baghdad')
     assert.equal(mapRecord('al-khwarizmi', range(825), 'cumulative', range(780, 812)), undefined)
     assert.equal(mapRecord('al-khwarizmi', range(825), 'cumulative', range(780, 813)).locations[0].place, 'baghdad')
+    assert.equal(mapRecord('banach', range(1900), 'period'), undefined, 'Lviv uses Banach’s dated appointment')
+    assert.equal(mapRecord('banach', range(1922), 'period').locations[0].place, 'lviv')
     assert.deepEqual(mapRecord('liu-commentary', range(263), 'period').locations, [])
     assert.equal(relatedTo('takebe-katahiro').find(edge => edge.entity.id === 'seki-takakazu').incoming, false)
     assert.equal(relatedTo('seki-takakazu').find(edge => edge.entity.id === 'takebe-katahiro').incoming, true)
+    assert.equal(relatedTo('banach').find(edge => edge.entity.id === 'hugo-steinhaus')?.type, 'collaborated with')
     const periodRecords = year => visibleMapRecords(filtersDefault, range(year), 'period', null)
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1895)), [places.leipzig.coordinates])
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1900)), [])
@@ -731,6 +734,8 @@ async function verifyPlacesFallback(url, channel) {
       ['raghunath dhondo karve', 'Raghunath Dhondo Karve', '1921', 'https://vishwakosh.marathi.gov.in/16852/', 'Pune (Poona)', 'Pune'],
       ['hieronim martynowski', 'Hieronim Martynowski', '1859', 'https://jbc.bj.uj.edu.pl/Content/582051/0257_NDIGCZAS026703_79756154.pdf#page=3', 'Liège', 'Liège'],
       ['witold milewski', 'Witold Milewski', '1850', 'https://www.ipsb.nina.gov.pl/a/biografia/franciszek-witold-milewski', 'Poznań', 'Poznań'],
+      ['mark kac', 'Mark Kac', '1939', 'https://mathshistory.st-andrews.ac.uk/Biographies/Kac/', 'Ithaca', 'Ithaca'],
+      ['zofia krygowska', 'Anna Zofia Krygowska', '1958', 'https://mathshistory.st-andrews.ac.uk/Biographies/Krygowska_Zofia/', 'Kraków', 'Kraków'],
       ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
     for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {
@@ -781,6 +786,7 @@ async function verifyPlacesFallback(url, channel) {
       ['teofil zebrawski', 'Teofil Żebrawski', '1873', '/article/view/SHS.16.009.6152'],
       ['baruch solomon lowenstein', 'Baruch Solomon Löwenstein', '1863', '/articles/10149'],
       ['ramachandra rao', 'R. Ramachandra Rao', '1907', '/Extras/Founding_Indian_Math_Soc/'],
+      ['krystyna kuperberg', 'Krystyna Kuperberg', '1994', '/1994/140-3/p07'],
       ['fujita sadasuke', 'Fujita Sadasuke', '1789', '/math/e/s1/c5.html'],
       ['aloka chakravarty', 'Aloka Chakravarty', '2020', 'ViewPresentation.cfm?file=301209.pdf'],
       ['r. p. paranjpe', 'R. P. Paranjpye', '1902', '/pdf/Paranjapye.pdf', 'Pune (Poona)'],
