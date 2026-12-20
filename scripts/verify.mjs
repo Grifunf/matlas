@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
 import { createServer } from 'vite'
-import { discoverCategory, fetchCandidates, reviewCandidates } from './import-wikidata.mjs'
+import { discoverCategory, fetchCandidates, measureCoverage, reviewCandidates } from './import-wikidata.mjs'
 import { checkContent } from './check-release.mjs'
 
 const artifacts = new URL('../.artifacts/', import.meta.url)
@@ -184,6 +184,15 @@ async function verifyImport(entities, normalize) {
     { pageId: 21, title: 'Article without an item', wikidataId: null },
   ])
   assert.equal(category.continuation.gcmcontinue, 'next-page')
+  const resumed = await discoverCategory(category.category, 1, 'maintainer@example.invalid', async url => {
+    assert.equal(new URL(url).searchParams.get('gcmcontinue'), 'next-page')
+    return Response.json({ query: { pages: [{ pageid: 22, title: 'Redirected article', pageprops: { wikibase_item: 'Q999999' } }] } })
+  }, category)
+  assert.deepEqual(resumed.pages.slice(0, 2), category.pages)
+  assert.equal(resumed.continuation, undefined)
+  assert.deepEqual(await discoverCategory(category.category, 1, undefined, () => {
+    throw new Error('An exhausted category should not request Wikipedia again')
+  }, resumed), resumed)
   await assert.rejects(() => discoverCategory('Category:Fixture mathematicians', 51, 'maintainer@example.invalid'), /limit/)
   const claims = {
     P569: [{ id: 'Q9038$test', rank: 'normal', mainsnak: {
@@ -232,6 +241,14 @@ async function verifyImport(entities, normalize) {
   assert.deepEqual(candidate[0].catalogueMatches[0].possibleNewNames, ['New alias'])
   assert.equal(candidate[1].provenance.article.status, 'no-sitelink')
   assert.equal(candidate[1].catalogueMatches[0].reason, 'wikidata-id')
+  const manual = { ...resumed, category: 'Category:Second fixture', pages: [resumed.pages[2], {
+    pageId: 23, title: 'Exact item', wikidataId: 'Q561478',
+  }] }
+  const coverage = measureCoverage([resumed, manual], candidate)
+  assert.deepEqual({
+    inventoried: coverage.inventoried, matched: coverage.matched, unlinked: coverage.unlinked, percent: coverage.percent,
+  }, { inventoried: 3, matched: 1, unlinked: 1, percent: 33.3 })
+  assert.equal(coverage.categories[1].matched, 1)
   const groupedIds = Array.from({ length: 26 }, (_, index) => 'Q' + (index + 200))
   const requests = []
   const grouped = await fetchCandidates(groupedIds, 'maintainer@example.invalid', async url => {
@@ -653,6 +670,14 @@ async function verifyPlacesFallback(url, channel) {
       ['ganesh prasad', 'Ganesh Prasad', '1924', 'indianmathsoc.org/pdf/Ganesh-Prasad.pdf', 'Kolkata (Calcutta)'],
       ['mythily ramaswamy', 'Mythily Ramaswamy', '2018', '/integrability2018/title-and-abstract', 'Bengaluru'],
       ['vrushali bokil', 'Vrushali Bokil', '2006', '/directory/vrushali-a-bokil', 'Corvallis'],
+      ['fujita sadasuke', 'Fujita Sadasuke', '1789', '/math/e/s1/c5.html'],
+      ['aloka chakravarty', 'Aloka Chakravarty', '2020', 'ViewPresentation.cfm?file=301209.pdf'],
+      ['r. p. paranjpe', 'R. P. Paranjpye', '1902', '/pdf/Paranjapye.pdf', 'Pune (Poona)'],
+      ['v. ramaswami aiyar', 'V. Ramaswamy Aiyer', '1894', '/Extras/Founding_Indian_Math_Soc/', 'Bengaluru'],
+      ['fujita sadasuke', 'Fujita Sadasuke', '1789', '/math/e/s1/c5.html'],
+      ['aloka chakravarty', 'Aloka Chakravarty', '2020', 'ViewPresentation.cfm?file=301209.pdf'],
+      ['r. p. paranjpe', 'R. P. Paranjpye', '1902', '/pdf/Paranjapye.pdf', 'Pune (Poona)'],
+      ['v. ramaswami aiyar', 'V. Ramaswamy Aiyer', '1894', '/Extras/Founding_Indian_Math_Soc/', 'Bengaluru'],
     ]) {
       await page.getByRole('combobox', { name: 'Search the atlas' }).fill(query)
       const heading = profile.getByRole('heading', { name, exact: true })

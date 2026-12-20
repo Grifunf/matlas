@@ -1,4 +1,12 @@
 {
+  "pune": {
+    "name": "Pune (Poona)",
+    "coordinates": [73.85535, 18.51957],
+    "source": {
+      "title": "GeoNames · Pune",
+      "url": "https://www.geonames.org/1259229/pune.html"
+    }
+  },
   "tokyo": {
     "name": "Tokyo (Edo)",
     "coordinates": [139.69171, 35.6895],

@@ -1,6 +1,7 @@
 import { mac, person, work } from './catalog-builders'
 import { people } from './people'
 import { reviewedPeople } from './people-reviewed'
+import { wikimediaCohortPeople } from './people-wikimedia-cohort'
 import rawPlaces from './places.json'
 import { extent, overlaps, range, type Entity, type Kind, type Place, type Relationship, type YearRange } from './schema'
 import { manuscript, works } from './works'
@@ -46,7 +47,7 @@ const biographical = people.map(row => {
 })
 
 export const entities: Entity[] = [
-  scholar, ...biographical, ...reviewedPeople, ...works.map(work),
+  scholar, ...biographical, ...reviewedPeople, ...wikimediaCohortPeople, ...works.map(work),
   {
     ...person(['takebe-katahiro', 'Takebe Katahiro', 1664, 1739, '', 'Analysis', 'Takebe',
       'Takebe helped develop and transmit the mathematics of the Seki school. His Tetsujutsu Sankei presents his own research methods.']),

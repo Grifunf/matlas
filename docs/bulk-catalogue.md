@@ -15,6 +15,8 @@ The staging CLI shows QIDs, pinned article revisions, claim IDs, ranks, qualifie
 
 For mathematician coverage, the CLI can discover direct article members through Wikipedia categories. It records both page and item identity and retains unlinked articles for manual resolution. Category memberships and occupation claims select candidates. Inclusion in the catalogue requires a sourced mathematical contribution and a defensible dated assertion. [MediaWiki categorymembers](https://www.mediawiki.org/wiki/API:Categorymembers) · [First category cohort](mathematician-cohort-01.md)
 
+The [resumed cohort](mathematician-cohort-02.md) records exact-ID coverage for all three exhausted categories and follows the original claims through review. The next coverage inventory will compare categories, curated lists and structured Wikidata occupation data.
+
 ## Connections
 
 Start with high-specificity edges. For example, Wikidata’s author property can propose a work-to-person `written by` edge. Verify authorship against the exact edition or archive record and resolve both endpoints to stable Matlas IDs. Employment can propose `worked at` when the source and qualifiers support the role. A person-to-person student claim cannot be mapped to the institution-oriented `studied at` predicate without a suitable target and evidence. Save the source claim, direction, applicable interval, and disposition before integration. [Author property](https://www.wikidata.org/wiki/Property:P50) · [Employer property](https://www.wikidata.org/wiki/Property:P108) · [Student of property](https://www.wikidata.org/wiki/Property:P1066)
