@@ -43,6 +43,12 @@ Start with UI-01 and UI-02 in the [task board](TASKS.md#open-work). UI-03 follow
 
 The [bulk catalogue plan](docs/bulk-catalogue.md) records the API and dump choices, claim gates, and initial importance rubric.
 
+### Mathematician coverage
+
+The long-term goal is to cover every documented mathematician, starting with biographies on Wikipedia. Measure progress against versioned sets of articles discovered through categories, curated lists, and Wikidata occupation queries. Record coverage per source and language edition. Reconcile people across editions by verified identity and give articles without an external identifier a separate resolution queue. Historical sources can extend coverage beyond the Wikipedia baseline and correct its gaps.
+
+Start with bounded English Wikipedia categories and a review ledger. Add resumable category traversal and curated lists, then compare the results with Wikidata and sample other language editions. Keep discovery, claim review, and catalogue inclusion separately measurable. The same intake can later support other sciences, with subject-specific inclusion criteria and a shared evidence model.
+
 ### Additional product work
 
 1. **Accessible catalogue browsing and shareable views.** Start catalogue browsing in P0 where it is necessary for access without WebGL. Add browse counts and sorting as needed. Define versioned links that restore record, dates, map camera, and filters and keep browser history usable.

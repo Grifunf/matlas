@@ -9,6 +9,7 @@ The shipped catalogue is assembled in [catalog.ts](../src/catalog.ts). It contai
 | [schema.ts](../src/schema.ts) | Entity, assertion, relationship, place, and citation shapes. Era definitions and date helpers |
 | [catalog-builders.ts](../src/catalog-builders.ts) | Builders for common person and work records |
 | [people.ts](../src/people.ts), [works.ts](../src/works.ts) | Sourced, structured list of people and dated works or events |
+| [people-reviewed.ts](../src/people-reviewed.ts) | Reviewed people with external IDs, independently sourced milestones and dated places |
 | [catalog.ts](../src/catalog.ts) | Richer records, per-record overrides, assembled entity index, and relationships |
 | [places.json](../src/places.json) | Named places, WGS84 positions, and coordinate sources |
 | [spotlights.ts](../src/spotlights.ts) | Ordered editorial highlights with one-line contributions and significance text |
@@ -62,6 +63,8 @@ The public contact and named reviewer are release prerequisites in [BETA-07](../
 The [bulk catalogue plan](bulk-catalogue.md) compares Wikimedia retrieval options and defines the staged review for claims, connections and importance.
 
 [import-wikidata.mjs](../scripts/import-wikidata.mjs) accepts explicit QIDs or defaults to `Q9038` and `Q8747`. It deduplicates IDs, fetches Wikidata entities and English Wikipedia revisions in batches of up to 25, and follows Wikimedia’s retry guidance. Each candidate retains raw claims, ranks, references, qualifiers and the Wikidata revision. Its article evidence records the pinned Wikipedia revision or a status for a missing sitelink or revision.
+
+Use repeatable `--category` options to discover articles directly in English Wikipedia categories. `--limit` counts article pages per category, with a default of 12 and a maximum of 50. The manifest preserves the category, page IDs and titles, missing Wikidata IDs and any remaining continuation token. Explicit QIDs can be included alongside the categories.
 
 ```powershell
 $env:MATLAS_WIKIMEDIA_CONTACT = '<your project contact URL or email>'

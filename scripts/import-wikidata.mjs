@@ -3,13 +3,15 @@ import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 
 const endpoint = 'https://www.wikidata.org/w/api.php'
+const wikipedia = 'https://en.wikipedia.org/w/api.php'
 const suggestedItems = ['Q9038', 'Q8747']
 const fields = {
   P31: 'instanceOf', P569: 'birthDate', P570: 'deathDate', P19: 'birthplace', P20: 'deathPlace',
   P625: 'coordinates', P937: 'workLocation', P69: 'educatedAt', P108: 'employer',
-  P101: 'fieldOfWork', P577: 'publicationDate', P50: 'author', P571: 'inception',
+  P101: 'fieldOfWork', P106: 'occupation', P577: 'publicationDate', P50: 'author', P571: 'inception',
 }
 
 export function asCandidate(item) {
@@ -22,7 +24,7 @@ export function asCandidate(item) {
   }))
   return {
     id: item.id,
-    title: item.labels?.en?.value ?? item.id,
+    title: item.labels?.en?.value ?? item.sitelinks?.enwiki?.title ?? item.id,
     description: item.descriptions?.en?.value,
     aliases: item.aliases?.en?.map(alias => alias.value) ?? [],
     statements,
@@ -66,13 +68,48 @@ function resolveRedirect(value, redirects) {
   return value
 }
 
+function requireContact(contact) {
+  if (!contact || !/^[\x20-\x7e]{4,200}$/.test(contact)) {
+    throw new Error('Set MATLAS_WIKIMEDIA_CONTACT to an email address or a project contact URL.')
+  }
+}
+
+export async function discoverCategory(category, limit, contact, fetcher = fetch) {
+  requireContact(contact)
+  if (!/^Category:[^|\r\n]+$/u.test(category) || !category.slice(9).trim()) {
+    throw new Error('Provide an English Wikipedia title starting with Category:.')
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    throw new Error('Category limit must be an integer from 1 to 50.')
+  }
+  const pages = new Map()
+  let continuation
+  do {
+    const data = await requestJson(wikipedia, {
+      action: 'query', generator: 'categorymembers', gcmtitle: category,
+      gcmnamespace: '0', gcmtype: 'page', gcmlimit: String(limit - pages.size),
+      prop: 'pageprops', ppprop: 'wikibase_item', formatversion: '2', ...continuation,
+    }, contact, fetcher)
+    if (data.query?.pages !== undefined && !Array.isArray(data.query.pages)) {
+      throw new Error('Wikipedia category response did not contain a page list.')
+    }
+    for (const { pageid, title, pageprops } of data.query?.pages ?? []) {
+      const item = pageprops?.wikibase_item
+      pages.set(pageid, { pageId: pageid, title, wikidataId: /^Q[1-9]\d*$/.test(item) ? item : null })
+    }
+    continuation = data.continue
+  } while (continuation && pages.size < limit)
+  return {
+    category, url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(category.replaceAll(' ', '_')),
+    pages: [...pages.values()], continuation,
+  }
+}
+
 export async function fetchCandidates(ids, contact, fetcher = fetch) {
   if (!ids.length || ids.some(id => !/^Q[1-9]\d*$/.test(id))) {
     throw new Error('Provide Wikidata item IDs such as Q9038 and Q8747.')
   }
-  if (!contact || !/^[\x20-\x7e]{4,200}$/.test(contact)) {
-    throw new Error('Set MATLAS_WIKIMEDIA_CONTACT to an email address or a project contact URL.')
-  }
+  requireContact(contact)
   const unique = [...new Set(ids)]
   const byId = new Map()
   for (let index = 0; index < unique.length; index += 25) {
@@ -99,7 +136,7 @@ export async function fetchCandidates(ids, contact, fetcher = fetch) {
     const redirects = new Map()
     let continuation
     do {
-      const data = await requestJson('https://en.wikipedia.org/w/api.php', {
+      const data = await requestJson(wikipedia, {
         action: 'query', prop: 'revisions', rvprop: 'ids|timestamp', formatversion: '2', redirects: '1',
         titles: batch.join('|'), ...continuation,
       }, contact, fetcher)
@@ -129,7 +166,7 @@ export async function fetchCandidates(ids, contact, fetcher = fetch) {
 export function reviewCandidates(candidates, entities, normalize) {
   const key = value => normalize(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
   return candidates.map(candidate => {
-    const proposedNames = [candidate.title, ...candidate.aliases]
+    const proposedNames = [candidate.title, ...candidate.aliases].filter(name => name !== candidate.id)
     const keys = new Set(proposedNames.map(key))
     const catalogueMatches = entities.flatMap(entity => {
       const currentNames = [entity.name, ...(entity.aliases ?? [])]
@@ -153,12 +190,26 @@ export function reviewCandidates(candidates, entities, normalize) {
 }
 
 async function main() {
-  const args = process.argv.slice(2)
-  if (args.includes('--help')) {
-    console.log('npm run import:wikidata -- [QID ...]\nSet MATLAS_WIKIMEDIA_CONTACT to your Wikimedia API contact.')
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      category: { type: 'string', multiple: true, default: [] },
+      limit: { type: 'string', default: '12' },
+      help: { type: 'boolean' },
+    },
+  })
+  if (values.help) {
+    console.log('npm run import:wikidata -- [QID ...] [--category "Category:Title" ...] [--limit N]\n' +
+      'The limit applies to each category. Set MATLAS_WIKIMEDIA_CONTACT to your Wikimedia API contact.')
     return
   }
-  const candidates = await fetchCandidates(args.length ? args : suggestedItems, process.env.MATLAS_WIKIMEDIA_CONTACT)
+  const contact = process.env.MATLAS_WIKIMEDIA_CONTACT
+  const discovery = []
+  for (const category of new Set(values.category)) discovery.push(await discoverCategory(category, Number(values.limit), contact))
+  const ids = discovery.length ? [
+    ...positionals, ...discovery.flatMap(source => source.pages.flatMap(page => page.wikidataId ? [page.wikidataId] : [])),
+  ] : positionals.length ? positionals : suggestedItems
+  const candidates = ids.length ? await fetchCandidates(ids, contact) : []
   const { createServer } = await import('vite')
   const vite = await createServer({
     root: fileURLToPath(new URL('../', import.meta.url)),
@@ -178,7 +229,7 @@ async function main() {
   await mkdir(directory, { recursive: true })
   try {
     await writeFile(temporary, JSON.stringify({
-      wikidataLicense: 'CC0-1.0', fetchedAt: new Date().toISOString(), candidates: reviewed,
+      wikidataLicense: 'CC0-1.0', fetchedAt: new Date().toISOString(), discovery, candidates: reviewed,
     }, null, 2) + '\n')
     await rename(temporary, output)
   } finally {

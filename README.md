@@ -1,6 +1,6 @@
 # Matlas
 
-Matlas is a local interactive atlas of the history of mathematics. A world map and a zoomable timeline share record selection, filters, and dates. The catalogue contains 136 records and 47 sourced relationships, from early Mesopotamian numerals to contemporary mathematics.
+Matlas is a local interactive atlas of the history of mathematics. A world map and a zoomable timeline share record selection, filters, and dates. The catalogue contains 143 records and 47 sourced relationships, from early Mesopotamian numerals to contemporary mathematics.
 
 ## Documentation
 

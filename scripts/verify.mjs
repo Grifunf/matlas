@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
 import { createServer } from 'vite'
-import { fetchCandidates, reviewCandidates } from './import-wikidata.mjs'
+import { discoverCategory, fetchCandidates, reviewCandidates } from './import-wikidata.mjs'
 import { checkContent } from './check-release.mjs'
 
 const artifacts = new URL('../.artifacts/', import.meta.url)
@@ -159,6 +159,32 @@ function verifyReleaseChecks() {
 }
 
 async function verifyImport(entities, normalize) {
+  const category = await discoverCategory('Category:Fixture mathematicians', 2, 'maintainer@example.invalid', async url => {
+    const request = new URL(url)
+    assert.equal(request.hostname, 'en.wikipedia.org')
+    assert.equal(request.searchParams.get('generator'), 'categorymembers')
+    assert.equal(request.searchParams.get('gcmnamespace'), '0')
+    assert.equal(request.searchParams.get('ppprop'), 'wikibase_item')
+    if (!request.searchParams.has('gcmcontinue')) {
+      assert.equal(request.searchParams.get('gcmlimit'), '2')
+      return Response.json({
+        query: { pages: [{ pageid: 20, title: 'Linked candidate', pageprops: { wikibase_item: 'Q9038' } }] },
+        continue: { continue: 'gcmcontinue||', gcmcontinue: 'first-page' },
+      })
+    }
+    assert.equal(request.searchParams.get('gcmlimit'), '1')
+    assert.equal(request.searchParams.get('gcmcontinue'), 'first-page')
+    return Response.json({
+      query: { pages: [{ pageid: 21, title: 'Article without an item' }] },
+      continue: { continue: 'gcmcontinue||', gcmcontinue: 'next-page' },
+    })
+  })
+  assert.deepEqual(category.pages, [
+    { pageId: 20, title: 'Linked candidate', wikidataId: 'Q9038' },
+    { pageId: 21, title: 'Article without an item', wikidataId: null },
+  ])
+  assert.equal(category.continuation.gcmcontinue, 'next-page')
+  await assert.rejects(() => discoverCategory('Category:Fixture mathematicians', 51, 'maintainer@example.invalid'), /limit/)
   const claims = {
     P569: [{ id: 'Q9038$test', rank: 'normal', mainsnak: {
       snaktype: 'value', datavalue: { value: { time: '+0780-00-00T00:00:00Z', precision: 9 } },
@@ -617,9 +643,16 @@ async function verifyPlacesFallback(url, channel) {
     await page.screenshot({ path: fileURLToPath(new URL('matlas-nightingale-320.png', artifacts)) })
     await profile.getByRole('button', { name: /Florence Nightingale written by/ }).press('Enter')
     await expect(profile.getByRole('heading', { name: 'Florence Nightingale', exact: true })).toBeVisible()
-    for (const [query, name, year, source] of [
-      ['shushu jiuzhang', 'Mathematical Treatise in Nine Sections', '1247', 'Qin_Jiushao'],
-      ['takebe', 'Takebe Katahiro', '1722', 'Takebe'],
+    for (const [query, name, year, source, place = 'No mapped location'] of [
+      ['shushu jiuzhang', 'Mathematical Treatise in Nine Sections', '1247', '/Biographies/Qin_Jiushao/'],
+      ['takebe', 'Takebe Katahiro', '1722', '/Biographies/Takebe/'],
+      ['seki kowa', 'Seki Takakazu', '1674', '/Biographies/Seki/'],
+      ['ajima naonobu', 'Ajima Naonobu', '1780', '/Biographies/Ajima/'],
+      ['yasuaki aida', 'Aida Yasuaki', '1769', '/Biographies/Aida/', 'Tokyo (Edo)'],
+      ['asutosh mookerjee', 'Ashutosh Mukherjee', '1887', 'asutoshmemorial.org/timeline/', 'Kolkata (Calcutta)'],
+      ['ganesh prasad', 'Ganesh Prasad', '1924', 'indianmathsoc.org/pdf/Ganesh-Prasad.pdf', 'Kolkata (Calcutta)'],
+      ['mythily ramaswamy', 'Mythily Ramaswamy', '2018', '/integrability2018/title-and-abstract', 'Bengaluru'],
+      ['vrushali bokil', 'Vrushali Bokil', '2006', '/directory/vrushali-a-bokil', 'Corvallis'],
     ]) {
       await page.getByRole('combobox', { name: 'Search the atlas' }).fill(query)
       const heading = profile.getByRole('heading', { name, exact: true })
@@ -629,10 +662,10 @@ async function verifyPlacesFallback(url, channel) {
       await page.getByLabel('Time chart').getByRole('button', { name, exact: true }).press('Enter')
       await expect(heading).toBeFocused()
       const record = list.getByRole('button', { name: new RegExp('^' + name) })
-      if (!(await record.isVisible())) await group('No mapped location').tap()
+      if (!(await record.isVisible())) await group(place).tap()
       await record.tap()
       await expect(record).toHaveAttribute('aria-current', 'true')
-      await expect(profile.locator('.sources a[href$="/Biographies/' + source + '/"]')).toBeVisible()
+      await expect(profile.locator('.sources a[href$="' + source + '"]')).toBeVisible()
     }
     assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
     console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')

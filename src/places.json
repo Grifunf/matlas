@@ -1,4 +1,28 @@
 {
+  "tokyo": {
+    "name": "Tokyo (Edo)",
+    "coordinates": [139.69171, 35.6895],
+    "source": {
+      "title": "GeoNames · Tokyo",
+      "url": "https://www.geonames.org/1850147/tokyo.html"
+    }
+  },
+  "bengaluru": {
+    "name": "Bengaluru",
+    "coordinates": [77.59369, 12.97194],
+    "source": {
+      "title": "GeoNames · Bengaluru",
+      "url": "https://www.geonames.org/1277333/bengaluru.html"
+    }
+  },
+  "corvallis": {
+    "name": "Corvallis",
+    "coordinates": [-123.26204, 44.56457],
+    "source": {
+      "title": "GeoNames · Corvallis",
+      "url": "https://www.geonames.org/5720727/corvallis.html"
+    }
+  },
   "kolkata": {
     "name": "Kolkata (Calcutta)",
     "coordinates": [
