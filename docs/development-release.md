@@ -2,7 +2,7 @@
 
 ## Setup and checkout
 
-Run commands from the Matlas repository root. The current Windows workspace checkout is `D:\Coding\matlas`. Node.js 22 LTS, npm, Git, and a Playwright-compatible browser cover the development and test workflow. A WebGL-capable browser is needed for the map. The Windows ZIP builder uses `tar.exe`, a Windows x64 Node executable, and its accompanying `LICENSE` file.
+Run commands from the Matlas repository root. Node.js 22 LTS, npm, Git, and a Playwright-compatible browser cover the development and test workflow. A WebGL-capable browser is needed for the map. The Windows ZIP builder uses `tar.exe`, a Windows x64 Node executable, and its accompanying `LICENSE` file.
 
 ```sh
 npm ci
@@ -22,7 +22,7 @@ Open [the dev server](http://127.0.0.1:5173). Keep the lockfile with dependency 
 | `npm test` | Rebuild, then run catalogue, import, release-check, HTTP, and browser validation |
 | `npm run verify` | Run the same validation against the existing build |
 | `npm run verify:release -- [revision]` | Verify a clean export of a committed revision and write a static archive with release evidence |
-| `npm run check:history` | Scan blobs reachable from the local Git refs for common credential indicators |
+| `npm run check:history` | Scan blobs and commit messages reachable from the local Git refs for common credential indicators |
 | `npm run package:windows` | Rebuild, scan the release assets, and create the portable ZIP |
 | `npm run import:wikidata -- --help` | Show the optional import command and its contact requirement |
 
@@ -51,6 +51,7 @@ Run the built-in regression suite with `npm test`. On Windows it can fall back t
 - Keyboard search and date navigation, including focus when opening and closing profiles, reaching source links, and opening crowded timeline entries.
 - Place browsing with WebGL disabled, including dated locations, approximate regions, unlocated records, and keyboard and simulated touch activation.
 - Browser console failures and unexpected external requests during exploration.
+- A temporary Git fixture that verifies commit-message credential detection and redacted diagnostics.
 
 The suite saves desktop and mobile screenshots in `.artifacts/` and attempts to capture a failure screenshot. The most useful manual checks after a UI change are the map and timeline at full width and phone width, keyboard navigation, the selected profile, date filters, and a direct wheel/drag gesture. For data changes, check the exact new or edited record in the UI and trace its sources. For a documentation-only change, check internal links, file names, commands, and Git whitespace.
 
@@ -69,6 +70,21 @@ npm audit --audit-level=low
 ```
 
 The audit reaches the configured npm registry by default. The release scanner is a local pattern check for selected credential formats and sensitive paths. Its output gives the rule and file without the matched value. A clean scan establishes that its supported indicators found no matches in the scanned scope. Use the [public beta gates](../ROADMAP.md#p0-public-beta) for the broader review.
+
+## Source publication review
+
+Review the exact branch and any other refs intended for publication. Check the file list for local credentials, caches, build output, and review artifacts. Run the built-in history scan. When Gitleaks is available, use it for an independent scan with redacted output. [Gitleaks documentation](https://github.com/gitleaks/gitleaks#commands)
+
+```sh
+git status --short --branch
+git ls-files
+npm run check:history
+gitleaks git --log-opts="--all" --redact=100 .
+```
+
+Separately review commit author and committer names and emails, tag messages, and any project-specific contact details. If an address should stay private, choose the public commit identity before uploading history. Changing Git’s configured email only affects future commits. If historical credentials are found, rotate or revoke them before arranging any history cleanup. Keep review outputs under ignored `.artifacts/` and record results without copying sensitive values. [GitHub commit email guidance](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
+
+Confirm the repository license choice and review bundled asset terms before offering reuse. Source publication and the hosted beta have separate release gates.
 
 ## Clean release verification
 

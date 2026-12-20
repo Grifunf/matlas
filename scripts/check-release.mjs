@@ -50,8 +50,18 @@ function git(args) {
 }
 
 function scanHistory(revision) {
-  let checked = 0
   const revisions = revision ? ['--end-of-options', revision] : []
+  const messages = git(['log', '--all', '-z', '--format=%H%x00%B', ...revisions]).split('\0')
+  let commits = 0
+  for (let index = 0; index + 1 < messages.length; index += 2) {
+    const id = messages[index]
+    const message = messages[index + 1]
+    const match = checkContent('', message)
+    if (match) throw new Error(`${match} flagged in Git commit message at ${id}`)
+    commits++
+  }
+
+  let blobs = 0
   for (const record of git(['rev-list', '--all', '--objects', ...revisions]).trim().split('\n')) {
     const split = record.indexOf(' ')
     if (split === -1) continue
@@ -60,17 +70,18 @@ function scanHistory(revision) {
     if (git(['cat-file', '-t', id]).trim() !== 'blob') continue
     const match = checkContent(path, git(['cat-file', 'blob', id]))
     if (match) throw new Error(`${match} flagged in Git history at ${path}`)
-    checked++
+    blobs++
   }
-  return checked
+  return { commits, blobs }
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   try {
     if (process.argv.includes('--history')) {
       const revision = process.argv[process.argv.indexOf('--history') + 1]
-      if (revision && !/^[0-9a-f]{40,64}$/.test(revision)) throw new Error('Expected a full Git commit ID.')
-      console.log(`Scanned ${scanHistory(revision)} local Git history blobs. No credential indicators found.`)
+      if (revision && !/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(revision)) throw new Error('Expected a full Git commit ID.')
+      const { commits, blobs } = scanHistory(revision)
+      console.log(`Scanned local Git history (${blobs} blobs, ${commits} commit messages). No credential indicators found.`)
     } else {
       const directory = process.argv.includes('--public') ? 'public' : 'dist'
       await scanAssets(directory, directory === 'public')

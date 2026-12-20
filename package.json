@@ -8,7 +8,7 @@
     "build": "node scripts/check-release.mjs --public && tsc --noEmit && vite build && node scripts/check-release.mjs",
     "preview": "vite preview",
     "start": "node scripts/serve.mjs",
-    "test": "npm run build && node scripts/verify.mjs",
+    "test": "npm run build && node --test scripts/check-release.test.mjs && node scripts/verify.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:release": "node scripts/verify-release.mjs",
     "check:history": "node scripts/check-release.mjs --history",

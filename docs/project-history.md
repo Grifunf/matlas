@@ -1,6 +1,6 @@
 # Project history and verified baseline
 
-This history covers local implementation and verification milestones. Use `git log --oneline` for the latest revisions. The implementation and local release were developed in the Windows workspace under `D:\Coding\matlas`.
+This history covers local implementation and verification milestones. Use `git log --oneline` for the latest revisions. The implementation and local release were developed in a Windows checkout.
 
 | Commit | Completed work |
 | --- | --- |
@@ -84,6 +84,12 @@ On 2026-12-19, the working tree over `bb685c0` was reviewed against the followin
 Use the [corrections procedure](catalogue.md#editorial-review-and-corrections) to resolve open findings. The release owner still needs to name the reviewer and publish an intake channel. The rest of the catalogue, image rights, and the correction or withdrawal path still need sign-off before public beta.
 
 `npm test -- --cross-browser` passed on Windows with Node 22.24.0, Edge 159.0.4402.55, Firefox 162.0.1, and WebKit 27.2. The Edge regression verified that Atlanta’s claim-specific citation appears after selecting Atlanta and disappears on returning to Paris. The catalogue suite checked all stored date and place sources and packaged record images and portraits. The engine smoke checks covered search, timeline zoom, and profiles with and without WebGL.
+
+## Source publication review
+
+On 2026-12-20, local `main` advanced to `2ee93a9` after the production browser checks passed in Edge, Firefox, and WebKit. Clean release verification of that exact commit passed on Windows with Node 22.24.0, installed 75 packages from the lockfile, reported zero npm advisories, and verified the extracted static archive against all 86 tested files. The archive digest was `5465ac56deb46180e0c22fd8f8cf7e85bf20436166391065d202195a1bf2d6c5`.
+
+The local source review checked the publishable working tree and the refs reachable at `2ee93a9`. The built-in rules and Gitleaks 8.30.1 reported no supported credential matches. Git author metadata includes an email address whose publication requires a maintainer decision. No address or scan payload is recorded here. The repository has no top-level license. See the [source publication review procedure](development-release.md#source-publication-review).
 
 ## Evidence and limits
 
