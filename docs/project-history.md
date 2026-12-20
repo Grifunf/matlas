@@ -55,6 +55,12 @@ A separate Edge run with WebGL disabled at 390 CSS pixels reached a cited profil
 
 The suite verified the reduced-motion CSS setting and simulated touch for playback seeking. Screen-reader announcements, visual contrast and focus visibility, browser zoom, physical touch, and other browser engines still need audit evidence.
 
+### Core visual accessibility checks
+
+The production browser regression reproduced the weak search focus treatment on the build at `cef665b`. With BETA-04B applied, `npm test` passed on Windows with Node 22.24.0 and headless Edge 159.0.4402.72. Keyboard checks covered the search outline, the profile title and image credit, the inset chart perimeter, the stroke on a focused timeline entry, and the place row with WebGL disabled. Existing mouse and touch checks passed.
+
+Calculated contrast for the focus color against the chart background was 15.22:1, against the search field surface 15.17:1, and against the highlighted place row 10.69:1. Citation text against the lighter profile panel stop measured 11.36:1. These samples cover specific pairs in the dark theme. [W3C focus visibility guidance](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) · [W3C non-text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+
 ## P0 browser smoke matrix
 
 On 2026-12-19, `npm test -- --cross-browser` passed on Windows x64 with Node 22.24.0 against the production build of the BETA-05 working tree over `bb685c0`. The built entry bundle was `dist/assets/index-CqyomLTB.js`. Build, type-checking, catalogue, import, static asset, and HTTP checks passed before the browser matrix.

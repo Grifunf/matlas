@@ -24,7 +24,7 @@ button svg,a svg{flex-shrink:0}
 .brand p{font-size:11px;color:#b9c3e1;margin-top:6px;letter-spacing:.015em}
 .search-box{position:relative;display:flex;align-items:center;gap:10px;width:min(34vw,400px);height:40px;padding:0 11px;
   border:1px solid #40496e;border-radius:9px;color:#c1b4ff;background:#161c32;z-index:10}
-.search-box:focus-within{border-color:var(--lavender);box-shadow:0 0 0 3px #a38bff23}
+.search-box:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .search-box input{width:100%;padding:8px 0;border:0;outline:none;background:none;color:var(--text);font-size:13px}
 .search-box input::placeholder{color:#aab5d2}
 .search-box kbd{white-space:nowrap;font-size:10px;padding:3px 6px;border:1px solid #434c70;border-radius:5px;color:#c9cde4}
@@ -142,12 +142,14 @@ button svg,a svg{flex-shrink:0}
 .places-scroll button small{display:block;color:var(--muted);margin-top:3px}
 .places-scroll button svg{flex:none;color:var(--accent)}
 .places-scroll summary:hover,.places-scroll button:hover,.places-scroll button[aria-current=true]{background:#293754}
+.places-scroll :is(summary,button):focus-visible{outline-offset:1px}
 .details{grid-area:details;display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .details-top{display:flex;justify-content:space-between;align-items:center;padding:11px 12px 7px 17px;flex:none}
 .details-top>span{display:flex;align-items:center;gap:7px;color:var(--accent);font-size:11px;font-weight:700}
 .details-top i{width:7px;height:7px;border-radius:50%}
-.details-body{overflow:auto;scrollbar-color:#59658c transparent;scrollbar-width:thin;padding:2px 16px 20px}
+.details-body{overflow:auto;scrollbar-color:#59658c transparent;scrollbar-width:thin;padding:5px 16px 20px}
 .details h2{font:400 clamp(36px,3.8vw,56px)/.95 var(--serif);margin:0 0 6px;color:#f3eeff;overflow-wrap:anywhere}
+.details h2:focus-visible{outline-offset:2px}
 .subtitle{margin:7px 0 9px;color:#d5c9ff;font-size:13px;line-height:1.35}
 .detail-meta{display:flex;align-items:flex-start;gap:7px 12px;flex-wrap:wrap;font-size:11px;color:#bdc9e6;margin:11px 0 13px}
 .detail-meta span{display:flex;gap:5px;align-items:center}
@@ -158,6 +160,7 @@ button svg,a svg{flex-shrink:0}
 .detail-image figcaption{position:absolute;inset:auto 0 0;padding:16px 8px 5px;background:linear-gradient(transparent,#0b1026eb);font-size:10px;color:#f0f3ff}
 .detail-image.portrait figcaption{position:static;background:#202842;padding:5px 8px;display:flex;justify-content:space-between;gap:7px;flex-wrap:wrap}
 .detail-image a{display:flex;align-items:center;gap:5px}
+.detail-image a:focus-visible{outline-offset:0}
 .detail-image a:hover{text-decoration:underline}
 .detail-section{margin:0 0 14px}
 .significance-bubble{margin:0 0 14px;padding:9px 10px;border:1px solid #576d63;border-radius:9px;background:linear-gradient(115deg,#273e43,#202e44)}
@@ -205,10 +208,13 @@ button svg,a svg{flex-shrink:0}
 .timeline-zoom button:last-child{border-right:0;border-radius:0 6px 6px 0}
 .timeline-plot{margin:0 10px;height:150px;flex:none;overflow:hidden;border-radius:7px;background:#141c32}
 .timeline-plot svg{display:block;cursor:grab;user-select:none;touch-action:none}
+.timeline-plot>svg:focus-visible{outline-offset:-2px}
 .timeline-plot svg:active{cursor:grabbing}
 .timeline-plot svg.is-picking,.timeline-plot svg.is-picking g{cursor:crosshair}
 .era-band,.timeline-item{cursor:pointer}
-.timeline-item:focus-visible circle,.timeline-item:hover circle{stroke:#fbf6ff;stroke-width:2}
+.timeline-item:focus-visible{outline:none}
+.timeline-item:focus-visible .timeline-hit{stroke:var(--accent);stroke-width:2px}
+.timeline-item:hover circle{stroke:#fbf6ff;stroke-width:2}
 .era-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;pointer-events:none}
 .tick line{stroke:#7a8dbb;stroke-opacity:.33;stroke-width:1}
 .tick text{fill:#c3cee9;font-size:10px}

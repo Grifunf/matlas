@@ -378,7 +378,8 @@ export function Timeline({ onKeyboardSelect }: { onKeyboardSelect: (opener: SVGS
             role="button" aria-label={label} tabIndex={picking ? -1 : 0}
             onClick={() => open()} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(true) } }}>
             <title>{count === 1 ? `${label} · ${formatDate(item.date)}` : label}</title>
-            <rect x={group.left - 9} y={group.y - 9} width={Math.max(20, group.right - group.left + 18)} height="18" fill="transparent"/>
+            <rect className="timeline-hit" x={group.left - 9} y={group.y - 9}
+              width={Math.max(20, group.right - group.left + 18)} height="18" fill="transparent"/>
             {group.end > group.x + 5 && count === 1 && <line x1={group.x} x2={group.end} y1={group.y} y2={group.y}
               stroke={color} strokeOpacity={active ? 1 : .65} strokeWidth={active ? 3 : 2} />}
             <circle cx={group.x} cy={group.y} r={count > 1 ? 8 : active || highlight ? 4.5 : 3} fill={count > 1 ? '#232b4b' : color}

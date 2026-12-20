@@ -48,7 +48,7 @@ Run the built-in regression suite with `npm test`. On Windows it can fall back t
 - The Wikidata request and provenance transformation using a fixture.
 - HTTP health, asset content types, expected headers, private-path rejection, and allowed request methods.
 - Desktop and mobile exploration, including search, clusters, relationship navigation, notation, map layers, filters, keyboard cluster activation, reduced motion, timeline zoom and pan gestures, date brushing, featured portraits, playback, and significance bubbles.
-- Keyboard search and date navigation, including focus when opening and closing profiles, reaching source links, and opening crowded timeline entries.
+- Keyboard search and date navigation, including visible focus in search, the timeline, profiles and place browsing, reaching source links, and opening crowded timeline entries.
 - Place browsing with WebGL disabled, including dated locations, approximate regions, unlocated records, and keyboard and simulated touch activation.
 - Browser console failures and unexpected external requests during exploration.
 - A temporary Git fixture that verifies commit-message credential detection and redacted diagnostics.
