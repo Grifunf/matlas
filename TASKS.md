@@ -37,7 +37,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | CAT-13 | P1 | Review the Polish mathematician cohort | Done | CAT-11 category inventory | Added 25 verified biographies. Coverage moved from 25/108 to 50/108 on the same inventory. [Review and verification](docs/mathematician-cohort-03.md) |
 | CAT-07 | P1 | Pilot sourced relationship intake | Done | CAT-01 | Staged 20 claims, reviewed two student edges and verified profile navigation, citations and date-filtered related places. [Pilot](docs/relationship-pilot.md) |
 | CAT-14 | P2 | Compare coverage against lists and Wikidata occupations | Ready | CAT-11 | Add a pinned Wikipedia list inventory and compare its QIDs against both category editions and a bounded Wikidata occupation cohort |
-| CAT-08 | P1 | Calibrate an editorial importance rubric | Ready | CAT-05 and existing sourced records | Review examples at each tier across eras, regions and record kinds. Give each elevation a cited rationale and check coverage bias before map implementation |
+| CAT-08 | P1 | Calibrate an editorial importance rubric | Done | CAT-05 and existing sourced records | Reviewed 11 records at three tiers and recorded all eight elevation rationales and sample biases. [Rubric and audit](docs/importance-pilot.md) |
 | SCI-01 | P2 | Pilot catalogue and navigation for a second science | Queued | CAT-06’s reviewed bulk pilot | Stage a small second-discipline sample and test shared IDs, cross-discipline links, discipline-specific branches, filters, map and timeline density and inclusive interface copy before broad taxonomy changes |
 | MAP-01 | P1 | Pilot licensed thumbnails on the map | Queued | BETA-07 media review and performance baseline from BETA-09 | Use a few approved local assets in selected or featured markers. Record creator, license and modifications. Verify collision, keyboard access, narrow layouts, credit discovery, and asset cost |
 | MAP-02 | P1 | Pilot reviewed importance tiers on the map | Queued | CAT-08 and BETA-09 performance baseline | Verify bounded marker sizes across zoom levels, readable clusters, equivalent search access, and a non-size cue for elevated records |
@@ -65,6 +65,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 ## Session handoff
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
+
+- **CAT-08** — Codex. Baseline `9c29846`. Reviewed 11 existing records, verified their IDs and kinds, and checked local links and whitespace. MAP-02 is queued for the BETA-09 performance baseline. CAT-14 is the next ready catalogue task. [Rubric, decisions and handoff](docs/importance-pilot.md)
 
 - **CAT-07** — Codex. Baseline `b58ce22`. The importer stages authorship, employment, education and student claims against exact catalogue IDs. Offline comparison of the live batch found two integrated edges and 18 unresolved claims. Production tests passed on Edge, Firefox and WebKit. CAT-08 reviews importance across record types before MAP-02. [Decisions and checks](docs/relationship-pilot.md)
 

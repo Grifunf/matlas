@@ -39,4 +39,4 @@ After integration, a second live import found the two additions by exact Wikidat
 
 ## Importance
 
-Pilot three presentation tiers: standard, notable within a tradition, and landmark. A reviewer records a short rationale and sources for each elevation based on documented influence, enduring use, or a substantive advance within its tradition. Review a mixed sample by era, region and record type. Pageviews and link counts may help find candidates, but reflect coverage and popularity. Keep these out of the tier calculation. Store the editorial tier separately from certainty, record selection and the featured presentation list. Start with equivalent search access across tiers and test bounded map sizes, clustering and a non-size cue before rollout.
+The editorial pilot applied three tiers to eleven records across eras, traditions and record types. Each elevation has a cited rationale. MAP-02 can use the reviewed sample after the performance baseline and check search access, marker sizes, clustering and an accessible cue besides size. [Rubric, decisions and coverage audit](importance-pilot.md)

@@ -39,7 +39,7 @@ Start with UI-01 and UI-02 in the [task board](TASKS.md#open-work). UI-03 follow
 
 1. **Clean the workspace first.** Remove verified redundant local output, preserve release evidence and source inputs, and give older diagnostics and test installations clear homes. Track the cleanup under WORK-01.
 2. **Pilot a free bulk intake.** Extend the existing Wikidata importer using small cohorts, Wikipedia article revisions, and repeatable field-level review. Keep fetches out of the shipped application. CAT-05 documents the source options, CAT-01 builds the candidate diffs, and CAT-06 covers the first approved bulk-sourced batch.
-3. **Pilot sourced connections and importance.** CAT-07 reviews explicit relationship claims and endpoint identity. CAT-08 defines and reviews importance before MAP-02 uses it in the map. Start with a cross-tradition sample before a larger graph or a catalogue-wide ranking.
+3. **Pilot sourced connections and importance.** CAT-07 reviewed two student relationships from a Wikidata batch. CAT-08 reviewed eleven records across three importance tiers. MAP-02 can test those tiers on the map after the performance baseline. [Connections](docs/relationship-pilot.md) · [Importance](docs/importance-pilot.md)
 
 The [bulk catalogue plan](docs/bulk-catalogue.md) records the API and dump choices, claim gates, and initial importance rubric.
 
