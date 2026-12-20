@@ -201,7 +201,7 @@ export function relatedPlaceCoordinates(id: string, fromPlace: string, records: 
   })
 }
 
-export const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+export const normalize = (value: string) => value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/ł/g, 'l')
 export const searchable = entities.map(entity => ({
   entity, terms: normalize([entity.name, ...(entity.aliases ?? []), ...entity.branches,
     ...entity.places.map(place => places[place.place]?.name)].join(' ')),

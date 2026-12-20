@@ -29,6 +29,7 @@ async function verifyCatalogue() {
     assert.equal(ids.size, entities.length, 'Entity identifiers are unique')
     assert.ok(entities.length >= 100, 'The catalogue contains at least 100 records')
     assert.equal(formatYear(0), '1 BCE')
+    assert.equal(normalize('Łazarski'), normalize('Lazarski'))
     assert.equal(formatYear(1), '1 CE')
     assert.equal(formatRange(range(-1, 1)), '1 BCE – 1 CE')
     assert.equal(visibleIn(range(-300), range(1000), 'cumulative'), true)
@@ -95,6 +96,11 @@ async function verifyCatalogue() {
     for (const record of entities) {
       assert.ok(record.name && record.context && record.dates.length && record.sources.length, record.id)
       assert.ok(record.sources.every(validSource), record.id)
+      const labels = [record.name, record.context, ...(record.aliases ?? []), ...record.branches,
+        record.subtitle, record.significance, record.attributionNote, ...record.sources.map(source => source.title)]
+      for (const label of labels.filter(label => label !== undefined)) {
+        assert.ok(label && label === label.trim() && !label.includes('\uFFFD'), 'Invalid catalogue text: ' + record.id)
+      }
       if (record.image) verifyImage(record.image, record.id)
       for (const dates of [...record.dates.map(date => date.range), ...record.places.flatMap(place => place.date ? [place.date] : [])]) {
         const [start, end] = dates
@@ -689,6 +695,8 @@ async function verifyPlacesFallback(url, channel) {
       ['florence nightingale', 'Florence Nightingale', '1853', 'https://mathshistory.st-andrews.ac.uk/Biographies/Nightingale/', 'London', 'London'],
       ['eduardo de habich', 'Edward Jan Habich', '1876', 'https://www.cip.org.pe/publicaciones/revista-digital/revista-digital-ingenieria-nacional-edicion-07.pdf#page=7', 'Lima', 'Lima'],
       ['martynas pocobutas', 'Marcin Poczobutt-Odlanicki', '1766', 'https://www.vle.lt/straipsnis/martynas-pocobutas/', 'Vilnius (Wilno)', 'Vilnius'],
+      ['mieczyslaw lazarski', 'Mieczysław Łazarski', '1887', 'https://www.ipsb.nina.gov.pl/a/biografia/mieczyslaw-lazarski', 'Lwów (Lviv)', 'Lviv'],
+      ['raghunath dhondo karve', 'Raghunath Dhondo Karve', '1921', 'https://vishwakosh.marathi.gov.in/16852/', 'Pune (Poona)', 'Pune'],
       ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
     for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {

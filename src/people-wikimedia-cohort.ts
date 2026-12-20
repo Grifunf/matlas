@@ -8,6 +8,10 @@ const societyHistory = {
   title: 'Founding the Indian Mathematical Society · MacTutor',
   url: 'https://mathshistory.st-andrews.ac.uk/Extras/Founding_Indian_Math_Soc/',
 }
+const karve = {
+  title: 'Raghunath Dhondo Karve · Marathi Vishwakosh',
+  url: 'https://vishwakosh.marathi.gov.in/16852/',
+}
 const paranjpye = {
   title: 'R. P. Paranjpye · Indian Mathematical Society',
   url: 'https://indianmathsoc.org/pdf/Paranjapye.pdf',
@@ -241,6 +245,15 @@ const biographies: Omit<Entity, 'kind' | 'disciplines'>[] = [
     subtitle: '1907 founding member of the Indian Mathematical Society',
     context: 'Rao helped establish the Indian Mathematical Society and its library. He later supported Srinivasa Ramanujan and tried to arrange a scholarship for him.',
     sources: [societyHistory, { title: 'Srinivasa Ramanujan · MacTutor', url: 'https://mathshistory.st-andrews.ac.uk/Biographies/Ramanujan/' }],
+  },
+  {
+    id: 'raghunath-dhondo-karve', name: 'Raghunath Dhondo Karve', wikidataId: 'Q7283013',
+    branches: [],
+    dates: [{ role: 'lifespan', range: range(1882, 1953), precision: 'range', source: karve }],
+    places: [{ place: 'pune', role: 'worked', date: range(1921), precision: 'city', source: karve,
+      note: 'Karve taught mathematics at Deccan College in Pune in 1921.' }],
+    context: 'Karve earned a master’s degree in mathematics and taught the subject at several Indian colleges, including Elphinstone College in Mumbai and Deccan College in Pune.',
+    sources: [karve],
   },
 ]
 

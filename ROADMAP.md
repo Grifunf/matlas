@@ -49,7 +49,7 @@ The long-term goal is to cover every documented mathematician, starting with bio
 
 Start with bounded English Wikipedia categories and a review ledger. Add resumable category traversal and curated lists, then compare the results with Wikidata and sample other language editions. Keep discovery, claim review, and catalogue inclusion separately measurable. The same intake can later support other sciences, with subject-specific inclusion criteria and a shared evidence model.
 
-Current review is closing the staged category backlog. CAT-15 raised exact-ID matches to 71 of 108 people across the five inventoried categories. CAT-16 continues claim review. CAT-14 tracks expansion to lists and occupations. [Coverage and claim decisions](docs/mathematician-cohort-04.md)
+Current review is closing the staged category backlog. After CAT-16, 88 of 108 people across the five inventoried categories have exact-ID matches. CAT-17 reviews the remaining candidates and records deferrals. CAT-14 tracks expansion to lists and occupations. [Coverage and claim decisions](docs/mathematician-cohort-05.md)
 
 ### Additional product work
 
