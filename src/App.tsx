@@ -119,7 +119,9 @@ function Toolbar() {
         {Object.keys(kinds).filter(kind => searchable.some(({ entity }) => entity.kind === kind)).map(kind => <option key={kind} value={kind}>{kinds[kind as Kind]}</option>)}
       </select></Filter>
     </div>
-    <button className="reset-button" onClick={reset}><RotateCcw size={15}/><span>Reset view</span></button>
+    <button className="reset-button" aria-label="Reset view" onClick={reset}>
+      <RotateCcw size={15} aria-hidden="true"/><span>Reset view</span>
+    </button>
   </div>
 }
 

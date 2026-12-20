@@ -37,7 +37,7 @@ If the interactive map cannot start, **Places and records** takes its place. Ope
 | **Up to date** | Show records through the selected endpoint |
 | Click a record or an overflow group | Open a record or choose from a crowded part of the timeline |
 | **Full timeline** | Restore the whole timeline viewport while retaining the current date filter |
-| **Reset view** | Clear the profile and filters and restore the default map and full timeline |
+| **Reset view** (circular arrow on a narrow screen) | Clear the profile and filters and restore the default map and full timeline |
 
 When the chart itself has focus, use **Left/Right** to pan and **+/-** to zoom. Tab to a chart entry and press **Enter** or **Space** to open it. Dates use BCE and CE with 1 BCE followed by 1 CE.
 

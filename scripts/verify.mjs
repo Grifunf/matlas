@@ -487,6 +487,27 @@ async function verifyPlacesFallback(url, channel) {
 
     await page.getByRole('combobox', { name: 'Mathematical branch' }).selectOption('Probability')
     await expect(list.getByRole('status')).toHaveText('No records match these filters.')
+
+    await page.getByRole('combobox', { name: 'Historical period' }).selectOption('modern')
+    await page.getByRole('slider', { name: 'Seek playback year' }).press('End')
+    await expect(page.getByRole('button', { name: 'Stop timeline' })).toBeVisible()
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    const zoomButtons = page.locator('.timeline-zoom button')
+    await expect(zoomButtons).toHaveCount(4)
+    for (const button of await zoomButtons.all()) {
+      const bounds = await button.boundingBox()
+      assert.ok(bounds && bounds.width >= 24 && bounds.height >= 24, 'Timeline control is at least 24 by 24 CSS pixels')
+    }
+
+    const dateRange = page.locator('.timeline-name > span')
+    const beforeZoom = await dateRange.innerText()
+    await page.getByRole('button', { name: 'Zoom in timeline' }).tap()
+    await expect(dateRange).not.toHaveText(beforeZoom)
+    await expect(page.getByRole('combobox', { name: 'Historical period' })).toHaveValue('modern')
+    await page.getByRole('button', { name: 'Reset view' }).tap()
+    await expect(page.getByRole('combobox', { name: 'Mathematical branch' })).toHaveValue('')
+    await expect(page.getByRole('combobox', { name: 'Historical period' })).toHaveValue('')
+    await expect(dateRange).toHaveText('3200 BCE – 2025 CE')
     assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
     console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')
   } finally {

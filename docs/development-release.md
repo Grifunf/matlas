@@ -50,6 +50,7 @@ Run the built-in regression suite with `npm test`. On Windows it can fall back t
 - Desktop and mobile exploration, including search, clusters, relationship navigation, notation, map layers, filters, keyboard cluster activation, reduced motion, timeline zoom and pan gestures, date brushing, featured portraits, playback, and significance bubbles.
 - Keyboard search and date navigation, including visible focus in search, the timeline, profiles and place browsing, reaching source links, and opening crowded timeline entries.
 - Place browsing with WebGL disabled, including dated locations, approximate regions, unlocated records, and keyboard and simulated touch activation.
+- At 320 CSS px, timeline target dimensions, reflow with playback and date controls, and simulated zoom and Reset view taps.
 - Browser console failures and unexpected external requests during exploration.
 - A temporary Git fixture that verifies commit-message credential detection and redacted diagnostics.
 

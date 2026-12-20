@@ -280,7 +280,7 @@ button svg,a svg{flex-shrink:0}
   .water-label{font-size:14px}.land-label{font-size:8px}
   .timeline-head{height:auto;min-height:65px;display:grid;justify-content:start;padding:5px 8px;gap:4px}
   .timeline-controls{gap:4px;flex-wrap:wrap}.timeline-controls .tool-button,.mode-control,.timeline-zoom,.history-selection{height:27px;font-size:10px}
-  .timeline-zoom button{width:23px}.timeline-foot{min-height:27px}.timeline-plot{margin-inline:4px}
+  .timeline-zoom button{width:27px}.timeline-foot{min-height:27px}.timeline-plot{margin-inline:4px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}

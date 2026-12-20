@@ -61,6 +61,10 @@ The production browser regression reproduced the weak search focus treatment on 
 
 Calculated contrast for the focus color against the chart background was 15.22:1, against the search field surface 15.17:1, and against the highlighted place row 10.69:1. Citation text against the lighter profile panel stop measured 11.36:1. These samples cover specific pairs in the dark theme. [W3C focus visibility guidance](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) · [W3C non-text contrast guidance](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 
+The compact-control regression on `4819f25` found pan and zoom buttons narrower than 24 CSS px. After BETA-04C, the 320 CSS px viewport passed with a date filter and playback frame active. All four buttons measured at least 24 by 24 CSS px, tapping zoom changed the visible date range while retaining the filter, and the named Reset view control cleared the branch and date filters. There was no document-level horizontal overflow. [W3C target-size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
+
+`npm test -- --cross-browser` passed on Windows with Node 22.24.0, Edge 159.0.4402.72, Firefox 162.0.1, and WebKit 27.2. The compact touch checks used Edge’s simulated touch. Physical touch, screen-reader announcements, browser zoom, and broader contrast sampling remain open.
+
 ## P0 browser smoke matrix
 
 On 2026-12-19, `npm test -- --cross-browser` passed on Windows x64 with Node 22.24.0 against the production build of the BETA-05 working tree over `bb685c0`. The built entry bundle was `dist/assets/index-CqyomLTB.js`. Build, type-checking, catalogue, import, static asset, and HTTP checks passed before the browser matrix.
