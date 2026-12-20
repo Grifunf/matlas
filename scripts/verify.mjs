@@ -46,6 +46,7 @@ async function verifyCatalogue() {
     assert.equal(relatedTo('takebe-katahiro').find(edge => edge.entity.id === 'seki-takakazu').incoming, false)
     assert.equal(relatedTo('seki-takakazu').find(edge => edge.entity.id === 'takebe-katahiro').incoming, true)
     assert.equal(relatedTo('banach').find(edge => edge.entity.id === 'hugo-steinhaus')?.type, 'collaborated with')
+    assert.equal(relatedTo('helena-rasiowa').find(edge => edge.entity.id === 'andrzej-mostowski')?.type, 'student of')
     const periodRecords = year => visibleMapRecords(filtersDefault, range(year), 'period', null)
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1895)), [places.leipzig.coordinates])
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1900)), [])
@@ -583,6 +584,11 @@ async function verifyBrowser(url) {
     await page.getByRole('combobox', { name: 'Object type' }).selectOption('person')
     await expect(figures.getByRole('button')).toHaveCount(1)
     await expect(figures.getByRole('button', { name: /Maryam Mirzakhani/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Select dates' }).press('Enter')
+    await page.getByRole('textbox', { name: 'From' }).fill('1900')
+    await page.getByRole('textbox', { name: 'To' }).fill('1900')
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('button', { name: '1900 CE', exact: true })).toBeVisible()
     await page.locator('.timeline-item[aria-label="Henri Poincaré"]').click()
     await checkSelected('Henri Poincaré')
     await expect(map.getByRole('button', { name: /Henri Poincaré.*Paris/ })).toBeVisible({ timeout: 8000 })
@@ -736,6 +742,8 @@ async function verifyPlacesFallback(url, channel) {
       ['witold milewski', 'Witold Milewski', '1850', 'https://www.ipsb.nina.gov.pl/a/biografia/franciszek-witold-milewski', 'Poznań', 'Poznań'],
       ['mark kac', 'Mark Kac', '1939', 'https://mathshistory.st-andrews.ac.uk/Biographies/Kac/', 'Ithaca', 'Ithaca'],
       ['zofia krygowska', 'Anna Zofia Krygowska', '1958', 'https://mathshistory.st-andrews.ac.uk/Biographies/Krygowska_Zofia/', 'Kraków', 'Kraków'],
+      ['sammy eilenberg', 'Samuel Eilenberg', '1947', 'https://mathshistory.st-andrews.ac.uk/Biographies/Eilenberg/', 'New York City', 'New York City'],
+      ['alfred teitelbaum', 'Alfred Tarski', '1942', 'https://mathshistory.st-andrews.ac.uk/Biographies/Tarski/', 'Berkeley, California', 'Berkeley'],
       ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
     for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {

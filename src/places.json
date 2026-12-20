@@ -63,6 +63,14 @@
       "url": "https://www.geonames.org/5122432"
     }
   },
+  "new-york-city": {
+    "name": "New York City",
+    "coordinates": [-74.00597, 40.71427],
+    "source": {
+      "title": "GeoNames · New York City",
+      "url": "https://www.geonames.org/5128581/new-york-city.html"
+    }
+  },
   "pune": {
     "name": "Pune (Poona)",
     "coordinates": [73.85535, 18.51957],
