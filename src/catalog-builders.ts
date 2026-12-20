@@ -23,7 +23,7 @@ export function person([id, name, birth, death, place, branch, biography, contex
 export type WorkRow = [
   id: string, name: string, kind: Kind, start: number, end: number, place: string,
   branch: string, source: Citation, context: string, options?: Partial<Pick<Entity,
-  'aliases' | 'subtitle' | 'significance' | 'attributionNote' | 'notation' | 'image' | 'featured'>> & {
+  'aliases' | 'subtitle' | 'significance' | 'attributionNote' | 'notation' | 'image' | 'featured' | 'wikidataId'>> & {
     datePrecision?: Entity['dates'][number]['precision']
     locationPrecision?: PlaceAssertion['precision']
     placeNote?: string

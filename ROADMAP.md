@@ -62,6 +62,6 @@ Use reviewed aliases to improve search, dated place assertions to trace where wo
 
 - **Historical maps and influence journeys.** Proceed when sources, licenses, and uncertainty can be represented clearly.
 - **Relationship exploration.** Start with one-record neighborhoods. Evaluate path finding as the curated graph becomes dense enough.
-- **Localization and additional disciplines.** Pilot one evidence-supported discipline or language before expanding the taxonomy.
+- **Localization and additional disciplines.** For an all-sciences atlas, first pilot one additional discipline alongside mathematics. Keep record identity, citations, dates, places and relationships shared across disciplines. Use the pilot to test discipline-scoped branches, multi-discipline records, cross-discipline links and map and timeline density before expanding the catalogue or reworking the application’s identity. Track this under SCI-01.
 - **Personal collections or institutional editing.** Define the audience and access needs first. Evaluate local bookmarks and Git-based editorial review.
 - **Database, search indexing, or an API.** Revisit when measured catalogue size, release frequency, or multiple editing roles exceed the static workflow.

@@ -1,6 +1,6 @@
 # Matlas
 
-Matlas is a local interactive atlas of the history of mathematics. A world map and a zoomable timeline share record selection, filters, and dates. The catalogue contains 134 records and 46 sourced relationships, from early Mesopotamian numerals to contemporary mathematics.
+Matlas is a local interactive atlas of the history of mathematics. A world map and a zoomable timeline share record selection, filters, and dates. The catalogue contains 136 records and 47 sourced relationships, from early Mesopotamian numerals to contemporary mathematics.
 
 ## Documentation
 
@@ -58,7 +58,7 @@ Read [Architecture](ARCHITECTURE.md) for runtime boundaries and state flow, and 
 
 ### Optional Wikidata refresh
 
-The import command reads structured, CC0 Wikidata records for a list of item IDs and writes candidates with claim ranks, qualifiers, references, and Wikidata revision IDs to `.artifacts/wikidata-candidates.json`. It can run once or every time a curator wants to review new upstream changes. It uses Wikimedia’s Action API and respects its contact and retry guidance.
+The import command reads structured Wikidata records for a list of item IDs, pins linked English Wikipedia revisions and compares candidates with the local catalogue. It writes the review manifest to `.artifacts/wikidata-candidates.json`. It uses Wikimedia’s public Action APIs and respects their contact and retry guidance.
 
 ```powershell
 $env:MATLAS_WIKIMEDIA_CONTACT = '<your project contact URL or email>'

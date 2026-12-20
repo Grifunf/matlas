@@ -12,6 +12,11 @@ export const manuscript = {
 }
 
 export const works: WorkRow[] = [
+  ['mathematical-treatise-nine-sections', 'Mathematical Treatise in Nine Sections', 'publication', 1247, 1247, '', 'Number theory',
+    bio('Qin_Jiushao', 'Qin Jiushao and the Shushu Jiuzhang'),
+    'Qin Jiushao’s treatise presents methods for solving systems of congruences and finding numerical solutions to polynomial equations.',
+    { wikidataId: 'Q997981', aliases: ['Shushu Jiuzhang', 'Mathematical Writings in Nine Sections'],
+      attributionNote: 'The date refers to the appearance of the treatise. Its place of publication is unspecified.' }],
   ['nightingale-army-health', 'Notes on the Health of the British Army', 'publication', 1858, 1858, 'london', 'Probability',
     { title: 'Digitized report · Wellcome Collection', url: 'https://wellcomecollection.org/works/jxwtskzc' },
     'Nightingale’s report examined British Army hospital conditions and mortality using evidence from the Crimean War. It was submitted to the Secretary of State for War.',

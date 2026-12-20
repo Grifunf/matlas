@@ -30,8 +30,40 @@ export function asCandidate(item) {
       wikidata: 'https://www.wikidata.org/wiki/' + item.id,
       revision: item.lastrevid,
       wikipedia: item.sitelinks?.enwiki?.url,
+      wikipediaTitle: item.sitelinks?.enwiki?.title,
     },
   }
+}
+
+async function requestJson(service, query, contact, fetcher) {
+  const host = new URL(service).hostname
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const response = await fetcher(service + '?' + new URLSearchParams({ ...query, format: 'json', maxlag: '5' }), {
+      headers: { Accept: 'application/json', 'User-Agent': `Matlas/0.1 (catalogue import; ${contact})` },
+      signal: AbortSignal.timeout(20000), redirect: 'error',
+    })
+    const data = response.ok ? await response.json() : null
+    if (response.status === 429 || response.status === 503 || data?.error?.code === 'maxlag') {
+      if (attempt === 2) throw new Error(host + ' is busy. Retry the import later.')
+      const header = response.headers.get('Retry-After')
+      const seconds = header ? (Number(header) || (Date.parse(header) - Date.now()) / 1000) : 5
+      if (seconds > 60) throw new Error(host + ' asked for a pause of more than a minute. Retry later.')
+      await delay(Math.max(1, seconds || 5) * 1000)
+      continue
+    }
+    if (!data || data.error) throw new Error(host + ' request failed: ' + (data?.error?.code ?? response.status))
+    return data
+  }
+}
+
+function resolveRedirect(value, redirects) {
+  const visited = new Set()
+  while (redirects.has(value)) {
+    if (visited.has(value)) throw new Error('Wikimedia returned a redirect loop.')
+    visited.add(value)
+    value = redirects.get(value)
+  }
+  return value
 }
 
 export async function fetchCandidates(ids, contact, fetcher = fetch) {
@@ -42,39 +74,82 @@ export async function fetchCandidates(ids, contact, fetcher = fetch) {
     throw new Error('Set MATLAS_WIKIMEDIA_CONTACT to an email address or a project contact URL.')
   }
   const unique = [...new Set(ids)]
-  const candidates = []
+  const byId = new Map()
   for (let index = 0; index < unique.length; index += 25) {
     const batch = unique.slice(index, index + 25)
-    const query = new URLSearchParams({
+    const data = await requestJson(endpoint, {
       action: 'wbgetentities', ids: batch.join('|'), languages: 'en', sitefilter: 'enwiki',
-      props: 'info|labels|descriptions|aliases|claims|sitelinks/urls', format: 'json', maxlag: '5',
-    })
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const response = await fetcher(endpoint + '?' + query, {
-        headers: { Accept: 'application/json', 'User-Agent': `Matlas/0.1 (catalogue import; ${contact})` },
-        signal: AbortSignal.timeout(20000), redirect: 'error',
-      })
-      const data = response.ok ? await response.json() : null
-      if (response.status === 429 || response.status === 503 || data?.error?.code === 'maxlag') {
-        if (attempt === 2) throw new Error('Wikidata is busy. Retry the import later.')
-        const header = response.headers.get('Retry-After')
-        const seconds = header ? (Number(header) || (Date.parse(header) - Date.now()) / 1000) : 5
-        if (seconds > 60) throw new Error('Wikidata asked for a pause of more than a minute. Retry later.')
-        await delay((Math.max(1, seconds || 5)) * 1000)
-        continue
-      }
-      if (!data || data.error || !data.entities) {
-        throw new Error('Wikidata request failed: ' + (data?.error?.info ?? response.status))
-      }
-      for (const id of batch) {
-        const item = data.entities[id]
-        if (!item || Object.hasOwn(item, 'missing')) throw new Error('Wikidata item was not found: ' + id)
-        candidates.push(asCandidate(item))
-      }
-      break
+      props: 'info|labels|descriptions|aliases|claims|sitelinks/urls',
+    }, contact, fetcher)
+    if (!data.entities) throw new Error('Wikidata response did not contain entities.')
+    const redirects = new Map((data.redirects ?? []).map(({ from, to }) => [from, to]))
+    for (const id of batch) {
+      const item = data.entities[resolveRedirect(id, redirects)] ?? data.entities[id]
+      if (!item || Object.hasOwn(item, 'missing')) throw new Error('Wikidata item was not found: ' + id)
+      if (!byId.has(item.id)) byId.set(item.id, asCandidate(item))
+      if (item.id !== id) (byId.get(item.id).provenance.redirectedFrom ??= []).push(id)
     }
   }
-  return candidates
+  const candidates = [...byId.values()]
+  const titles = [...new Set(candidates.map(item => item.provenance.wikipediaTitle).filter(Boolean))]
+  const articles = new Map()
+  for (let index = 0; index < titles.length; index += 25) {
+    const batch = titles.slice(index, index + 25)
+    const pages = new Map()
+    const redirects = new Map()
+    let continuation
+    do {
+      const data = await requestJson('https://en.wikipedia.org/w/api.php', {
+        action: 'query', prop: 'revisions', rvprop: 'ids|timestamp', formatversion: '2', redirects: '1',
+        titles: batch.join('|'), ...continuation,
+      }, contact, fetcher)
+      if (!Array.isArray(data.query?.pages)) throw new Error('Wikipedia response did not contain pages.')
+      for (const { from, to } of [...(data.query.normalized ?? []), ...(data.query.redirects ?? [])]) redirects.set(from, to)
+      for (const page of data.query.pages) pages.set(page.title, page)
+      continuation = data.continue
+    } while (continuation)
+    for (const requestedTitle of batch) {
+      const title = resolveRedirect(requestedTitle, redirects)
+      const revision = pages.get(title)?.revisions?.[0]
+      articles.set(requestedTitle, revision?.revid ? {
+        status: 'pinned', title, revision: revision.revid, timestamp: revision.timestamp,
+        url: 'https://en.wikipedia.org/wiki/Special:PermanentLink/' + revision.revid,
+      } : { status: 'missing-revision', title })
+    }
+  }
+  return candidates.map(candidate => ({
+    ...candidate,
+    provenance: {
+      ...candidate.provenance,
+      article: articles.get(candidate.provenance.wikipediaTitle) ?? { status: 'no-sitelink' },
+    },
+  }))
+}
+
+export function reviewCandidates(candidates, entities, normalize) {
+  const key = value => normalize(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+  return candidates.map(candidate => {
+    const proposedNames = [candidate.title, ...candidate.aliases]
+    const keys = new Set(proposedNames.map(key))
+    const catalogueMatches = entities.flatMap(entity => {
+      const currentNames = [entity.name, ...(entity.aliases ?? [])]
+      const sharedNames = currentNames.filter(name => keys.has(key(name)))
+      const sameId = entity.wikidataId === candidate.id ||
+        candidate.provenance.redirectedFrom?.includes(entity.wikidataId)
+      if (!sameId && !sharedNames.length) return []
+      return [{
+        reason: sameId ? 'wikidata-id' : 'name-or-alias',
+        sharedNames,
+        current: {
+          id: entity.id, wikidataId: entity.wikidataId, name: entity.name, aliases: entity.aliases ?? [],
+          kind: entity.kind, disciplines: entity.disciplines, branches: entity.branches,
+          dates: entity.dates, places: entity.places, sources: entity.sources,
+        },
+        possibleNewNames: proposedNames.filter(name => !currentNames.some(current => key(current) === key(name))),
+      }]
+    })
+    return { ...candidate, catalogueMatches }
+  })
 }
 
 async function main() {
@@ -84,13 +159,26 @@ async function main() {
     return
   }
   const candidates = await fetchCandidates(args.length ? args : suggestedItems, process.env.MATLAS_WIKIMEDIA_CONTACT)
+  const { createServer } = await import('vite')
+  const vite = await createServer({
+    root: fileURLToPath(new URL('../', import.meta.url)),
+    server: { middlewareMode: true, ws: false, watch: null }, appType: 'custom',
+    optimizeDeps: { noDiscovery: true, include: [] },
+  })
+  let reviewed
+  try {
+    const { entities, normalize } = await vite.ssrLoadModule('/src/catalog.ts')
+    reviewed = reviewCandidates(candidates, entities, normalize)
+  } finally {
+    await vite.close()
+  }
   const directory = fileURLToPath(new URL('../.artifacts/', import.meta.url))
   const output = resolve(directory, 'wikidata-candidates.json')
   const temporary = resolve(directory, randomUUID() + '.json.tmp')
   await mkdir(directory, { recursive: true })
   try {
     await writeFile(temporary, JSON.stringify({
-      license: 'CC0-1.0', fetchedAt: new Date().toISOString(), candidates,
+      wikidataLicense: 'CC0-1.0', fetchedAt: new Date().toISOString(), candidates: reviewed,
     }, null, 2) + '\n')
     await rename(temporary, output)
   } finally {

@@ -1,6 +1,6 @@
 # Bulk catalogue sourcing
 
-Use the existing Node CLI for a bounded, free Wikimedia pilot. Start with about 25 explicit QIDs spanning people, works and institutions in two underrepresented traditions. Keep the candidate count small enough to review, then size subsequent batches by how many claims reviewers can resolve.
+Use the existing Node CLI for bounded, free Wikimedia intake. Start with a small smoke cohort, then aim for about 25 explicit QIDs spanning people, works and institutions in two underrepresented traditions. Size subsequent batches by how many claims reviewers can resolve.
 
 | Route | Matlas use |
 | --- | --- |
@@ -11,13 +11,27 @@ Use the existing Node CLI for a bounded, free Wikimedia pilot. Start with about 
 
 Use a descriptive User-Agent with the maintainer’s project contact. Follow continuation tokens, honor rate limits and retry directions, and cache complete responses for each review batch. Keep raw batches in ignored artifacts. Wikimedia access policies apply to anonymous reads. Wikidata structured data is CC0. If later work reuses Wikipedia text or Commons media, check its own attribution and license requirements. The pilot uses original catalogue summaries and links to evidence. [Wikimedia access policy](https://www.mediawiki.org/wiki/Wikimedia_APIs/Access_policy) · [Rate limits](https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits) · [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing)
 
-First extend staged output to show the QID, revision, article revision, claim IDs, ranks, qualifiers and evidence URLs alongside existing catalogue values. Flag duplicate QIDs, redirects, similar aliases and unresolved targets for review. Record decisions at claim level. Test replay from a saved fixture and verify a second import leaves the curated source files byte-for-byte unchanged. Run live after a project contact is configured. Integrate the accepted batch through the existing catalogue builders and check search, timeline, places and profiles. Keep network fetches in the CLI and the production browser offline-capable.
+The staging CLI shows QIDs, pinned article revisions, claim IDs, ranks, qualifiers and raw references alongside possible catalogue matches. Match signals are confirmed external IDs and normalized names or aliases. Save decisions at claim level and check unresolved relationship targets during CAT-07. The smoke fixture checks replay without a catalogue rewrite. Integrate accepted results through the catalogue builders and check search, timeline, places and profiles. The CLI handles network access while the production browser remains offline-capable.
 
 ## Connections
 
 Start with high-specificity edges. For example, Wikidata’s author property can propose a work-to-person `written by` edge. Verify authorship against the exact edition or archive record and resolve both endpoints to stable Matlas IDs. Employment can propose `worked at` when the source and qualifiers support the role. A person-to-person student claim cannot be mapped to the institution-oriented `studied at` predicate without a suitable target and evidence. Save the source claim, direction, applicable interval, and disposition before integration. [Author property](https://www.wikidata.org/wiki/Property:P50) · [Employer property](https://www.wikidata.org/wiki/Property:P108) · [Student of property](https://www.wikidata.org/wiki/Property:P1066)
 
 Treat article links, shared institutions and co-mentions as leads. Require a source that supports the exact direction and strength of an influence or collaboration claim. Keep unresolved targets and conflicting claims in staging. Begin with a small connected set of existing records and verify both directions in profiles and date-filtered related places before adding denser graph views.
+
+## Live pilot
+
+The first live run staged five items with both Wikidata and Wikipedia revisions. Two controls exercised matching before integration, and two new records passed claim review. Matlas lists both new records under **No mapped location**. The staged file is `.artifacts/wikidata-candidates.json`, with the pre-integration snapshot in `.artifacts/wikimedia-pilot-before.json`.
+
+| Candidate | Wikidata revision | Wikipedia revision | Review decision |
+| --- | --- | --- | --- |
+| Qin Jiushao, Q565225 | 2557839694 | [1349679114](https://en.wikipedia.org/wiki/Special:PermanentLink/1349679114) | Matches the existing author. Keep the existing approximate lifespan and avoid inferring activity from birthplace or choosing between upstream birth years |
+| Mathematical Treatise in Nine Sections, Q997981 | 2515890787 | [1375650355](https://en.wikipedia.org/wiki/Special:PermanentLink/1375650355) | Accept the 1247 work and authorship. Exclude the upstream suggestion that it is an edition or translation of the earlier Nine Chapters. Keep publication place unspecified. [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Qin_Jiushao/) |
+| Takakazu Seki, Q470531 | 2582142412 | [1388679959](https://en.wikipedia.org/wiki/Special:PermanentLink/1388679959) | Leave staged for a separate review of dates and activity geography. [National Diet Library](https://www.ndl.go.jp/math/e/s1/2.html) |
+| Takebe Katahiro, Q662447 | 2567394545 | [1357325914](https://en.wikipedia.org/wiki/Special:PermanentLink/1357325914) | Accept the 1664–1739 lifespan and summary of his mathematical work. Leave the activity marker and a student relationship for later review. [MacTutor](https://mathshistory.st-andrews.ac.uk/Biographies/Takebe/) · [National Diet Library](https://www.ndl.go.jp/math/e/s1/2.html) |
+| Prasanta Chandra Mahalanobis, Q561478 | 2572534558 | [1391682258](https://en.wikipedia.org/wiki/Special:PermanentLink/1391682258) | Exact external-ID control. Preserve the reviewed Kolkata record |
+
+After integration, a second live import found the two additions by exact Wikidata ID. `npm test` passed, including repeated deterministic fixtures, redirect and continuation coverage, 25-item request boundaries, and missing-revision handling. The browser opened both accepted records from search, the timeline and the place fallback and checked their source links. The catalogue validates 136 records, 56 places and 47 relationships.
 
 ## Importance
 

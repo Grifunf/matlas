@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
 import { createServer } from 'vite'
-import { fetchCandidates } from './import-wikidata.mjs'
+import { fetchCandidates, reviewCandidates } from './import-wikidata.mjs'
 import { checkContent } from './check-release.mjs'
 
 const artifacts = new URL('../.artifacts/', import.meta.url)
@@ -16,10 +17,14 @@ async function verifyCatalogue() {
     server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] },
   })
   try {
-    const { entities, filtersDefault, places, relationships, visibleIn, visibleMapRecords } = await vite.ssrLoadModule('/src/catalog.ts')
+    const { entities, filtersDefault, normalize, places, relationships, visibleIn, visibleMapRecords } = await vite.ssrLoadModule('/src/catalog.ts')
+    await verifyImport(entities, normalize)
     const { extent, formatRange, formatYear, range } = await vite.ssrLoadModule('/src/schema.ts')
     const { playbackBounds, useAtlas } = await vite.ssrLoadModule('/src/store.ts')
     const { portraits } = await vite.ssrLoadModule('/src/portraits.ts')
+    const externalIds = entities.flatMap(record => record.wikidataId ? [record.wikidataId] : [])
+    assert.ok(externalIds.every(id => /^Q[1-9]\d*$/.test(id)), 'Wikidata IDs use their canonical format')
+    assert.equal(new Set(externalIds).size, externalIds.length, 'Wikidata IDs are unique')
     const ids = new Set(entities.map(record => record.id))
     assert.equal(ids.size, entities.length, 'Entity identifiers are unique')
     assert.ok(entities.length >= 100, 'The catalogue contains at least 100 records')
@@ -153,26 +158,76 @@ function verifyReleaseChecks() {
   assert.equal(checkContent('dist/app.js', 'https://example.invalid'), undefined)
 }
 
-async function verifyImport() {
+async function verifyImport(entities, normalize) {
   const claims = {
     P569: [{ id: 'Q9038$test', rank: 'normal', mainsnak: {
       snaktype: 'value', datavalue: { value: { time: '+0780-00-00T00:00:00Z', precision: 9 } },
     }, references: [{ hash: 'test-reference' }] }],
   }
-  const fixture = { id: 'Q9038', labels: { en: { value: 'Al-Khwarizmi' } }, claims, lastrevid: 123 }
-  const candidate = await fetchCandidates(['Q9038', 'Q9038'], 'maintainer@example.invalid', async (url, options) => {
+  const fixture = {
+    id: 'Q9038', labels: { en: { value: 'Al-Khwarizmi' } },
+    aliases: { en: [{ value: 'Al Khwarizmi' }, { value: 'New alias' }] },
+    claims, lastrevid: 123, sitelinks: { enwiki: { title: 'Al-Khwarizmi redirect' } },
+  }
+  const fetcher = async (url, options) => {
     const request = new URL(url)
-    assert.equal(request.hostname, 'www.wikidata.org')
-    assert.equal(request.searchParams.get('ids'), 'Q9038')
     assert.equal(request.searchParams.get('maxlag'), '5')
     assert.match(options.headers['User-Agent'], /^Matlas/)
-    return Response.json({ entities: { Q9038: fixture } })
-  })
+    if (request.hostname === 'www.wikidata.org') {
+      assert.equal(request.searchParams.get('ids'), 'Q9038|Q999999|Q561478')
+      return Response.json({
+        redirects: [{ from: 'Q999999', to: 'Q9038' }],
+        entities: { Q9038: fixture, Q561478: { id: 'Q561478', lastrevid: 321 } },
+      })
+    }
+    assert.equal(request.hostname, 'en.wikipedia.org')
+    assert.equal(request.searchParams.get('titles'), 'Al-Khwarizmi redirect')
+    if (!request.searchParams.has('continue')) {
+      return Response.json({
+        query: { redirects: [{ from: 'Al-Khwarizmi redirect', to: 'Al-Khwarizmi' }], pages: [] },
+        continue: { continue: '||', rvcontinue: 'fixture' },
+      })
+    }
+    assert.equal(request.searchParams.get('rvcontinue'), 'fixture')
+    return Response.json({ query: { pages: [{ title: 'Al-Khwarizmi', revisions: [{ revid: 456 }] }] } })
+  }
+  const inputs = ['Q9038', 'Q9038', 'Q999999', 'Q561478']
+  const staged = async () => reviewCandidates(await fetchCandidates(inputs, 'maintainer@example.invalid', fetcher), entities, normalize)
+  const source = new URL('../src/catalog.ts', import.meta.url)
+  const before = await readFile(source)
+  const candidate = await staged()
+  assert.deepEqual(await staged(), candidate)
+  assert.deepEqual(await readFile(source), before)
+  assert.equal(candidate.length, 2)
   assert.equal(candidate[0].provenance.revision, 123)
+  assert.deepEqual(candidate[0].provenance.redirectedFrom, ['Q999999'])
+  assert.equal(candidate[0].provenance.article.url, 'https://en.wikipedia.org/wiki/Special:PermanentLink/456')
+  assert.equal(candidate[0].catalogueMatches[0].current.id, 'al-khwarizmi')
+  assert.deepEqual(candidate[0].catalogueMatches[0].possibleNewNames, ['New alias'])
+  assert.equal(candidate[1].provenance.article.status, 'no-sitelink')
+  assert.equal(candidate[1].catalogueMatches[0].reason, 'wikidata-id')
+  const groupedIds = Array.from({ length: 26 }, (_, index) => 'Q' + (index + 200))
+  const requests = []
+  const grouped = await fetchCandidates(groupedIds, 'maintainer@example.invalid', async url => {
+    const request = new URL(url)
+    if (request.hostname === 'www.wikidata.org') {
+      const ids = request.searchParams.get('ids').split('|')
+      requests.push(ids.length)
+      return Response.json({ entities: Object.fromEntries(ids.map(id => [id, {
+        id, sitelinks: { enwiki: { title: id } },
+      }])) })
+    }
+    const titles = request.searchParams.get('titles').split('|')
+    requests.push(titles.length)
+    return Response.json({ query: { pages: titles.map(title => ({ title, missing: true })) } })
+  })
+  assert.equal(grouped.length, groupedIds.length)
+  assert.ok(grouped.every(item => item.provenance.article.status === 'missing-revision'))
+  assert.deepEqual(requests, [25, 1, 25, 1])
   assert.equal(candidate[0].statements.birthDate[0].value.precision, 9)
   assert.equal(candidate[0].statements.birthDate[0].references[0].hash, 'test-reference')
   await assert.rejects(() => fetchCandidates(['certainly-not-an-id'], 'maintainer@example.invalid'), /item IDs/)
-  console.log('Wikidata import request and provenance mapping verified with a fixture.')
+  console.log('Wikimedia requests, article revisions and catalogue matches verified with repeatable fixtures.')
 }
 
 async function verifyBrowser(url) {
@@ -562,6 +617,23 @@ async function verifyPlacesFallback(url, channel) {
     await page.screenshot({ path: fileURLToPath(new URL('matlas-nightingale-320.png', artifacts)) })
     await profile.getByRole('button', { name: /Florence Nightingale written by/ }).press('Enter')
     await expect(profile.getByRole('heading', { name: 'Florence Nightingale', exact: true })).toBeVisible()
+    for (const [query, name, year, source] of [
+      ['shushu jiuzhang', 'Mathematical Treatise in Nine Sections', '1247', 'Qin_Jiushao'],
+      ['takebe', 'Takebe Katahiro', '1722', 'Takebe'],
+    ]) {
+      await page.getByRole('combobox', { name: 'Search the atlas' }).fill(query)
+      const heading = profile.getByRole('heading', { name, exact: true })
+      await page.getByRole('option', { name: new RegExp('^' + name) }).click()
+      await expect(heading).toBeInViewport()
+      await applyDates(year)
+      await page.getByLabel('Time chart').getByRole('button', { name, exact: true }).press('Enter')
+      await expect(heading).toBeFocused()
+      const record = list.getByRole('button', { name: new RegExp('^' + name) })
+      if (!(await record.isVisible())) await group('No mapped location').tap()
+      await record.tap()
+      await expect(record).toHaveAttribute('aria-current', 'true')
+      await expect(profile.locator('.sources a[href$="/Biographies/' + source + '/"]')).toBeVisible()
+    }
     assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
     console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')
   } finally {
@@ -623,7 +695,6 @@ async function verifyEngine(url, engine) {
 }
 
 await verifyCatalogue()
-await verifyImport()
 verifyReleaseChecks()
 const { child, url } = await startServer({ port: '0' })
 try {

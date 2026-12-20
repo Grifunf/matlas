@@ -26,6 +26,7 @@ export type PlaceAssertion = {
 }
 export type Entity = {
   id: string
+  wikidataId?: string
   name: string
   aliases?: string[]
   kind: Kind

@@ -61,7 +61,7 @@ The public contact and named reviewer are release prerequisites in [BETA-07](../
 
 The [bulk catalogue plan](bulk-catalogue.md) compares Wikimedia retrieval options and defines the staged review for claims, connections and importance.
 
-[import-wikidata.mjs](../scripts/import-wikidata.mjs) accepts explicit QIDs or defaults to `Q9038` and `Q8747`. It deduplicates IDs, makes batches of up to 25, sends English-language label requests, and uses Wikimedia’s retry guidance for rate limits and max-lag responses. The staging file includes its fetch time, source links, Wikidata revision, and selected raw claims with ranks, references, and qualifiers.
+[import-wikidata.mjs](../scripts/import-wikidata.mjs) accepts explicit QIDs or defaults to `Q9038` and `Q8747`. It deduplicates IDs, fetches Wikidata entities and English Wikipedia revisions in batches of up to 25, and follows Wikimedia’s retry guidance. Each candidate retains raw claims, ranks, references, qualifiers and the Wikidata revision. Its article evidence records the pinned Wikipedia revision or a status for a missing sitelink or revision.
 
 ```powershell
 $env:MATLAS_WIKIMEDIA_CONTACT = '<your project contact URL or email>'
@@ -70,6 +70,6 @@ npm run import:wikidata -- Q9038 Q8747
 
 The command writes `.artifacts/wikidata-candidates.json` after a successful complete fetch. The next successful run replaces the staged file. Archive a copy outside the public asset tree if it is needed for review. The browser uses the reviewed source catalogue. Candidates require evidence review and intentional edits before publication.
 
-When reviewing a candidate, compare QID and aliases with the existing record. Read raw date precision and calendar model, retain qualifiers such as uncertain date ranges, and distinguish occupation or birthplace from documented activity. Resolve place IDs against verified coordinates and keep the original revision and evidence links. Editorial summaries must describe what the cited evidence supports.
+When reviewing a candidate, use `catalogueMatches` to compare confirmed QIDs and normalized name or alias matches. Name matches are leads. Each match includes the current assertions and proposed names missing from the record. Read raw date precision and calendar model, retain qualifiers such as uncertain date ranges, and distinguish occupation or birthplace from documented activity. Resolve place IDs against verified coordinates and keep the original revision and evidence links. Record confirmed external identity in the optional `wikidataId` field. Editorial summaries must describe what the cited evidence supports.
 
 The current automated suite verifies the request and response transformation with a fixture. A live import needs a project contact and Wikimedia access. [Wikidata data access](https://www.wikidata.org/wiki/Wikidata:Data_access) · [Wikidata licensing](https://www.wikidata.org/wiki/Wikidata:Licensing) · [Wikimedia User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy)

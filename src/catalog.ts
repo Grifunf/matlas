@@ -47,6 +47,11 @@ const biographical = people.map(row => {
 export const entities: Entity[] = [
   scholar, ...biographical, ...works.map(work),
   {
+    ...person(['takebe-katahiro', 'Takebe Katahiro', 1664, 1739, '', 'Analysis', 'Takebe',
+      'Takebe helped develop and transmit the mathematics of the Seki school. His Tetsujutsu Sankei presents his own research methods.']),
+    wikidataId: 'Q662447',
+  },
+  {
     id: 'florence-nightingale', name: 'Florence Nightingale', kind: 'person',
     disciplines: ['mathematics'], branches: ['Probability'],
     dates: [{ role: 'lifespan', range: range(1820, 1910), precision: 'range', source: mac('Biographies/Nightingale', 'Florence Nightingale') }],
@@ -61,7 +66,7 @@ export const entities: Entity[] = [
     }],
   },
   {
-    id: 'mahalanobis', name: 'Prasanta Chandra Mahalanobis', aliases: ['P. C. Mahalanobis'],
+    id: 'mahalanobis', wikidataId: 'Q561478', name: 'Prasanta Chandra Mahalanobis', aliases: ['P. C. Mahalanobis'],
     kind: 'person', disciplines: ['mathematics'], branches: ['Probability'],
     dates: [{ role: 'lifespan', range: range(1893, 1972), precision: 'range', source: mahalanobisMemoir }],
     places: [{ place: 'kolkata', role: 'worked', precision: 'city', source: mahalanobisMemoir,
@@ -111,6 +116,7 @@ export const relationships: Relationship[] = [
   edge('liber-abaci', 'written by', 'fibonacci'),
   edge('nasir-al-din', 'worked at', 'maragha'),
   edge('jade-mirror', 'written by', 'zhu'),
+  edge('mathematical-treatise-nine-sections', 'written by', 'qin'),
   edge('kerala-series', 'discovered by', 'madhava'),
   edge('al-kashi', 'worked at', 'samarkand-observatory'),
   edge('summa', 'written by', 'pacioli'),
