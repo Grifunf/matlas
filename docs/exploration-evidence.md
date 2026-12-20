@@ -13,3 +13,11 @@ The baseline was built from `5d05464` and served by the production Node 22.24.0 
 Elapsed values include scripted input, browser automation and assertions. The map sample includes a fixed 350 ms observation window. With one run per viewport and software rendering, timing differences are descriptive. Map frames exceeding 33.5 ms changed from 20 to 22 on desktop and 35 to 29 on the phone-width run. The phone brush registered 0.177 total layout shift in both runs, including shifts following input.
 
 The measured UI-02 target was to reveal both headings without a separate scroll on phone widths. Visibility immediately after selection improved from zero of two to two of two at 390 px and stayed two of two at 1440 px. Pointer search uses immediate scrolling in the stacked layout. The production regression suite also exercises keyboard selection and focus restoration, timeline dates and seeking, and place browsing with WebGL disabled.
+
+## Responsive layout
+
+The compact timeline keeps two control rows as dates and playback change. Stop stays in place and becomes available when a playback frame exists. The featured strip keeps its height when filtering removes every featured figure, and compact map attribution has its own space below the legend.
+
+In the UI-03 journey capture at 390 px, the brush layout-shift sum fell from 0.177 to 0.022. The brush still applied a custom date filter and the slider still moved the playback cursor. The capture preceded the final compact map attribution adjustment. Raw results and screenshots are in `.artifacts/polish*`. The 320 px production assertions verify that filtering and seeking leave the chart at the same offset within the panel, that the long Al-Jabr title and image credit are visible, and that map attribution clears the legend. The browser suite writes `matlas-320-profile.png` and `matlas-320-timeline.png` to `.artifacts/`.
+
+`npm test` passed on Edge 159.0.4402.72. `npm run verify -- --cross-browser` passed on the same build with Edge, WebKit 27.2 and Firefox 162.0.1. Firefox could not create even a blank page in the managed shell. The successful cross-browser run used the local shell outside that restriction.

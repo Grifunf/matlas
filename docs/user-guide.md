@@ -4,7 +4,7 @@
 
 Use the [README launch instructions](../README.md#open-on-localhost) to run from source or start the portable Windows package. The default local address is [http://127.0.0.1:4173](http://127.0.0.1:4173). The app bundles the map, catalogue, fonts, and images, so the open atlas can be explored offline. Opening a citation or image credit takes you to its external source. When you select an associated place, the profile’s **Sources** section updates to show the evidence for that location when available.
 
-The desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack, and **View profile** jumps to the selected record.
+The desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack. Choosing a search result brings its heading into view, and **View profile** jumps to the selected record from the map.
 
 ## Find a person, work, or place
 

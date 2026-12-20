@@ -244,10 +244,9 @@ export function Timeline({ onKeyboardSelect }: { onKeyboardSelect: (opener: SVGS
             {playing ? <Pause size={14}/> : finished ? <RotateCcw size={14}/> : <Play size={14}/>}
             <span>{playbackAction}</span>
           </button>
-          {playback && <button className="tool-button playback-stop" aria-label="Stop timeline" title="Stop timeline"
-            onClick={stopPlayback}><Square size={12}/></button>}
+          <button className="tool-button playback-stop" aria-label="Stop timeline" title="Stop timeline"
+            disabled={!playback} onClick={stopPlayback}><Square size={12}/></button>
         </div>
-        {selection && <button className="history-selection" onClick={() => setSelection(null)} title="Clear selected period">{formatRange(selection)} <X size={12}/></button>}
         <button className={picking ? 'tool-button active' : 'tool-button'} title="Select a date or drag a range" aria-pressed={picking}
           onClick={event => {
             focusDateField.current = !picking && event.detail === 0
@@ -267,6 +266,7 @@ export function Timeline({ onKeyboardSelect }: { onKeyboardSelect: (opener: SVGS
           <button title="Zoom in" aria-label="Zoom in timeline" onClick={() => changeZoom(.5)}><Plus size={16}/></button>
           <button title="Pan later" aria-label="Pan timeline later" onClick={() => pan(1)}><ChevronRight size={15}/></button>
         </div>
+        {selection && <button className="history-selection" onClick={() => setSelection(null)} title="Clear selected period">{formatRange(selection)} <X size={12}/></button>}
       </div>
     </div>
     <div className="playback-settings">
