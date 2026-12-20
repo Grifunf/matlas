@@ -39,6 +39,22 @@
       "url": "https://www.geonames.org/3936456/lima.html"
     }
   },
+  "poznan": {
+    "name": "Poznań",
+    "coordinates": [16.92993, 52.40692],
+    "source": {
+      "title": "GeoNames · Poznań",
+      "url": "https://www.geonames.org/3088171/poznan.html"
+    }
+  },
+  "liege": {
+    "name": "Liège",
+    "coordinates": [5.56749, 50.63373],
+    "source": {
+      "title": "GeoNames · Liège",
+      "url": "https://www.geonames.org/2792413/liege.html"
+    }
+  },
   "pune": {
     "name": "Pune (Poona)",
     "coordinates": [73.85535, 18.51957],

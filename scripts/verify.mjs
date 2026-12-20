@@ -697,6 +697,8 @@ async function verifyPlacesFallback(url, channel) {
       ['martynas pocobutas', 'Marcin Poczobutt-Odlanicki', '1766', 'https://www.vle.lt/straipsnis/martynas-pocobutas/', 'Vilnius (Wilno)', 'Vilnius'],
       ['mieczyslaw lazarski', 'Mieczysław Łazarski', '1887', 'https://www.ipsb.nina.gov.pl/a/biografia/mieczyslaw-lazarski', 'Lwów (Lviv)', 'Lviv'],
       ['raghunath dhondo karve', 'Raghunath Dhondo Karve', '1921', 'https://vishwakosh.marathi.gov.in/16852/', 'Pune (Poona)', 'Pune'],
+      ['hieronim martynowski', 'Hieronim Martynowski', '1859', 'https://jbc.bj.uj.edu.pl/Content/582051/0257_NDIGCZAS026703_79756154.pdf#page=3', 'Liège', 'Liège'],
+      ['witold milewski', 'Witold Milewski', '1850', 'https://www.ipsb.nina.gov.pl/a/biografia/franciszek-witold-milewski', 'Poznań', 'Poznań'],
       ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
     for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {

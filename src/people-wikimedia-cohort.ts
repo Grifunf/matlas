@@ -12,6 +12,10 @@ const karve = {
   title: 'Raghunath Dhondo Karve · Marathi Vishwakosh',
   url: 'https://vishwakosh.marathi.gov.in/16852/',
 }
+const societyPresidents = {
+  title: 'Indian Mathematical Society and its presidents · MacTutor',
+  url: 'https://mathshistory.st-andrews.ac.uk/Societies/Indian/',
+}
 const paranjpye = {
   title: 'R. P. Paranjpye · Indian Mathematical Society',
   url: 'https://indianmathsoc.org/pdf/Paranjapye.pdf',
@@ -254,6 +258,15 @@ const biographies: Omit<Entity, 'kind' | 'disciplines'>[] = [
       note: 'Karve taught mathematics at Deccan College in Pune in 1921.' }],
     context: 'Karve earned a master’s degree in mathematics and taught the subject at several Indian colleges, including Elphinstone College in Mumbai and Deccan College in Pune.',
     sources: [karve],
+  },
+  {
+    id: 'hoon-balakram', name: 'Hoon Balakram', wikidataId: 'Q15989820', aliases: ['H. Balakram'],
+    branches: [],
+    dates: [{ role: 'activity', range: range(1921, 1926), precision: 'range', source: societyPresidents }],
+    places: [],
+    subtitle: '1921–1926 presidency of the Indian Mathematical Society',
+    context: 'Balakram served as president of the Indian Mathematical Society from 1921 to 1926, following A. C. L. Wilkinson.',
+    sources: [societyPresidents],
   },
 ]
 

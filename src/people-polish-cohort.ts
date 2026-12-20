@@ -8,7 +8,7 @@ type Biography = {
   aliases?: string[]
   years: YearRange
   dateRole?: 'activity'
-  datePrecision?: 'debated'
+  datePrecision?: 'circa' | 'debated'
   subtitle?: string
   attributionNote?: string
   branches: string[]
@@ -354,6 +354,7 @@ const biographies: Biography[] = [
     context: 'Milewski wrote his 1842 dissertation on infinite branches of fourth-degree algebraic curves and taught mathematics in Poznań.',
     source: { title: 'Franciszek Witold Milewski · Polish Biographical Dictionary',
       url: 'https://www.ipsb.nina.gov.pl/a/biografia/franciszek-witold-milewski' },
+    appointment: { place: 'poznan', year: 1850, note: 'Milewski joined the staff of the St Mary Magdalene Gymnasium in Poznań in 1850.' },
   },
   {
     id: 'antoni-dabrowski', wikidataId: 'Q11686386', name: 'Antoni Dąbrowski',
@@ -396,9 +397,12 @@ const biographies: Biography[] = [
   },
   {
     id: 'wincenty-ankudowicz', wikidataId: 'Q4066507', name: 'Wincenty Ankudowicz', aliases: ['Vikenty Ankudovich'],
-    years: [1792, 1876], branches: ['Analysis', 'Probability'],
+    years: [1792, 1876], datePrecision: 'debated', branches: ['Analysis', 'Probability'],
     context: 'Ankudowicz taught calculus and finite differences at St Petersburg University. He introduced a course on probability there in 1837–1838.',
     source: { title: 'Artur Kijas, Wincenty Ankudowicz · Polish Petersburg', url: 'https://www.polskipetersburg.pl/hasla/ankudowicz-wincenty' },
+    attributionNote: 'These dates follow Artur Kijas’s dedicated biography. The institutional history gives 1856 as the death year.',
+    additionalSources: [{ title: 'St Petersburg University and its Polish faculty · Polish Petersburg',
+      url: 'https://www.polskipetersburg.pl/instytucja/uniwiersitietskaja-nab-nr-7-9' }],
     appointment: { place: 'saint-petersburg', year: 1831, note: 'Ankudowicz became extraordinary professor of mathematics at St Petersburg University in 1831.' },
   },
   {
@@ -464,6 +468,123 @@ const biographies: Biography[] = [
     years: [1879, 1879], dateRole: 'activity', branches: ['Arithmetic'], subtitle: '1879 manual on commercial arithmetic',
     context: 'Kramsztyk wrote a manual on commercial arithmetic for Polish readers. His other publications introduced topics in physics and the natural sciences.',
     source: { title: 'Stanislaus Kramsztyr · Jewish Encyclopedia', url: 'https://jewishencyclopedia.com/articles/9496-kramsztyr-stanislaus' },
+  },
+  {
+    id: 'antoni-wyrwicz', wikidataId: 'Q9157655', name: 'Antoni Wyrwicz',
+    years: [1791, 1865], branches: ['Algebra', 'Geometry'],
+    context: 'Wyrwicz taught higher mathematics at Vilnius University. His published school texts include introductory geometry and notes on algebra.',
+    source: { title: 'Antoni Wyrwicz · Lietuvos matematikos rinkinys', url: 'https://www.zurnalai.vu.lt/LMR/en/article/view/24220' },
+    additionalSources: [{ title: 'Antoni Wyrwicz, Notes on algebra · Institute of Mathematics PAS', url: 'https://rcin.org.pl/dlibra/publication/3593/edition/67213/' }],
+    appointment: { place: 'vilnius', year: 1817, note: 'Wyrwicz began teaching higher mathematics at Vilnius University in 1817.' },
+  },
+  {
+    id: 'wincenty-karczewski', wikidataId: 'Q16615458', name: 'Wincenty Karczewski',
+    years: [1789, 1832], branches: [],
+    context: 'Karczewski worked at the Vilnius and Kraków observatories. In 1824 he published a book on astronomical phenomena.',
+    source: { title: 'Early work at the Kraków Observatory · Polish Academy of Arts and Sciences', url: 'https://pau.krakow.pl/PKHN-PAU/pkhn-pau-X-2010.pdf#page=194' },
+    additionalSources: [{ title: 'Wincenty Karczewski and his astronomy book · Polish science history catalogue', url: 'https://hint.org.pl/itd%3Dn314' }],
+    appointment: { place: 'krakow', year: 1823, note: 'Karczewski joined the Kraków Observatory as an adjunct in 1823.' },
+  },
+  {
+    id: 'hieronim-martynowski', wikidataId: 'Q20029745', name: 'Hieronim Martynowski',
+    years: [1807, 1861], branches: [],
+    context: 'Martynowski taught mathematics at Liège and published papers in French.',
+    source: { title: '1859 notice of Hieronim Martynowski’s Liège professorship · Czas',
+      url: 'https://jbc.bj.uj.edu.pl/Content/582051/0257_NDIGCZAS026703_79756154.pdf#page=3' },
+    additionalSources: [{ title: 'Hieronim Martynowski · 1865 obituary reproduced by Kurjer Wileński',
+      url: 'https://elibrary.mab.lt/server/api/core/bitstreams/ac911b94-f4b3-4b62-a2d2-13cc81a56999/content#page=5' }],
+    appointment: { place: 'liege', year: 1859, note: 'A report from 1859 identifies Martynowski as a mathematics professor in Liège.' },
+  },
+  {
+    id: 'marian-krosnowski', wikidataId: 'Q121470971', name: 'Marian Krosnowski', aliases: ['Marjan Krosnowski'],
+    years: [1837, 1891], branches: ['Analysis'],
+    context: 'Krosnowski taught higher mathematics and analytical mechanics for three decades at the St Petersburg Technological Institute.',
+    source: { title: 'Marian Krosnowski · Kurjer Warszawski obituary, 1891', url: 'https://jbc.bj.uj.edu.pl/Content/731079/0533_NDIGCZAS035218_113664105.pdf#page=5' },
+    appointment: { place: 'saint-petersburg', year: 1859, note: 'Krosnowski took the chair of higher mathematics at the Technological Institute in 1859.' },
+  },
+  {
+    id: 'wincenty-budrewicz', wikidataId: 'Q9374973', name: 'Wincenty Budrewicz',
+    years: [1795, 1850], datePrecision: 'circa', branches: [],
+    context: 'Budrewicz studied in the physics and mathematics faculty at Vilnius University and later taught mathematics and physics in Tver.',
+    source: { title: 'Historical notes on the Vilnius Philomaths · Nicolaus Copernicus University Digital Library', url: 'https://kpbc.umk.pl/Content/255314/PDF/EOD_OPEN_025_06.pdf#page=79' },
+    attributionNote: 'The historical source places his death around 1850. A later educator of the same name was born in 1880.',
+  },
+  {
+    id: 'jan-pankiewicz', wikidataId: 'Q56255901', name: 'Jan Pankiewicz',
+    years: [1859, 1859], dateRole: 'activity', branches: ['Algebra'], subtitle: '1859 encyclopedia article on algebra',
+    context: 'Pankiewicz wrote the algebra entry for Orgelbrand’s Polish encyclopedia. It described the field and surveyed historical accounts of its origins and methods.',
+    source: { title: 'Jan Pankiewicz, Algebra · Encyklopedyja powszechna', url: 'https://pl.wikisource.org/wiki/Encyklopedyja_powszechna_%281859%29/Algebra' },
+  },
+  {
+    id: 'szymon-krawczykiewicz', wikidataId: 'Q85869076', name: 'Szymon Krawczykiewicz',
+    years: [1804, 1881], branches: ['Arithmetic'],
+    context: 'Krawczykiewicz translated Franz Močnik’s arithmetic texts into Polish for school pupils. Several editions of his translations appeared in Lviv.',
+    source: { title: 'Franz Močnik, Arithmetic, translated by Szymon Krawczykiewicz · National Library catalogue data',
+      url: 'https://w.bibliotece.pl/3179009/Arytmetyka%2Bdo%2Bu%C5%BCytku%2Bc.%2Bk.%2Bni%C5%BCszego%2Bgimnazyum%2Bgalicyjskiego' },
+    additionalSources: [{ title: 'Karol Estreicher, Polish bibliography · University of Illinois scan',
+      url: 'https://libsysdigi.library.illinois.edu/oca/Books2008-03/bibliografiapols/bibliografiapols03estre/bibliografiapols03estre.pdf#page=158' }],
+  },
+  {
+    id: 'alfons-puchewicz', wikidataId: 'Q56255833', name: 'Alfons Puchewicz',
+    years: [1861, 1861], dateRole: 'activity', branches: [], subtitle: '1861 textbook on elementary mechanics',
+    context: 'Puchewicz wrote a secondary-school mechanics course. It covered statics and dynamics as well as the equilibrium and motion of fluids.',
+    source: { title: 'Historical bibliography of mechanics · Warsaw University of Technology Library', url: 'https://bcpw.bg.pw.edu.pl/Content/3871/PDF/03fkpt2_od1832.pdf#page=12' },
+  },
+  {
+    id: 'konrad-szelejkowski', wikidataId: 'Q85216423', name: 'Konrad Szelejkowski',
+    years: [1819, 1819], dateRole: 'activity', branches: [], subtitle: '1819 faculty appointment in St Petersburg',
+    context: 'Szelejkowski was among the professors on the physics and mathematics faculty when St Petersburg University opened in 1819.',
+    source: { title: 'St Petersburg University and its Polish faculty · Polish Petersburg', url: 'https://www.polskipetersburg.pl/instytucja/uniwiersitietskaja-nab-nr-7-9' },
+    appointment: { place: 'saint-petersburg', year: 1819, note: 'Szelejkowski was on the university’s physics and mathematics faculty in its opening year.' },
+  },
+  {
+    id: 'wojciech-urbanski', wikidataId: 'Q21157845', name: 'Wojciech Urbański',
+    years: [1820, 1903], branches: [],
+    context: 'Urbański taught mathematics and physics in Przemyśl and qualified as a lecturer in mathematical physics at the University of Lviv in 1850.',
+    source: { title: 'Mirosław Dąbrowski, Wojciech Urbański · Polish Society of Theoretical and Applied Electrical Engineering',
+      url: 'https://ptetis.pl/wp-content/uploads/2017/01/Wojciech-Urba%C5%84ski-org..pdf#page=1' },
+    appointment: { place: 'lviv', year: 1850, note: 'Urbański qualified as a lecturer in mathematical physics at the University of Lviv in 1850.' },
+  },
+  {
+    id: 'kajetan-laczynski', wikidataId: 'Q29246177', name: 'Kajetan Łączyński', aliases: ['Kajetan Joachim Łączyński'],
+    years: [1833, 1833], dateRole: 'activity', branches: [], subtitle: '1833 mathematical treatise on aeronautics',
+    context: 'Łączyński published a mathematical study of airship steering in 1833. The treatise applied calculations of forces and motion to a proposed design.',
+    source: { title: 'Kajetan Łączyński’s lecture on aeronautics · Foundation of Open Museum of Technology',
+      url: 'https://fomt.pl/images/ebooki/Prekursorzy.pdf#page=34' },
+    additionalSources: [{ title: 'Łączyński’s 1833 aeronautical study · Polish aviation history catalogue', url: 'https://www.samolotypolskie.pl/samoloty/15042/126/laczynski-sterowiec' }],
+  },
+  {
+    id: 'jozef-feliks-rogalinski', wikidataId: 'Q11731263', name: 'Józef Feliks Rogaliński', aliases: ['Józef Rogaliński'],
+    years: [1728, 1802], branches: ['Geometry'],
+    context: 'Rogaliński taught natural philosophy and assembled instruments for demonstrations in geometry, physics and astronomy at the Jesuit college in Poznań.',
+    source: { title: 'Mathematical and physical museum of the Jesuit college in Poznań · Nicolaus Copernicus University',
+      url: 'https://muzeumpamieci.umk.pl/wp-content/uploads/2021/11/Poznan-1762-1773-Musaeum-Mathematico-Phisicum-Kolegium-Jezuickie.pdf#page=5' },
+    additionalSources: [{ title: 'Józef Rogaliński · Museum of King Jan III’s Palace at Wilanów',
+      url: 'https://wilanow-palac.pl/pasaz-wiedzy/jozef-rogalinski-1728-1802-uczony-i-kaznodzieja-wielkopolski' }],
+    appointment: { place: 'poznan', year: 1762, note: 'Rogaliński began teaching and organizing the scientific collection at the Poznań Jesuit college in 1762.' },
+  },
+  {
+    id: 'leon-wituski', wikidataId: 'Q11754434', name: 'Leon Wituski', aliases: ['Leo Wituski'],
+    years: [1825, 1900], branches: [],
+    context: 'Wituski studied mathematics in Germany and completed his doctorate in Berlin in 1853. He then taught for decades in Poznań.',
+    source: { title: 'Leon Wituski · Obituary in Dziennik Poznański', url: 'https://www.wbc.poznan.pl/Content/158905/PDF/Content.pdf#page=1' },
+    additionalSources: [{ title: 'Mathematical genealogy of Dirichlet’s students · Oxford University',
+      url: 'https://people.maths.ox.ac.uk/porterm/research/priya_thesis_final.pdf#page=11' }],
+  },
+  {
+    id: 'erazm-szpaczynski', wikidataId: 'Q12172281', name: 'Erazm Szpaczyński', aliases: ['Erazm Spaczyński'],
+    years: [1848, 1912], branches: [],
+    context: 'Szpaczyński founded the Bulletin of Experimental Physics and Elementary Mathematics in Kyiv in 1886. He later taught mathematics and physics in Odesa.',
+    source: { title: 'Erazm Szpaczyński · City of Łódź historical note',
+      url: 'https://lodz.pl/files/public/user_upload/nr_133_19listopada_calosc._malypdf.pdf#page=15' },
+  },
+  {
+    id: 'maksymilian-horwitz', wikidataId: 'Q6740375', name: 'Maksymilian Horwitz', aliases: ['Henryk Walecki'],
+    years: [1908, 1908], dateRole: 'activity', branches: ['Geometry', 'Probability'], subtitle: '1908 Polish translation of Science and Hypothesis',
+    context: 'Horwitz translated Henri Poincaré’s Science and Hypothesis into Polish. The 1908 edition included discussions of mathematical reasoning, non-Euclidean geometry and probability.',
+    source: { title: 'Title page and contents of the 1908 Polish edition of Science and Hypothesis',
+      url: 'https://pl.wikisource.org/w/index.php?title=Nauka_i_Hypoteza&oldid=3269971' },
+    additionalSources: [{ title: 'Maksymilian Horwitz · YIVO Encyclopedia of Jews in Eastern Europe', url: 'https://encyclopedia.yivo.org/article.aspx/horwitz_maksymilian' }],
   },
 ]
 
