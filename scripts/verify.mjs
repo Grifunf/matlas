@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
 import { createServer } from 'vite'
-import { discoverCategory, fetchCandidates, measureCoverage, reviewCandidates, reviewRelationships } from './import-wikidata.mjs'
+import { discoverCategory, discoverList, discoverOccupation, fetchCandidates, measureCoverage, reviewCandidates, reviewRelationships } from './import-wikidata.mjs'
 import { checkContent } from './check-release.mjs'
 
 const artifacts = new URL('../.artifacts/', import.meta.url)
@@ -293,6 +293,38 @@ async function verifyImport(entities, normalize) {
   assert.equal(multilingualCoverage.inventoried, 4)
   assert.equal(multilingualCoverage.unlinked, 2)
   assert.equal(multilingualCoverage.matched, 1)
+  const listSource = await discoverList('List of fixture mathematicians', 'en', 'maintainer@example.invalid', async url => {
+    const request = new URL(url)
+    assert.equal(request.hostname, 'en.wikipedia.org')
+    assert.equal(request.searchParams.get('oldid'), '29')
+    assert.equal(request.searchParams.get('page'), null)
+    return Response.json({ parse: {
+      title: 'List of fixture mathematicians', revid: 29, wikitext: [
+        'Other text citing [[An unrelated place]].', '{{Wdtable row/person3|qid=Q561478}}',
+        '{{Wdtable row/person3|flag=fixture|qid=Q999999}}', '{{Wdtable row/person3|qid=Q561478}}',
+      ].join('\n'),
+    } })
+  }, 29)
+  assert.equal(listSource.url, 'https://en.wikipedia.org/wiki/Special:PermanentLink/29')
+  assert.equal(listSource.rowCount, 3)
+  assert.deepEqual(listSource.pages, [{ wikidataId: 'Q561478' }, { wikidataId: 'Q999999' }])
+  await assert.rejects(() => discoverList('List of fixture mathematicians', 'en', 'maintainer@example.invalid', async () =>
+    Response.json({ parse: { title: 'Another list', revid: 29, wikitext: '{{Wdtable row/person3|qid=Q561478}}' } }), 29), /different Wikipedia title/)
+  await assert.rejects(() => discoverList('List of fixture mathematicians', 'en', 'maintainer@example.invalid', async () =>
+    Response.json({ parse: { title: 'List of fixture mathematicians', revid: 29, wikitext: '{{Wdtable row/person3|qid=missing}}' } })), /valid Wikidata ID/)
+  const occupationSource = await discoverOccupation('Q170790', 'Q36', 2, 'maintainer@example.invalid', async url => {
+    const request = new URL(url)
+    assert.equal(request.hostname, 'www.wikidata.org')
+    assert.equal(request.searchParams.get('srsearch'), 'haswbstatement:P31=Q5 haswbstatement:P106=Q170790 haswbstatement:P27=Q36')
+    assert.equal(request.searchParams.get('srlimit'), '2')
+    return Response.json({ query: { search: [{ title: 'Q561478' }, { title: 'Q200' }] } })
+  })
+  const combined = measureCoverage([resumed, manual, polish, listSource, occupationSource], candidate)
+  assert.equal(combined.inventoried, 5)
+  assert.equal(combined.matched, 1)
+  assert.equal(combined.lists[0].revision, 29)
+  assert.equal(combined.lists[0].inventoried, 2)
+  assert.equal(combined.occupations[0].matched, 1)
   const groupedIds = Array.from({ length: 26 }, (_, index) => 'Q' + (index + 200))
   const requests = []
   const grouped = await fetchCandidates(groupedIds, 'maintainer@example.invalid', async url => {

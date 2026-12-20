@@ -72,6 +72,8 @@ Use `--resume PATH` to continue a saved manifest. The limit then counts new page
 
 Use `--edition pl` with `--category` to add Polish Wikipedia discovery, including when resuming an existing inventory. Use the canonical `Category:` prefix with the local category name. The manifest preserves the edition and permanent article revision for discovered pages. Known people deduplicate by Wikidata ID, while pages missing a QID stay separate by edition and page ID. [English and Polish coverage](mathematician-cohort-03.md)
 
+Use `--list TITLE --list-revision ID` for Wikipedia lists that use Wikidata person rows. Use `--occupation QID --citizenship QID --limit N` for a bounded Wikidata Action API search sample. The manifest saves the pinned list and the returned search IDs. On resume, the importer reuses both sources and recomputes coverage from the current local catalogue. Check the rank and provenance of indexed occupation and citizenship claims before reviewing any suggested addition. [List and occupation evidence](mathematician-coverage-sources.md)
+
 ```powershell
 $env:MATLAS_WIKIMEDIA_CONTACT = '<your project contact URL or email>'
 npm run import:wikidata -- Q9038 Q8747

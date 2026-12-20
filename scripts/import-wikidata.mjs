@@ -10,7 +10,7 @@ const wikipedia = 'https://en.wikipedia.org/w/api.php'
 const suggestedItems = ['Q9038', 'Q8747']
 const fields = {
   P31: 'instanceOf', P569: 'birthDate', P570: 'deathDate', P19: 'birthplace', P20: 'deathPlace',
-  P625: 'coordinates', P937: 'workLocation', P69: 'educatedAt', P108: 'employer',
+  P625: 'coordinates', P937: 'workLocation', P69: 'educatedAt', P108: 'employer', P27: 'citizenship',
   P101: 'fieldOfWork', P106: 'occupation', P577: 'publicationDate', P50: 'author', P571: 'inception',
   P1066: 'studentOf', P184: 'doctoralAdvisor',
 }
@@ -75,19 +75,23 @@ function requireContact(contact) {
   }
 }
 
+function wikipediaOrigin(edition) {
+  if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(edition) || edition.length > 20) {
+    throw new Error('Provide a Wikipedia edition code, such as en or pl.')
+  }
+  return 'https://' + edition + '.wikipedia.org'
+}
+
 export async function discoverCategory(category, limit, contact, fetcher = fetch, previous, edition = previous?.edition ?? 'en') {
   if (!/^Category:[^|\r\n]+$/u.test(category) || !category.slice(9).trim()) {
     throw new Error('Provide a Wikipedia title starting with the canonical Category: prefix.')
   }
-  if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(edition) || edition.length > 20) {
-    throw new Error('Provide a Wikipedia edition code, such as en or pl.')
-  }
+  const origin = wikipediaOrigin(edition)
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
     throw new Error('Category limit must be an integer from 1 to 50.')
   }
   if (previous && !previous.continuation) return previous
   requireContact(contact)
-  const origin = 'https://' + edition + '.wikipedia.org'
   const pages = new Map(previous?.pages.map(page => [page.pageId, page]))
   const target = pages.size + limit
   const seenCursors = new Set()
@@ -120,6 +124,60 @@ export async function discoverCategory(category, limit, contact, fetcher = fetch
   return {
     category, edition, url: origin + '/wiki/' + encodeURIComponent(category.replaceAll(' ', '_')),
     pages: [...pages.values()], continuation,
+  }
+}
+
+export async function discoverList(title, edition, contact, fetcher = fetch, revision) {
+  const origin = wikipediaOrigin(edition)
+  if (!title.trim() || /[|\r\n]/u.test(title)) throw new Error('Provide one Wikipedia list title.')
+  if (revision !== undefined && (!Number.isSafeInteger(revision) || revision <= 0)) {
+    throw new Error('Provide a positive Wikipedia revision ID.')
+  }
+  requireContact(contact)
+  const data = await requestJson(origin + '/w/api.php', {
+    action: 'parse', ...(revision ? { oldid: revision } : { page: title, redirects: '1' }),
+    prop: 'wikitext|revid', formatversion: '2',
+  }, contact, fetcher)
+  const parsed = data.parse
+  if (!parsed?.revid || !parsed.title || typeof parsed.wikitext !== 'string' || (revision && parsed.revid !== revision)) {
+    throw new Error('Wikipedia did not return the requested list revision.')
+  }
+  if (revision && parsed.title.replaceAll('_', ' ') !== title.trim().replaceAll('_', ' ')) {
+    throw new Error('The requested revision belongs to a different Wikipedia title.')
+  }
+  const rows = [...parsed.wikitext.matchAll(/^[ \t]*\{\{\s*Wdtable[ _]+row\/person3\b([^\n]*?)\}\}[ \t]*$/gimu)]
+  if (!rows.length) throw new Error('The list revision has no supported Wikidata person rows.')
+  const ids = new Set(rows.map(([, parameters]) => {
+    const id = /(?:^|\|)\s*qid\s*=\s*(Q[1-9]\d*)\s*(?=\||$)/iu.exec(parameters)?.[1]
+    if (!id) throw new Error('A Wikipedia list row is missing a valid Wikidata ID.')
+    return id.toUpperCase()
+  }))
+  return {
+    list: parsed.title, edition, revision: parsed.revid, rowCount: rows.length,
+    url: origin + '/wiki/Special:PermanentLink/' + parsed.revid,
+    pages: [...ids].map(wikidataId => ({ wikidataId })),
+  }
+}
+
+export async function discoverOccupation(occupation, citizenship, limit, contact, fetcher = fetch) {
+  if ([occupation, citizenship].some(id => !/^Q[1-9]\d*$/.test(id))) {
+    throw new Error('Provide Wikidata IDs for both occupation and citizenship.')
+  }
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) throw new Error('Occupation sample limit must be an integer from 1 to 50.')
+  requireContact(contact)
+  const search = `haswbstatement:P31=Q5 haswbstatement:P106=${occupation} haswbstatement:P27=${citizenship}`
+  const data = await requestJson(endpoint, {
+    action: 'query', list: 'search', srsearch: search, srnamespace: '0', srlimit: String(limit),
+    srprop: '', formatversion: '2',
+  }, contact, fetcher)
+  if (!Array.isArray(data.query?.search)) throw new Error('Wikidata did not return occupation search results.')
+  const ids = new Set(data.query.search.map(({ title }) => {
+    if (!/^Q[1-9]\d*$/.test(title)) throw new Error('Wikidata returned a non-item search result.')
+    return title
+  }))
+  return {
+    occupation, citizenship, limit, query: search, retrievedAt: new Date().toISOString(),
+    pages: [...ids].map(wikidataId => ({ wikidataId })), continuation: data.continue,
   }
 }
 
@@ -264,8 +322,14 @@ export function measureCoverage(discovery, candidates) {
   }
   return {
     ...summarize(discovery),
-    categories: discovery.map(source => ({
+    categories: discovery.filter(source => source.category).map(source => ({
       category: source.category, edition: source.edition ?? 'en', exhausted: !source.continuation, ...summarize([source]),
+    })),
+    lists: discovery.filter(source => source.list).map(source => ({
+      list: source.list, edition: source.edition, revision: source.revision, rowCount: source.rowCount, ...summarize([source]),
+    })),
+    occupations: discovery.filter(source => source.occupation).map(source => ({
+      occupation: source.occupation, citizenship: source.citizenship, limit: source.limit, ...summarize([source]),
     })),
   }
 }
@@ -275,6 +339,10 @@ async function main() {
     allowPositionals: true,
     options: {
       category: { type: 'string', multiple: true, default: [] },
+      list: { type: 'string' },
+      'list-revision': { type: 'string' },
+      occupation: { type: 'string' },
+      citizenship: { type: 'string' },
       edition: { type: 'string', default: 'en' },
       limit: { type: 'string', default: '12' },
       resume: { type: 'string' },
@@ -284,14 +352,18 @@ async function main() {
   if (values.help) {
     console.log('npm run import:wikidata -- [QID ...] [--category "Category:Title" ...] [--limit N]\n' +
       'Use --resume MANIFEST to continue its saved categories. Use --edition CODE for new categories.\n' +
+      'Use --list TITLE [--list-revision ID] for a Wikipedia list with Wikidata person rows.\n' +
+      'Use --occupation QID --citizenship QID for a bounded Wikidata occupation sample.\n' +
       'The limit applies to new pages per category.\n' +
       'Set MATLAS_WIKIMEDIA_CONTACT to your Wikimedia API contact.')
     return
   }
   const contact = process.env.MATLAS_WIKIMEDIA_CONTACT
+  if (values['list-revision'] && !values.list) throw new Error('--list-revision requires --list.')
+  if (Boolean(values.occupation) !== Boolean(values.citizenship)) throw new Error('Provide both --occupation and --citizenship.')
   const previous = values.resume ? JSON.parse(await readFile(values.resume, 'utf8')) : null
   if (previous && (!Array.isArray(previous.discovery) || !previous.discovery.length || !Array.isArray(previous.candidates))) {
-    throw new Error('Resume requires a manifest with discovered categories and candidates.')
+    throw new Error('Resume requires a manifest with discovery sources and candidates.')
   }
   const discovery = []
   const sources = [...(previous?.discovery ?? [])].map(source => ({
@@ -303,7 +375,18 @@ async function main() {
     }
   }
   for (const source of sources) {
-    discovery.push(await discoverCategory(source.category, Number(values.limit), contact, fetch, source.previous, source.edition))
+    discovery.push(source.previous && !source.category ? source.previous :
+      await discoverCategory(source.category, Number(values.limit), contact, fetch, source.previous, source.edition))
+  }
+  if (values.list !== undefined) {
+    const revision = values['list-revision'] === undefined ? undefined : Number(values['list-revision'])
+    const source = await discoverList(values.list, values.edition, contact, fetch, revision)
+    if (!discovery.some(saved => saved.list === source.list && saved.edition === source.edition && saved.revision === source.revision)) {
+      discovery.push(source)
+    }
+  }
+  if (values.occupation) {
+    discovery.push(await discoverOccupation(values.occupation, values.citizenship, Number(values.limit), contact))
   }
   const ids = discovery.length ? [
     ...positionals, ...discovery.flatMap(source => source.pages.flatMap(page => page.wikidataId ? [page.wikidataId] : [])),
