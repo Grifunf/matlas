@@ -22,6 +22,13 @@ try { catalog = await vite.ssrLoadModule('/src/catalog.ts') }
 finally { await vite.close() }
 
 const people = catalog.entities.filter(person => person.kind === 'person')
+const byCitation = new Map()
+for (const person of people) {
+  for (const url of new Set(person.sources.map(source => source.url))) {
+    if (!byCitation.has(url)) byCitation.set(url, [])
+    byCitation.get(url).push(person)
+  }
+}
 const known = new Map(people.filter(p => p.wikidataId).map(p => [p.wikidataId, p.id]))
 if (values.reconcile) {
   const candidates = await fetchCandidates([...known.keys()],
@@ -51,16 +58,25 @@ for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
 }
 
 const items = new Map()
-const staged = await optional('.artifacts/wikidata-candidates.json', { candidates: [] })
 const files = (await readdir(root)).filter(f => /^(archive|occupation)-\d+\.json$/.test(f)).sort()
-const catalogue = await optional(root + '/catalogue.json', { candidates: [] })
-for (const input of [staged, catalogue, ...files]) {
-  const batch = typeof input === 'string' ? await optional(root + '/' + input) : input
+const claims = (item, key) => (item.statements[key] ?? []).filter(c => c.rank !== 'deprecated' && c.type === 'value')
+function ingest(batch) {
   for (const item of batch.candidates) {
     if (!/^Q[1-9]\d*$/.test(item.id) || !Number.isSafeInteger(item.provenance.revision)) throw new Error('Invalid item')
-    if ((items.get(item.id)?.provenance.revision ?? 0) <= item.provenance.revision) items.set(item.id, item)
+    const revision = item.provenance.revision
+    if ((items.get(item.id)?.revision ?? 0) > revision) continue
+    // Keep full references on disk, retaining only the fields needed for this comparison.
+    items.set(item.id, {
+      id: item.id, revision, title: item.title, aliases: item.aliases,
+      human: claims(item, 'instanceOf').some(c => c.value.id === 'Q5'),
+      mathematician: claims(item, 'occupation').some(c => c.value.id === 'Q170790'),
+      slugs: claims(item, 'macTutor').map(c => c.value),
+    })
   }
 }
+ingest(await optional('.artifacts/wikidata-candidates.json', { candidates: [] }))
+ingest(await optional(root + '/catalogue.json', { candidates: [] }))
+for (const file of files) ingest(await optional(root + '/' + file))
 const census = await optional('.artifacts/world.json', { archive: [], occupation: [] })
 const links = new Map()
 const linked = new Set()
@@ -72,17 +88,14 @@ function link(q, slug) {
   linked.add(q)
 }
 for (const [q, slug] of census.archive) link(q, slug)
-const claims = (item, key) => (item.statements[key] ?? []).filter(c => c.rank !== 'deprecated' && c.type === 'value')
 for (const item of items.values()) {
-  if (claims(item, 'instanceOf').some(c => c.value.id === 'Q5')) {
-    for (const claim of claims(item, 'macTutor')) link(item.id, claim.value)
-  }
+  if (item.human) for (const slug of item.slugs) link(item.id, slug)
 }
 
 const index = []
 const review = []
 for (const [slug, labels] of archive) {
-  const citations = people.filter(p => p.sources.some(s => s.url === base + slug + '/'))
+  const citations = byCitation.get(base + slug + '/') ?? []
   const ids = [...links.get(slug) ?? []]
   const conflict = ids.length > 1 || (ids.length === 1 && citations.some(p => p.wikidataId) &&
     !citations.some(p => ids.includes(p.wikidataId)))
@@ -93,9 +106,7 @@ for (const [slug, labels] of archive) {
   index.push({ slug, names: [...labels], dates: dates.get(slug) ?? '', q, record })
 }
 for (const item of items.values()) {
-  if (linked.has(item.id) || known.has(item.id) ||
-      !claims(item, 'instanceOf').some(c => c.value.id === 'Q5') ||
-      !claims(item, 'occupation').some(c => c.value.id === 'Q170790')) continue
+  if (linked.has(item.id) || known.has(item.id) || !item.human || !item.mathematician) continue
   const labels = [item.title, ...item.aliases]
   if (labels.some(s => typeof s !== 'string' || /[<>\p{Cc}]/u.test(s) || s.length > 500)) throw new Error('Invalid label')
   index.push({ slug: '', names: labels, dates: '', q: item.id, record: '' })
