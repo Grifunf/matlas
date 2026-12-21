@@ -6,6 +6,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 ## Open work
 
+**ROAD-03** (P0, depends on UI-04 and CAT-24) Done — Codex. Baseline `f14c306`. Verified Windows PowerShell with portable Node 22.24.0, npm.cmd 10.9.9, job help and offline replay of 26 indexes. Added feature checks to AGENTS.md. Local links and whitespace checked. UI-05 starts the [map-first brief](docs/map-first.md).
+
 **CAT-24** (P1, depends on CAT-22) Done — Codex. User prioritized agent operation before CAT-23. [Download runbook](docs/catalogue.md#on-demand-worldwide-biography-download). Live and offline commands returned 26 indexes, 3,818 rows, 3,357 URLs, 141 leads and one blank date. Unknown job rejected. Local links and npm test passed including invalid cache recovery and desktop/mobile journeys. CAT-23 reconciles identities next.
 
 **CAT-22** (P1, depends on CAT-14) Done — Codex. User-requested worldwide bulk data alongside CAT-21. [On-demand command](docs/catalogue.md#on-demand-worldwide-biography-download) in scripts/bulk-mathematicians.mjs. Live and offline runs yielded 3,357 biography URLs from 3,818 rows, 141 citation leads and one blank date (Gu Chaohao). npm test passed on retry after a browser focus timeout.
@@ -27,6 +29,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-02 | P0 | Smooth map, timeline, and profile interactions | Done | UI-01 | Pointer selection now reveals the compact profile. Repeat journey and `npm test` passed. [Comparison](docs/exploration-evidence.md) |
 | UI-03 | P0 | Polish responsive atlas layouts and feedback | Done | UI-02 | Compact chart offset, long profile and image credit, playback and attribution verified at 320 CSS px. Desktop and phone checks passed. [Responsive evidence](docs/exploration-evidence.md#responsive-layout) |
 | UI-04 | P0 | Improve profile reading and active-place cues | Done | UI-03 | Desktop place-state regression and 320 CSS px title and credit checks passed. [Profile evidence](docs/exploration-evidence.md#profile-reading-and-place-state) |
+| UI-05 | P0 | Prototype the full-window flat map and floating controls | Ready | ROAD-03 | Capture three widths and compare keyboard, touch, fallback, profile, timeline and filter journeys against the [brief](docs/map-first.md) |
+| UI-06 | P1 | Evaluate an optional globe | Queued | UI-05 | Compare offline rendering, far-side markers, date line, projection switching, fallback and performance before deciding the default |
 | NAV-01 | P1 | Specify and implement shareable views | Queued | Stable catalogue browsing entry point from BETA-05 | A copied URL restores supported record, camera, time range, and filters. Invalid fields recover safely and browser back/forward preserves logical navigation |
 | NAV-02 | P1 | Extend the catalogue browser | Queued | BETA-05 | Users can navigate counts and sort controls by keyboard and find records across location precision levels |
 | LEARN-01 | P1 | Add a first curated tour | Queued | Stable browsing and navigation | Each stop includes a cited caption and a resolvable record link. Ending or leaving the tour restores the documented manual filter state |

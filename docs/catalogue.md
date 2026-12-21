@@ -64,6 +64,8 @@ The public contact and named reviewer are release prerequisites in [BETA-07](../
 
 With Node 22 and installed dependencies, ask an agent to “Download mathematicians following AGENTS.md” or run `npm run --silent download -- mathematicians` from the root to download all 26 [MacTutor alphabetical indexes](https://mathshistory.st-andrews.ac.uk/Biographies/). The job spaces requests one second apart and saves each letter under `.artifacts/mactutor/`. It replaces `biographies.json` after processing all letters. After an interrupted refresh, rerun online to refresh all letters together. Use `npm run bulk:mathematicians -- --offline` to rebuild from the cached letters, which may have different retrieval dates.
 
+On Windows use the [PowerShell setup](development-release.md#setup-and-checkout) in the same shell as `npm.cmd run --silent download -- mathematicians`.
+
 The original `npm run bulk:mathematicians` also works. Expect exit code zero and a JSON line with the mode, file path, 26 indexes, row count, distinct URLs, citation leads and missing dates. On failure report the error. A previous combined file can still exist. Avoid concurrent refreshes.
 
 The job checks response completeness, parsed counts, index URLs, timestamps, identifiers, names, duplicates, conflicting lifespans and BC ordering. A drop above 10% per letter against the previous snapshot triggers review for possible truncation. Inspect the source before accepting a changed format or smaller inventory. All letters pass validation before cache writes. The combined file is replaced atomically. Historical accuracy still requires source review.

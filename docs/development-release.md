@@ -2,6 +2,18 @@
 
 ## Setup and checkout
 
+The verified environment is Windows PowerShell at `D:\Coding\matlas` with portable Node 22.24.0 and npm 10.9.9. Run these lines from the repository root in one shell. Repeat the PATH line for each agent shell call.
+
+```powershell
+$env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
+Get-Command node.exe,npm.cmd
+node.exe --version
+npm.cmd --version
+npm.cmd run --silent download -- --help
+```
+
+Replace the last line with `npm.cmd test` or the desired job. If the portable directory is absent, use a Windows installation of Node 22 with npm on PATH. For WSL use a separate Linux checkout with Linux Node 22, npm and its own `npm ci` installation. Sharing platform-specific `node_modules` across Windows and WSL can break the build.
+
 Run commands from the Matlas repository root. Node.js 22 LTS, npm, Git, and a Playwright-compatible browser cover the development and test workflow. A WebGL-capable browser is needed for the map. The Windows ZIP builder uses `tar.exe`, a Windows x64 Node executable, and its accompanying `LICENSE` file.
 
 ```sh

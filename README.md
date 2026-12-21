@@ -14,7 +14,7 @@ Extract `Matlas-windows-x64.zip` and double-click `Start-Matlas.cmd`. Open [http
 
 ### From source
 
-Install Node.js 22 LTS, then run these commands from the Matlas directory.
+Use Node.js 22 LTS from the Matlas directory. Windows agents with the portable runtime should [set PATH for each PowerShell call](docs/development-release.md#setup-and-checkout) and use `npm.cmd`. For a fresh checkout run the following commands.
 
 ```sh
 npm ci
