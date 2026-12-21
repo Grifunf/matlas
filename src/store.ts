@@ -18,6 +18,8 @@ type State = {
   baseLayer: BaseLayer
   connections: boolean
   playback: Playback | null
+  centuries: boolean
+  setCenturies: (enabled: boolean) => void
   playbackSpeed: PlaybackSpeed
   setPlaybackSpeed: (speed: PlaybackSpeed) => void
   seekPlayback: (year: number) => void
@@ -53,6 +55,13 @@ export function playbackBounds(domain: YearRange, selection: YearRange | null, m
   return start < end ? [start, end] : null
 }
 
+// Astronomical year 0 closes the first century BCE.
+const centuryEnd = (year: number, end: number) => Math.min(end, Math.ceil(year / 100) * 100) || 0
+
+export function frameStart(frame: Playback, centuries: boolean) {
+  return centuries ? Math.max(frame.start, Math.floor((frame.year - 1) / 100) * 100 + 1) : frame.start
+}
+
 const keyDate = (id: string) => {
   const date = entityById[id].dates[0].range
   return Math.round((date[0] + date[1]) / 2)
@@ -61,6 +70,7 @@ const keyDate = (id: string) => {
 export const useAtlas = create<State>((set) => ({
   filters: filtersDefault, domain: extent, selection: null, mode: 'period',
   selectedId: initialId, selectedDate: keyDate(initialId), selectedPlace: null, mapRequest: 0,
+  centuries: false, setCenturies: centuries => set({ centuries, playback: null }),
   baseLayer: 'terrain', connections: false, playback: null, playbackSpeed: 1,
   setPlaybackSpeed: (playbackSpeed) => set({ playbackSpeed }),
   seekPlayback: (target) => set(state => {
@@ -68,7 +78,7 @@ export const useAtlas = create<State>((set) => ({
     if (!bounds || !Number.isFinite(target)) return state
     const [start, end] = bounds
     const year = Math.max(start, Math.min(end, Math.round(target)))
-    return { playback: { start, end, year, playing: false } }
+    return { playback: { start, end, year: state.centuries ? centuryEnd(year, end) : year, playing: false } }
   }),
   togglePlayback: () => set(state => {
     const current = state.playback
@@ -76,13 +86,13 @@ export const useAtlas = create<State>((set) => ({
     const bounds = playbackBounds(state.domain, state.selection, state.mode)
     if (!bounds) return state
     const [start, end] = bounds
-    return { playback: { start, end, year: start, playing: true } }
+    return { playback: { start, end, year: state.centuries ? centuryEnd(start, end) : start, playing: !state.centuries || centuryEnd(start, end) < end } }
   }),
   advancePlayback: () => set(state => {
     const current = state.playback
     if (!current?.playing) return state
     const step = Math.ceil((current.end - current.start) / 32)
-    const year = Math.min(current.year + step, current.end)
+    const year = state.centuries ? centuryEnd(current.year + 1, current.end) : Math.min(current.year + step, current.end)
     return { playback: { ...current, year, playing: year < current.end } }
   }),
   stopPlayback: () => set({ playback: null }),
@@ -126,7 +136,7 @@ export const useAtlas = create<State>((set) => ({
   toggleConnections: () => set(state => ({ connections: !state.connections })),
   reset: () => set(state => ({
     playback: null, filters: filtersDefault, domain: extent, selection: null, mode: 'period', selectedId: null,
-    selectedPlace: null, mapRequest: state.mapRequest + 1, baseLayer: 'terrain', connections: false, playbackSpeed: 1,
+    centuries: false, selectedPlace: null, mapRequest: state.mapRequest + 1, baseLayer: 'terrain', connections: false, playbackSpeed: 1,
   })),
 }))
 

@@ -6,7 +6,7 @@ import { CalendarRange, ChevronDown, ChevronLeft, ChevronRight, Minus, Pause, Pl
 import { spotlight } from './spotlights'
 import { entities, matchesFilter, visibleIn } from './catalog'
 import { eras, extent, formatDate, formatRange, formatYear, markerColor, overlaps, year, type DateAssertion, type Entity, type YearRange } from './schema'
-import { playbackBounds, playbackSpeeds, useAtlas, zoomDomain } from './store'
+import { frameStart, playbackBounds, playbackSpeeds, useAtlas, zoomDomain } from './store'
 
 type Item = { entity: Entity; date: DateAssertion; index: number; x: number; end: number }
 type Group = { x: number; y: number; end: number; left: number; right: number; items: Item[]; label?: string; labelBefore?: boolean }
@@ -76,7 +76,7 @@ export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelec
   const [dateError, setDateError] = useState('')
   const anchor = useRef<number | null>(null)
   const { domain, selection, mode, filters, selectedId, selectedDate, setDomain, setSelection, setMode, select,
-    playback, playbackSpeed, setPlaybackSpeed, seekPlayback, togglePlayback, advancePlayback, stopPlayback } = useAtlas()
+    centuries, setCenturies, playback, playbackSpeed, setPlaybackSpeed, seekPlayback, togglePlayback, advancePlayback, stopPlayback } = useAtlas()
   const x = useMemo(() => scaleLinear().domain(domain).range([12, width - 12]), [domain, width])
   const base = useMemo(() => scaleLinear().domain(extent).range([12, width - 12]), [width])
   const behaviorRef = useRef<ReturnType<typeof zoom<SVGSVGElement, unknown>> | null>(null)
@@ -87,6 +87,9 @@ export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelec
   const playbackAction = playing ? 'Pause' : finished ? 'Replay' : 'Play'
   const playable = playbackBounds(domain, selection, mode)
   const playbackYear = playback?.year ?? playable?.[0]
+  const playbackLabel = centuries && playback ? formatRange([frameStart(playback, true), playback.year])
+    : playbackYear === undefined ? undefined : formatYear(playbackYear)
+  const sliderValue = (year: number) => centuries ? Math.ceil(year / 100) : year
 
   useLayoutEffect(() => {
     if (picking && focusDateField.current) fromRef.current?.focus()
@@ -102,9 +105,9 @@ export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelec
     if (!playing) return
     const timer = window.setInterval(() => {
       if (!document.hidden) advancePlayback()
-    }, 750 / playbackSpeed)
+    }, (centuries ? 1800 : 750) / playbackSpeed)
     return () => window.clearInterval(timer)
-  }, [playing, playbackSpeed, advancePlayback])
+  }, [playing, centuries, playbackSpeed, advancePlayback])
 
   useEffect(() => {
     const plot = plotRef.current
@@ -271,17 +274,22 @@ export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelec
       </div>
     </div>
     <div className="playback-settings">
+      <select className="step-mode" aria-label="Playback steps" value={centuries ? 'century' : 'continuous'}
+        onChange={event => setCenturies(event.target.value === 'century')}>
+        <option value="continuous">Continuous</option>
+        <option value="century">Century</option>
+      </select>
       <label className="playback-seek">
         <span>Seek</span>
-        <input type="range" min={playable?.[0] ?? 0} max={playable?.[1] ?? 0} step={1} value={playbackYear ?? 0}
-          aria-label="Seek playback year" aria-valuetext={playbackYear === undefined ? undefined : formatYear(playbackYear)}
+        <input type="range" min={sliderValue(playable?.[0] ?? 0)} max={sliderValue(playable?.[1] ?? 0)} step={1} value={sliderValue(playbackYear ?? 0)}
+          aria-label="Seek playback year" aria-valuetext={playbackLabel}
           disabled={!playable || picking} onChange={event => {
             setExpanded([])
-            seekPlayback(event.currentTarget.valueAsNumber)
+            seekPlayback(event.currentTarget.valueAsNumber * (centuries ? 100 : 1))
           }}/>
       </label>
       <output className="playback-clock" aria-label="Playback year" aria-live="off">
-        {playbackYear === undefined ? '' : formatYear(playbackYear)}
+        {playbackLabel}
       </output>
       <label className="mode-control playback-speed">
         <span>Speed</span>
@@ -348,7 +356,7 @@ export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelec
           y="0" height={AXIS} width={Math.max(2, Math.min(width - 12, x(visibleRange[1])) - Math.max(12, x(mode === 'period' ? visibleRange[0] : extent[0])))}
           className="selection-band" pointerEvents="none"/>}
         {playback && <g pointerEvents="none" aria-hidden="true">
-          <rect x={x(playback.start)} width={Math.max(1, x(playback.year) - x(playback.start))}
+          <rect x={x(frameStart(playback, centuries))} width={Math.max(1, x(playback.year) - x(frameStart(playback, centuries)))}
             y="23" height={AXIS - 23} className="playback-trail"/>
           <line x1={x(playback.year)} x2={x(playback.year)} y1="23" y2={AXIS + 5} className="playback-cursor"/>
           <circle cx={x(playback.year)} cy={AXIS} r="3" className="playback-cursor-tip"/>
@@ -363,7 +371,7 @@ export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelec
           const highlight = !!spotlight(item.entity.id)
           const color = active || highlight ? '#dcffa7' : markerColor(item.entity.kind)
           const count = group.items.length
-          const ahead = playback && group.items.every(({ date }) => date.range[0] > playback.year)
+          const ahead = playback && group.items.every(({ date }) => date.range[0] > playback.year || (centuries && date.range[1] < frameStart(playback, true)))
           const label = count === 1 ? item.entity.name : `${count} events near ${formatYear(Math.round(dateOf(item)))}`
           const open = (fromKeyboard = false) => {
             if (picking) return

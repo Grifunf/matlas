@@ -24,6 +24,10 @@ Keep a small Matlas wordmark, Search, an Explore button and a compact year range
 
 **First review.** Capture the untouched screen and the result of choosing one marker at 1440 x 900, 390 x 844 and 320 x 640. Check that the globe remains visible and draggable. No sidebar, label bubbles, profile, tour, tooltip or expanded timeline should appear on load, idle, hover, keyboard focus, pan or zoom.
 
+## UI-05d - People through time
+
+Let readers compare the same area across centuries. Keep counts behind People, pause when a reader opens a count and leave the clock visible when the timeline folds. Use a short rise and settle for initials as people appear. Suppress that motion with reduced motion enabled. Explain catalogue coverage in the [user guide](user-guide.md#compare-people-across-places).
+
 ## UI-05b - One surface at a time
 
 | Deliberate action | What appears |

@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowRight, BookOpen, CalendarDays, ChevronDown, Extern
 import katex from 'katex'
 import { entityById, matchesFilter, normalize, places, relatedTo, searchable, visibleIn } from './catalog'
 import { branches, disciplines, eras, extent, formatRange, formatDate, kinds, markerColor, type Entity, type Kind } from './schema'
-import { useAtlas } from './store'
+import { frameStart, useAtlas } from './store'
 import { Timeline } from './Timeline'
 import { WorldMap } from './WorldMap'
 import { spotlight, spotlights } from './spotlights'
@@ -267,7 +267,7 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
 }
 
 export function App() {
-  const { selectedId, close, selection } = useAtlas()
+  const { selectedId, close, selection, playback, centuries, togglePlayback } = useAtlas()
   const searchInput = useRef<HTMLInputElement>(null)
   const profileHeading = useRef<HTMLHeadingElement>(null)
   const profileOpener = useRef<{ record: string | null; target: FocusTarget } | null>(null)
@@ -334,7 +334,7 @@ export function App() {
     {!globe && <Toolbar/>}
     <main className={entry ? 'explorer with-details' : 'explorer'}>
       {!globe && <FeaturedFigures/>}
-      <WorldMap globe={globe} onPick={opener => {
+      <WorldMap globe={globe} onBrowse={() => setSurface(null)} onPick={opener => {
         if (!globe) return
         if (opener) focusProfile(opener)
         else {
@@ -345,8 +345,10 @@ export function App() {
       }} unavailable={mapUnavailable} onUnavailable={setMapUnavailable} onOpenProfile={focusProfile}/>
       {entry && (!globe || surface === 'profile') && <Details entry={entry} headingRef={profileHeading} onClose={closeProfile} mapUnavailable={mapUnavailable}/>}
       {globe && <button className="date-line" ref={dates} aria-expanded={surface === 'time'}
-        onClick={() => setSurface(surface === 'time' ? null : 'time')}>{formatRange(selection ?? extent)}
+        onClick={() => setSurface(surface === 'time' ? null : 'time')}>{formatRange(playback ? [frameStart(playback, centuries), playback.year] : selection ?? extent)}
         <ChevronDown size={18}/></button>}
+      {globe && !surface && playback && playback.year < playback.end &&
+        <button className="quick-play" onClick={togglePlayback}>{playback.playing ? 'Pause' : 'Resume'}</button>}
       {globe && surface === 'time' && <button autoFocus className="fold-time" onClick={dismiss}>Close timeline <X size={15}/></button>}
       <Timeline onKeyboardSelect={target => focusProfile(globe && dates.current ? dates.current : target)} onPointerSelect={() => setSurface('profile')}/>
     </main>

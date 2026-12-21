@@ -4,11 +4,17 @@
 
 Use the [README launch instructions](../README.md#open-on-localhost) to run from source or start the portable Windows package. The default local address is [http://127.0.0.1:4173](http://127.0.0.1:4173). The app bundles the map, catalogue, fonts, and images, so the open atlas can be explored offline. Opening a citation or image credit takes you to its external source. When you select an associated place, the profile’s **Sources** section updates to show the evidence for that location when available.
 
-Matlas opens on a globe when WebGL is available. Drag to turn it, zoom to separate nearby sites or activate a marker to read a profile. Type in Search for suggestions. Choose the dates at the bottom to unfold the timeline. Escape closes an open profile or timeline. Playback continues with the timeline folded. Reopen it to pause or stop.
+Matlas opens on a globe when WebGL is available. Drag to turn it, zoom to separate nearby sites or activate a marker to read a profile. Type in Search for suggestions. Choose the dates at the bottom to unfold the timeline. Escape closes an open profile or timeline. Playback continues with the timeline folded. Use Pause or Resume above the folded dates. Reopen the timeline to stop.
 
 Choose **Explore** to use the flat map, filters, map layers and featured figures. The orbit icon beside Matlas returns to the globe. Each switch fits a fresh world overview and keeps the selected record, filters and dates. Without WebGL, the place list opens in the full workspace.
 
 In Explore, the desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack. Choosing a search result brings its heading into view, and **View profile** jumps to the selected record from the map.
+
+## Compare people across places
+
+Choose **People** on the globe. Larger, warmer circles show more people. Each number counts distinct people with a visible mapped association in that group. Zoom in to separate nearby locations. Choose a count to pause playback and browse names and places. Escape closes the list. Choose People again to restore the usual markers.
+
+Counts describe this catalogue and its coverage. A person with several locations can appear in several areas, so adding circles can double-count people. Birth-only and unmapped associations do not contribute. The groups change with zoom and viewing angle.
 
 ## Find a person, work, or place
 
@@ -49,10 +55,14 @@ Activate **Select dates** with the keyboard to focus **From**. **Apply** moves f
 
 ## Play a period
 
+Choose **Continuous** for the usual accumulating view or **Century** to compare one calendar century at a time. Century playback clips the first and last intervals to the playable dates. For example, 100 BCE through 1 BCE is followed by 1 through 100 CE. The slider moves by century in this mode. Changing modes stops playback.
+
+On the globe, initials briefly rise above areas where people enter the displayed interval. Each area previews one arrival at a time. Reduced motion hides these animations.
+
 1. Zoom or pan to the span you want to explore, or choose an era.
 2. Press **Play**. The playhead advances from the beginning of the playable span. The map reveals records as their dates or dated locations enter the elapsed interval. Upcoming entries on the chart are dimmed.
 3. **Pause** holds the current year, **Play** resumes from it, and **Replay** restarts a completed run. **Stop timeline** restores the manual view. Selecting an individual record or changing the plotted dates also ends playback.
-4. Use **Seek** to jump to a year before or during a run. Drag or tap the slider, or focus it and use the arrow keys to move one year and **Home** or **End** to jump to an endpoint. Seeking holds the chosen year. Use **Play** to continue or **Replay** at the final year.
+4. Use **Seek** to jump to a year before or during a run. Drag or tap the slider, or focus it and use the arrow keys to move one step and **Home** or **End** to jump to an endpoint. Seeking holds the chosen year. Use **Play** to continue or **Replay** at the final year.
 5. Choose **Speed** to play at 0.5×, 1×, or 2×. The speed applies to the current and subsequent runs until you change it or choose **Reset view**.
 
 A single-year or non-overlapping date selection does not provide a playable span. Seeking preserves the applied date filter and open profile. If the year stops advancing when the tab is in the background, return to that tab. Playback intentionally skips updates while the document is hidden.

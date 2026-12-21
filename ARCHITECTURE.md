@@ -67,6 +67,8 @@ Ordinary features use a clustered source. Featured figures use a separate source
 
 Related-place lines illustrate catalogue relationships to visible associated locations. The map uses the same filtered records for the line destinations and place markers. Both endpoint profiles list the relationship citation. The lines indicate associations between places without modeling historical itineraries.
 
+In People mode WorldMap hides ordinary layers and groups visible person anchors within 46 CSS pixels of a group origin. Each group deduplicates by entity ID. One person can have locations in multiple areas. The transient initials compare successive sets of mapped IDs. The animation timer is cleared on frame changes and unmount.
+
 ## Timeline rendering
 
 [Timeline.tsx](src/Timeline.tsx) uses a D3 linear scale and an SVG chart. Lifespans become intervals, while other date assertions use their midpoint as a visual marker. Date filters still evaluate the full intervals. The layout packs entries into lanes, prioritizes the selected and featured records, and groups crowded entries for expansion. Tick spacing changes with the viewport width and year span. Brushing and typed date entry converge on the same store date-filter action.
@@ -75,11 +77,13 @@ D3 stores a transform on the chart element. User events derive the next view fro
 
 ### Playback
 
-`playbackBounds()` intersects the visible viewport with an applicable date filter and requires at least two playable integer years. Period mode applies both bounds. Cumulative mode caps the endpoint. The chart advances an active run every 750 ms at 1× while the document is visible. Changing speed restarts the timer at the new interval and keeps the current year. The step size is derived from the playable span and targets at most 32 advances. The last update clamps to the endpoint and leaves the completed frame visible.
+`playbackBounds()` intersects the visible viewport with an applicable date filter and requires at least two playable integer years. Period mode applies both bounds. Cumulative mode caps the endpoint. Continuous playback advances an active run every 750 ms at 1× while the document is visible. Changing speed restarts the timer at the new interval and keeps the current year. The step size is derived from the playable span and targets at most 32 advances. The last update clamps to the endpoint and leaves the completed frame visible.
 
 The native range input uses those same bounds. `seekPlayback()` rounds and clamps the requested astronomical year and sets a paused frame, including before the first run. The slider announces its value in BCE/CE via `formatYear()`. Both seeking and timed advance update the same frame used by the chart and map. Keep this control outside the chart's D3 gesture surface.
 
-The map adds an extra interval check from playback start through the current year. Existing filters still apply. The chart moves a playhead and dims entries ahead of it. Explicitly choosing a record or changing the viewport or date filters ends the run. Opening a map cluster pauses it. Pause and Stop preserve the user’s underlying date selection.
+In Century mode, the slider uses calendar century indices. The store converts each frame to its clipped final year and frameStart() supplies its lower bound. At normal speed the timer advances every 1.8 seconds. The chart, folded dates, globe and Places fallback share these bounds.
+
+The map adds an extra interval check from the frame start through the current year. Existing filters still apply. The chart moves a playhead and dims entries ahead of it. Explicitly choosing a record or changing the viewport or date filters ends the run. Opening a map cluster pauses it. Pause and Stop preserve the user’s underlying date selection.
 
 ## Catalogue and delivery boundaries
 

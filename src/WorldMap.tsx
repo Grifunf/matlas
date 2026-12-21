@@ -4,7 +4,7 @@ import maplibregl, { type GeoJSONSource, type Map as AtlasMap, type StyleSpecifi
 import type { FeatureCollection, LineString, Point } from 'geojson'
 import { entityById, places, relatedPlaceCoordinates, visibleMapRecords } from './catalog'
 import { formatDate, kinds, markerColor, type Coordinate } from './schema'
-import { useAtlas, type BaseLayer } from './store'
+import { frameStart, useAtlas, type BaseLayer } from './store'
 import { spotlight, spotlights } from './spotlights'
 import { PlacesFallback } from './PlacesFallback'
 
@@ -92,15 +92,36 @@ const homeZoom = (width: number, height: number) => Math.max(0.05, Math.min(1.15
 
 const layerLabels: Record<BaseLayer, string> = { terrain: 'Shaded relief', coastlines: 'Coastlines', borders: 'Modern borders' }
 
+type Anchor = { x: number; y: number }
+type Crowd = Anchor & { people: Map<string, MarkerProperties> }
+
+function groupPeople(markers: Markers, anchors: Map<string, Anchor>) {
+  const groups: Crowd[] = []
+  for (const { properties: person } of markers.features) {
+    if (entityById[person.id].kind !== 'person') continue
+    const point = anchors.get(person.place)
+    if (!point) continue
+    let group = groups.find(other => Math.hypot(other.x - point.x, other.y - point.y) < 46)
+    if (!group) {
+      group = { ...point, people: new Map() }
+      groups.push(group)
+    }
+    if (!group.people.has(person.id)) group.people.set(person.id, person)
+  }
+  return groups
+}
+
 type Projection = {
+  anchors: Map<string, Anchor>
   labels: { name: string; x: number; y: number; water?: boolean }[]
   clusters: { x: number; y: number; key: number; count: number; coordinates: Coordinate }[]
   featured: { id: string; place: string; x: number; y: number; alignLeft: boolean; label: string; bubble?: string }[]
   selected: { x: number; y: number } | null
 }
 
-export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProfile }: {
+export function WorldMap({ globe, onBrowse, onPick, unavailable, onUnavailable, onOpenProfile }: {
   globe: boolean
+  onBrowse: () => void
   onPick: (opener?: HTMLButtonElement) => void
   unavailable: boolean
   onUnavailable: (value: boolean) => void
@@ -116,20 +137,23 @@ export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProf
   const [ready, setReady] = useState(false)
   const [layerMenu, setLayerMenu] = useState(false)
   const [showSignificance, setShowSignificance] = useState(true)
+  const countOpener = useRef<HTMLButtonElement>(null)
+  const [density, setDensity] = useState(false)
+  const peopleView = globe && density
   const [choices, setChoices] = useState<MarkerProperties[]>([])
   const [hover, setHover] = useState<{ x: number; y: number; label: string } | null>(null)
-  const [projection, setProjection] = useState<Projection>({ labels: [], clusters: [], featured: [], selected: null })
+  const [projection, setProjection] = useState<Projection>({ anchors: new Map(), labels: [], clusters: [], featured: [], selected: null })
   const { filters, selection, mode, selectedId, selectedPlace, mapRequest, baseLayer, connections, select, playback,
-    setBaseLayer, toggleConnections } = useAtlas()
+    centuries, setBaseLayer, toggleConnections } = useAtlas()
   const selected = selectedId ? entityById[selectedId] : undefined
   const activePlace = selected?.places.find(item => item.place === selectedPlace) ?? selected?.places[0]
   const location = activePlace && places[activePlace.place]
   const selectedContribution = selected && spotlight(selected.id)?.contribution
-  const playbackStart = playback?.start
+  const playbackStart = playback && frameStart(playback, centuries)
   const playbackYear = playback?.year
 
   const records = useMemo(() => visibleMapRecords(filters, selection, mode,
-    playbackStart === undefined || playbackYear === undefined ? null : [playbackStart, playbackYear]),
+    playbackStart == null || playbackYear === undefined ? null : [playbackStart, playbackYear]),
   [filters, selection, mode, playbackStart, playbackYear])
   const markers = useMemo<Markers>(() => ({
     type: 'FeatureCollection',
@@ -139,6 +163,20 @@ export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProf
         approximate: assertion.precision !== 'city' },
     }))),
   }), [records])
+  const groups = useMemo(() => globe && (density || playback)
+    ? groupPeople(markers, projection.anchors) : [], [markers, projection.anchors, globe, density, playback])
+  const previous = useRef(new Set<string>())
+  const [arrivals, setArrivals] = useState<string[]>([])
+  useEffect(() => {
+    const ids = new Set(markers.features.map(feature => feature.properties.id))
+    const added = playbackYear == null ? [] : [...ids].filter(id => !previous.current.has(id) && entityById[id].kind === 'person')
+    setArrivals(added)
+    previous.current = playbackYear == null ? new Set() : ids
+    if (!added.length) return
+    const timeout = window.setTimeout(() => setArrivals([]), 950)
+    return () => window.clearTimeout(timeout)
+  }, [markers, playbackYear])
+
   const activeLocation = markers.features.some(feature => feature.properties.id === selectedId &&
     feature.properties.place === activePlace?.place) ? location : undefined
 
@@ -239,7 +277,18 @@ export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProf
           }
           return []
         })
+        const anchors = new Map<string, Anchor>()
+        if (spherical) {
+          for (const [id, place] of Object.entries(places)) {
+            if (!visible(place.coordinates)) continue
+            const point = map.project(place.coordinates)
+            if (point.x >= 0 && point.x <= element.clientWidth && point.y >= 0 && point.y <= element.clientHeight) {
+              anchors.set(id, point)
+            }
+          }
+        }
         setProjection({
+          anchors,
           labels: map.getZoom() < 2.45 ? labels.filter(label => visible(label.coordinates)).map(label => ({ ...label, ...map.project(label.coordinates) })) : [],
           clusters, featured, selected: hasSelection ? selected : null,
         })
@@ -304,6 +353,16 @@ export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProf
     featuredSource?.setData({ ...markers, features: markers.features.filter(feature => spotlight(feature.properties.id)) })
     setChoices([])
   }, [markers, ready])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map) return
+    for (const id of ['cluster-aura', 'clusters', 'points', 'featured-halo', 'featured-points', 'paths']) {
+      map.setLayoutProperty(id, 'visibility', peopleView ? 'none' : 'visible')
+    }
+    setChoices([])
+    refreshRef.current()
+  }, [peopleView, ready])
 
   useEffect(() => {
     selectedRef.current = activeLocation?.coordinates ?? null
@@ -374,6 +433,11 @@ export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProf
     refreshRef.current()
   }, [globe, ready])
 
+  function closeChoices() {
+    setChoices([])
+    if (peopleView) countOpener.current?.focus()
+  }
+
   function resetMap() {
     const map = mapRef.current
     if (!map) return
@@ -387,10 +451,34 @@ export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProf
     {!globe && <div className="cartography" aria-hidden="true">
       {projection.labels.map(label => <span key={label.name} className={label.water ? 'water-label' : 'land-label'} style={{ left: label.x, top: label.y }}>{label.name}</span>)}
     </div>}
-    {projection.clusters.map(cluster => <button key={cluster.key} className="cluster-glyph"
+    {globe && <button className="people-mode" aria-label="People" aria-pressed={peopleView} title="Count people at nearby sites"
+      onClick={() => { setChoices([]); setDensity(!density) }}>People
+      {peopleView && <small>{groups.length ? 'Count by area' : 'None in view'}</small>}
+    </button>}
+    {peopleView && groups.map(({ people, x, y }) => {
+      const members = [...people.values()]
+      const count = members.length
+      const size = Math.min(44, 21 + Math.sqrt(count) * 4)
+      return <button key={members[0].place} className="people-count"
+        aria-label={`${count} ${count === 1 ? 'person' : 'people'} near ${places[members[0].place].name}`}
+        style={{ left: x, top: y, width: size, height: size, backgroundColor: count >= 25 ? '#ff9778' : count >= 10 ? '#ffbe73' : count >= 4 ? '#bce6a0' : '#76dbd4' }}
+        onClick={event => {
+          countOpener.current = event.currentTarget
+          onBrowse()
+          if (playback?.playing) useAtlas.getState().togglePlayback()
+          setChoices(members)
+        }}>{count}</button>
+    })}
+    {playback && groups.map(({ people, x, y }) => {
+      const person = arrivals.find(id => people.has(id))
+      if (!person) return null
+      return <span className="person-arrival" aria-hidden="true" key={person + people.get(person)!.place}
+        style={{ left: x, top: y }}>{entityById[person].name.split(' ').map(word => word[0]).slice(0, 2).join('')}</span>
+    })}
+    {!peopleView && projection.clusters.map(cluster => <button key={cluster.key} className="cluster-glyph"
       aria-label={`Explore ${cluster.count} nearby records`} style={{ left: cluster.x, top: cluster.y }}
       onClick={() => void revealCluster(cluster.key, cluster.count, cluster.coordinates)}>•••</button>)}
-    {projection.featured.map(person => <button key={person.id + person.place} className={globe ? 'globe-site' : person.alignLeft ? 'map-featured left' : 'map-featured'}
+    {!peopleView && projection.featured.map(person => <button key={person.id + person.place} className={globe ? 'globe-site' : person.alignLeft ? 'map-featured left' : 'map-featured'}
       style={{ left: person.x, top: person.y }} aria-label={person.label} aria-description={person.bubble}
       onClick={event => {
         select(person.id, 'map', person.place)
@@ -429,13 +517,15 @@ export function WorldMap({ globe, onPick, unavailable, onUnavailable, onOpenProf
     </>}
     <a className="map-credit" href="https://www.naturalearthdata.com/" target="_blank" rel="noreferrer">Natural Earth</a>
     {!globe && hover && !choices.length && <div className="map-hover" style={{ left: hover.x, top: hover.y }}>{hover.label}</div>}
-    {!!choices.length && <div className="map-choices">
-      <div className="map-choices-title"><strong>Nearby records</strong><button aria-label="Close nearby records" onClick={() => setChoices([])}><X size={15}/></button></div>
+    {!!choices.length && <div className="map-choices" onKeyDown={event => {
+      if (event.key === 'Escape') { event.stopPropagation(); closeChoices() }
+    }}>
+      <div className="map-choices-title"><strong>{peopleView ? 'People nearby' : 'Nearby records'}</strong><button autoFocus={peopleView} aria-label="Close nearby records" onClick={closeChoices}><X size={15}/></button></div>
       <div className="map-choices-scroll">{[...choices].sort((a, b) => Number(!!spotlight(b.id)) - Number(!!spotlight(a.id)) || a.name.localeCompare(b.name)).map(item => <button key={item.id + item.place} onClick={() => {
         select(item.id, 'map', item.place)
-        onPick()
+        onPick(peopleView ? countOpener.current ?? undefined : undefined)
         setChoices([])
-      }}>{spotlight(item.id) ? <Sparkles size={13}/> : <i style={{ background: item.color }} />}<span>{item.name}<small>{spotlight(item.id)?.contribution ?? kinds[entityById[item.id].kind]} · {formatDate(entityById[item.id].dates[0])}</small></span></button>)}</div>
+      }}>{spotlight(item.id) ? <Sparkles size={13}/> : <i style={{ background: item.color }} />}<span>{item.name}<small>{peopleView && places[item.place].name + ' / '}{spotlight(item.id)?.contribution ?? kinds[entityById[item.id].kind]} · {formatDate(entityById[item.id].dates[0])}</small></span></button>)}</div>
     </div>}
   </section>
 }

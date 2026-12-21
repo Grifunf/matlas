@@ -199,6 +199,13 @@ button svg,a svg{flex-shrink:0}
 .playback-controls .playback-stop{padding-inline:7px}
 .playback-controls .playback-stop:disabled{opacity:.55;cursor:default}
 .playback-settings{display:flex;align-items:center;gap:8px;min-height:36px;padding:0 12px 4px;color:var(--muted);font-size:11px}
+.step-mode{height:28px;max-width:108px;padding:0 6px;border:1px solid #435574;border-radius:7px;background:#17283f;color:#b1f8ed;font-size:11px}
+@media(max-width:520px){
+  .playback-settings{padding-inline:6px;gap:4px}
+  .playback-settings label>span{display:none}
+  .step-mode{width:80px;padding:0;font-size:10px}
+  .playback-clock{white-space:nowrap}
+}
 .playback-seek{display:flex;flex:1;align-items:center;gap:8px;min-width:0}
 .playback-seek input{width:100%;min-width:0;height:26px;margin:0;accent-color:var(--cyan);cursor:pointer}
 .playback-seek input:disabled{cursor:default}
@@ -342,3 +349,18 @@ button svg,a svg{flex-shrink:0}
   .date-line{bottom:8vh;font-size:clamp(26px,8vw,38px)}
 }
 @media(prefers-reduced-motion:reduce){.orbit .timeline,.orbit .details{animation:none}}
+
+.quick-play{position:absolute;z-index:3;bottom:calc(11vh + 36px);left:50%;transform:translateX(-50%);background:#102539;color:#b1f8ed;border:1px solid #78dfd555;border-radius:20px;min-height:36px;padding:0 16px}
+.people-mode{position:absolute;top:clamp(72px,10vh,110px);left:4vw;z-index:2;min-height:36px;border:1px solid #78dfd555;border-radius:20px;background:#081929ed;color:#b1f8ed;padding:0 14px;font-size:13px;font-weight:650}
+.people-mode[aria-pressed=true]{border-color:#76dbd4}
+.people-mode small{margin-left:10px;font-weight:400}
+.people-count{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #ffffff99;box-shadow:0 0 0 3px #102e42aa,0 0 24px #78f7d888;color:#10273a;padding:0;font:700 12px 'DM Sans',sans-serif;transition:width .25s,height .25s,background-color .25s}
+.people-count:hover{outline:2px solid white;outline-offset:3px}
+.person-arrival{position:absolute;pointer-events:none;opacity:0;display:grid;place-items:center;border-radius:50%;width:30px;height:30px;background:#ffdd9e;color:#13293c;box-shadow:0 3px 14px #0006;font-size:12px;font-weight:750;animation:arrival 900ms ease-out}
+@keyframes arrival{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  30%{opacity:1;transform:translate(-50%,-165%) scale(1.12)}
+  65%{opacity:1;transform:translate(-50%,-150%)}
+  100%{opacity:0;transform:translate(-50%,-195%) scale(.9)}
+}
+@media(prefers-reduced-motion:reduce){.person-arrival{display:none}.people-count{transition:none}}

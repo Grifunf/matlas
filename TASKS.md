@@ -37,6 +37,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-04 | P0 | Improve profile reading and active-place cues | Done | UI-03 | Desktop place-state regression and 320 CSS px title and credit checks passed. [Profile evidence](docs/exploration-evidence.md#profile-reading-and-place-state) |
 | UI-04b | P0 | Revise the [globe brief](docs/map-first.md) after preview feedback | Done | ROAD-03 | Specify resting view, explicit triggers, motion, color and verification before implementation |
 | UI-05 | P0 | Build the quiet opening view | Done | UI-04b | Blue-hour globe and unfolding date line at three widths, no automatic panels or callouts, keyboard-accessible controls and Places fallback |
+| UI-05d | P0 | People density and century playback | Done | UI-05 | Compare unique people per site, open names, animate arrivals with reduced motion support, verify BCE/CE and bounded playback |
 | UI-05b | P0 | Open tools and profiles on demand | Ready | UI-05 | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
 | UI-05c | P0 | Refine globe color and motion | Queued | UI-05b | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
 | UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
@@ -89,6 +90,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | DOC-01 | M0 | Establish the repository development workflow | Done | Root working docs linked from the [documentation index](docs/README.md). Local links, command names, and whitespace checked |
 
 ## Session handoff
+
+UI-05d completed ahead of UI-05b by request. src/WorldMap.tsx groups visible people and previews arrivals. src/store.ts and src/Timeline.tsx handle clipped centuries. npm.cmd test and npm.cmd run verify -- --cross-browser passed on Edge 159, WebKit 27.2 and Firefox 162. Checked BCE/CE boundaries, folded playback, count lists, Escape and focus. Reviewed .artifacts/density-{width}.png and century-{width}.png at 320, 390 and 1440 widths. Simulated phone touch verified arrival animation and reduced motion. Counts deduplicate within each area only. Next is UI-05b for compact profiles and tools.
 
 UI-05 complete in src/App.tsx, src/WorldMap.tsx and src/Timeline.tsx. [Opening checks](docs/exploration-evidence.md#globe-opening) passed at three widths with npm.cmd test. npm.cmd run verify -- --cross-browser passed on Edge 159, Firefox 162 and WebKit 27.2 outside the sandbox after Firefox crashed at page creation inside it. Use the root .tools/playwright-browsers cache. No dependency, network or catalogue changes. Next up is UI-05b, replacing the full Explore workspace and full-height profile content with individual tools and compact previews.
 
