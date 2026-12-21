@@ -6,6 +6,8 @@ Matlas helps readers explore the history of mathematics through a synchronized m
 
 The local app implements search, filters, map clusters and featured markers, timeline navigation with playback speed and seeking, and profiles with sources and selected portraits. The browser builds its views from bundled data and assets. The Windows ZIP was smoke-tested at an earlier revision. The Dockerfile and Compose configuration are implemented, with a full image smoke run still pending. See [Project history](docs/project-history.md) for what was verified and on which target.
 
+[Executive UI roadmap brief](docs/ui-roadmap-brief.md)
+
 ## P0 public beta
 
 Release a read-only atlas with one reviewed catalogue on an HTTPS origin. Use a static host for `dist/` or the existing container on a host that expects an application process. Keep the Windows ZIP as an offline delivery channel.

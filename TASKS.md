@@ -40,12 +40,12 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-05d | P0 | People density and century playback | Done | UI-05 | Compare unique people per site, open names, animate arrivals with reduced motion support, verify BCE/CE and bounded playback |
 | UI-05e | P0 | Compact globe profile previews | Done | UI-05 | Keep the globe visible, disclose the full record and preserve sources, selection and focus at three widths |
 | UI-05f | P0 | Separate crowded globe targets | Done | UI-05e | Check spacing at four widths and let touch and keyboard users reach every grouped site. [Measurements](docs/ui-review.md#marker-measurements) |
-| UI-05b | P0 | Open exploration tools on demand | Ready | UI-05f | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
-| UI-05g | P0 | Unfold a single time control into the chart | Queued | UI-05b | Keep Play, date, close, seek and settings usable at 320 px with unobstructed focus and credit |
+| UI-05b | P0 | Open exploration tools on demand | Done | UI-05f | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
+| UI-05g | P0 | Unfold a single time control into the chart | Done | UI-05b | Keep Play, date, close, seek and settings usable at 320 px with unobstructed focus and credit |
 | UI-05i | P1 | Show search context | Done | UI-05 | Show place and date for mapped results and preserve source-only labels |
 | CAT-29 | P1 | [Enrich short record descriptions](ROADMAP.md#richer-descriptions-cat-29) | Ready | UI-05e | Audit thin profiles, then review a first cohort for concrete contributions, historical context, worked examples where useful, significance and cited evidence. Keep previews concise and flag disputed claims |
-| UI-05h | P1 | Explain places and counts | Queued | UI-05g | Explain density, distinguish group entries from unique people and identify paused arrivals |
-| UI-05c | P1 | Refine globe color and motion | Queued | UI-05g | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
+| UI-05h | P1 | Explain places and counts | Ready | UI-05g | Explain density, distinguish group entries from unique people and identify paused arrivals |
+| UI-05c | P1 | Refine globe color and motion | Ready | UI-05g | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
 | UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
 | NAV-01 | P1 | Specify and implement shareable views | Queued | Stable catalogue browsing entry point from BETA-05 | A copied URL restores supported record, camera, time range, and filters. Invalid fields recover safely and browser back/forward preserves logical navigation |
 | NAV-02 | P1 | Extend the catalogue browser | Queued | BETA-05 | Users can navigate counts and sort controls by keyboard and find records across location precision levels |
@@ -96,6 +96,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | DOC-01 | M0 | Establish the repository development workflow | Done | Root working docs linked from the [documentation index](docs/README.md). Local links, command names, and whitespace checked |
 
 ## Session handoff
+
+UI-05b and UI-05g complete. App.tsx, WorldMap.tsx, PlacesFallback.tsx and Timeline.tsx share the existing state. npm.cmd test and npm.cmd run verify -- --cross-browser passed with Edge 159, Firefox 162 and WebKit 27.2. Checked Explore at four widths and timeline clearance at three, including 320 px. Landscape Explore scrolls to Flat map. Next UI-05h explains counts. See the [executive brief](docs/ui-roadmap-brief.md).
 
 UI-05f and UI-05i complete in WorldMap.tsx and App.tsx. npm.cmd test and npm.cmd run verify -- --cross-browser passed separately on Edge 159, Firefox 162 and WebKit 27.2. An earlier concurrent run missed the playback Pause window. Checked spacing and resize at 320, 390, 844 and 1440 widths, keyboard focus and a simulated touch selection from the end of a 13-entry group. Next UI-05b keeps tools on the globe. CAT-29 tracks richer descriptions separately.
 

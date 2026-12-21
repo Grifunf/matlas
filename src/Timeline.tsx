@@ -60,7 +60,7 @@ function pack(items: Item[], width: number, selectedId: string | null, fullView:
   return groups
 }
 
-export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelect?: () => void; onKeyboardSelect: (opener: SVGSVGElement) => void }) {
+export function Timeline({ onFold, onKeyboardSelect, onPointerSelect }: { onFold?: () => void; onPointerSelect?: () => void; onKeyboardSelect: (opener: SVGSVGElement) => void }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const fromRef = useRef<HTMLInputElement>(null)
@@ -237,9 +237,11 @@ export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelec
     svgRef.current?.focus()
   }
 
-  return <section className="timeline" aria-label="Historical timeline">
+  return <section id="time-chart" className="timeline" aria-label="Historical timeline">
     <div className="timeline-head">
-      <div className="timeline-name"><Telescope size={19}/><h2>Timeline</h2><span>{formatRange(domain.map(Math.round) as YearRange)}</span></div>
+      <div className="timeline-name"><Telescope size={19}/><h2>Timeline</h2><span>{formatRange(domain.map(Math.round) as YearRange)}</span>
+        {onFold && <button autoFocus className="fold-time" aria-label="Close timeline" onClick={onFold}><X size={18}/></button>}
+      </div>
       <div className="timeline-controls">
         <div className="playback-controls">
           <button className="tool-button playback-button" aria-label={`${playbackAction} timeline`}

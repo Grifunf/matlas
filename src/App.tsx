@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ArrowDownRight, ArrowRight, BookOpen, CalendarDays, ChevronDown, ExternalLink,
-  GitBranch, ListFilter, MapPin, Orbit, RotateCcw, Search, Sparkles, X } from 'lucide-react'
+  GitBranch, ListFilter, MapPin, Orbit, Play, Pause, RotateCcw, Search, Sparkles, X } from 'lucide-react'
 import katex from 'katex'
-import { entityById, matchesFilter, normalize, places, relatedTo, searchable, visibleIn } from './catalog'
+import { PlacesFallback } from './PlacesFallback'
+import { filtersDefault, visibleMapRecords, entityById, matchesFilter, normalize, places, relatedTo, searchable, visibleIn } from './catalog'
 import { branches, disciplines, eras, extent, formatRange, formatDate, kinds, markerColor, type Entity, type Kind } from './schema'
-import { frameStart, useAtlas } from './store'
+import { playbackBounds, frameStart, useAtlas } from './store'
 import { Timeline } from './Timeline'
 import { WorldMap } from './WorldMap'
 import { spotlight, spotlights } from './spotlights'
@@ -137,7 +138,7 @@ function Filter({ label, children }: { label: string; children: ReactNode }) {
   return <label className="atlas-filter"><span>{label}</span>{children}<ChevronDown size={12}/></label>
 }
 
-function Toolbar() {
+function Toolbar({ compact = false }: { compact?: boolean }) {
   const { filters, selection, setFilter, setSelection, setDomain, reset } = useAtlas()
   const era = eras.find(item => item.range[0] === selection?.[0] && item.range[1] === selection?.[1])
   return <div className="toolbar">
@@ -165,9 +166,12 @@ function Toolbar() {
         {Object.keys(kinds).filter(kind => searchable.some(({ entity }) => entity.kind === kind)).map(kind => <option key={kind} value={kind}>{kinds[kind as Kind]}</option>)}
       </select></Filter>
     </div>
-    <button className="reset-button" aria-label="Reset view" onClick={reset}>
+    {compact ? <button className="clear-filters" onClick={() => {
+      setFilter(filtersDefault)
+      setSelection(null)
+    }}>Clear filters</button> : <button className="reset-button" aria-label="Reset view" onClick={reset}>
       <RotateCcw size={15} aria-hidden="true"/><span>Reset view</span>
-    </button>
+    </button>}
   </div>
 }
 
@@ -291,15 +295,20 @@ function Details({ entry, headingRef, onClose, mapUnavailable, globe }: {
 }
 
 export function App() {
-  const { selectedId, close, selection, playback, centuries, togglePlayback } = useAtlas()
+  const { selectedId, close, filters, mode, domain, selection, playback, centuries, togglePlayback } = useAtlas()
   const searchInput = useRef<HTMLInputElement>(null)
   const profileHeading = useRef<HTMLHeadingElement>(null)
   const profileOpener = useRef<{ record: string | null; target: FocusTarget } | null>(null)
   const [profileRequest, setProfileRequest] = useState<{ focus: boolean } | null>(null)
   const [mapUnavailable, setMapUnavailable] = useState(false)
   const [workspace, setWorkspace] = useState(false)
-  const [surface, setSurface] = useState<'time' | 'profile' | null>(null)
+  const [surface, setSurface] = useState<'time' | 'profile' | 'tools' | 'places' | null>(null)
   const globe = !workspace && !mapUnavailable
+  const bounds = playbackBounds(domain, selection, mode)
+  const replay = playback && playback.year === playback.end
+  const playLabel = replay ? 'Replay' : playback?.playing ? 'Pause' : playback ? 'Resume' : 'Play'
+  const toolsOpen = surface === 'tools' || surface === 'places'
+  const activeFilters = Number(!!filters.kind) + Number(!!filters.branch) + Number(!!selection)
   const previousWorkspace = useRef(workspace)
   const back = useRef<HTMLButtonElement>(null)
   const dates = useRef<HTMLButtonElement>(null)
@@ -340,6 +349,7 @@ export function App() {
   const dismiss = () => {
     setSurface(null)
     if (surface === 'time') requestAnimationFrame(() => dates.current?.focus())
+    else if (toolsOpen) explore.current?.focus()
     else closeProfile(true)
   }
 
@@ -354,17 +364,29 @@ export function App() {
         }}><Orbit size={26}/></button> : <div className="brand-mark"><Orbit size={26} strokeWidth={1.45}/></div>}
         <div><h1>Matlas</h1><p>The history of mathematics in geography and time</p></div>
       </div>
-      {globe && <button className="enter-atlas" ref={explore} onClick={() => {
-        setWorkspace(true)
-        setSurface(null)
-      }}>Explore <ArrowRight size={16}/></button>}
+      {globe && <button className="enter-atlas" ref={explore} aria-expanded={toolsOpen}
+        onClick={() => setSurface(toolsOpen ? null : 'tools')}>Explore{activeFilters > 0 && <span>{activeFilters}</span>}<ChevronDown size={16}/></button>}
       <SearchBox quiet={globe} inputRef={searchInput} onKeyboardSelect={focusProfile}
         onPointerSelect={() => { setSurface('profile'); setProfileRequest({ focus: false }) }}/>
     </header>
+    {globe && toolsOpen && <section className="explore-panel" aria-label="Explore atlas">
+      <div className="explore-head">
+        {surface === 'places' ? <button onClick={() => setSurface('tools')}>Back to filters</button> : <h2>Explore</h2>}
+        <button key={surface} autoFocus onClick={dismiss} aria-label="Close exploration"><X size={18}/></button>
+      </div>
+      {surface === 'places' ? <PlacesFallback inPanel records={visibleMapRecords(filters, selection, mode,
+        playback ? [frameStart(playback, centuries), playback.year] : null)} onOpenProfile={() => {
+          if (explore.current) focusProfile(explore.current)
+        }}/> : <>
+        <Toolbar compact/>
+        <button onClick={() => setSurface('places')}><MapPin size={16}/>Places and records</button>
+        <button onClick={() => { setWorkspace(true); setSurface(null) }}><Orbit size={16}/>Flat map</button>
+      </>}
+    </section>}
     {!globe && <Toolbar/>}
     <main className={entry ? 'explorer with-details' : 'explorer'}>
       {!globe && <FeaturedFigures/>}
-      <WorldMap globe={globe} showSite={globe && surface === 'profile'} onBrowse={() => setSurface(null)} onPick={opener => {
+      <WorldMap globe={globe} panelOpen={toolsOpen || surface === 'time'} showSite={globe && surface === 'profile'} onBrowse={() => setSurface(null)} onPick={opener => {
         if (!globe) return
         if (opener) focusProfile(opener)
         else {
@@ -374,13 +396,17 @@ export function App() {
         }
       }} unavailable={mapUnavailable} onUnavailable={setMapUnavailable} onOpenProfile={focusProfile}/>
       {entry && (!globe || surface === 'profile') && <Details globe={globe} entry={entry} headingRef={profileHeading} onClose={closeProfile} mapUnavailable={mapUnavailable}/>}
-      {globe && <button className="date-line" ref={dates} aria-expanded={surface === 'time'}
-        onClick={() => setSurface(surface === 'time' ? null : 'time')}>{formatRange(playback ? [frameStart(playback, centuries), playback.year] : selection ?? extent)}
-        <ChevronDown size={18}/></button>}
-      {globe && !surface && playback && playback.year < playback.end &&
-        <button className="quick-play" onClick={togglePlayback}>{playback.playing ? 'Pause' : 'Resume'}</button>}
-      {globe && surface === 'time' && <button autoFocus className="fold-time" onClick={dismiss}>Close timeline <X size={15}/></button>}
-      <Timeline onKeyboardSelect={target => focusProfile(globe && dates.current ? dates.current : target)} onPointerSelect={() => setSurface('profile')}/>
+      {globe && <div className="time-dock" hidden={surface === 'time'}>
+        <button className="quick-play" title={playLabel} aria-label={playLabel + ' timeline'} disabled={!bounds} onClick={togglePlayback}>
+          {replay ? <RotateCcw size={17}/> : playback?.playing ? <Pause size={17}/> : <Play size={17}/>}
+        </button>
+        <button className="date-line" ref={dates} aria-expanded={surface === 'time'} aria-controls="time-chart"
+          onClick={() => setSurface('time')}>
+          {formatRange(playback ? [frameStart(playback, centuries), playback.year] : bounds ?? selection ?? extent)}
+          <ChevronDown size={18}/>
+        </button>
+      </div>}
+      <Timeline onFold={globe && surface === 'time' ? dismiss : undefined} onKeyboardSelect={target => focusProfile(globe && dates.current ? dates.current : target)} onPointerSelect={() => setSurface('profile')}/>
     </main>
   </div>
 }

@@ -6,11 +6,11 @@ Use the [README launch instructions](../README.md#open-on-localhost) to run from
 
 Matlas opens on a globe when WebGL is available. Drag to turn it, zoom to separate nearby sites or activate a marker to see a short profile. The amber ring marks the selected site. Choose **Read full record** for images, historical context and sources. **Show summary** folds the record. Tap empty map space to dismiss the profile. A numbered globe marker groups nearby record and place pairs. Select it to pause playback and browse names, places and dates. Zoom to separate nearby sites. A single dot opens a record directly. Escape closes the list and returns keyboard focus to the marker. In People mode the number instead counts distinct people in each area.
 
-Type in Search for suggestions. Curated results include the first associated non-birth location where available. A profile can have more places than the one displayed in search. Choose the dates at the bottom to unfold the timeline. Escape closes an open profile or timeline. Playback continues with the timeline folded. Use Pause or Resume above the folded dates. Reopen the timeline to stop.
+Type in Search for suggestions. Curated results include the first associated non-birth location where available. A profile can have more places than the one displayed in search. Choose the dates at the bottom to unfold the timeline. Escape closes an open profile or timeline. Playback continues with the timeline folded. Play, pause, resume or replay from the round button beside the dates. Choose Close timeline in the chart header to fold it. Reopen the timeline to stop.
 
-Choose **Explore** to use the flat map, filters, map layers and featured figures. The orbit icon beside Matlas returns to the globe. Each switch fits a fresh world overview and keeps the selected record, filters and dates. Without WebGL, the place list opens in the full workspace.
+Choose **Explore** to filter by branch, period or type on the globe. The count shows active filters. **Clear filters** removes them. **Places and records** includes entries without a mapped location. Escape returns to Explore. Choose **Flat map** for layers and featured figures. The orbit icon beside Matlas returns to the globe. Each switch fits a fresh world overview and keeps the selected record, filters and dates. Without WebGL, the place list opens in the full workspace.
 
-In Explore, the desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack. Choosing a search result brings its heading into view, and **View profile** jumps to the selected record from the map.
+In Flat map, the desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack. Choosing a search result brings its heading into view, and **View profile** jumps to the selected record from the map.
 
 ## Compare people across places
 
@@ -21,7 +21,7 @@ Counts describe this catalogue and its coverage. A person with several locations
 ## Find a person, work, or place
 
 1. Choose a featured figure to jump to the relevant dates and a documented location when available.
-2. Use search for a full or alternate name, mathematical branch, or known city. Press **Ctrl K** or **⌘ K** to focus it, then use the arrow keys and **Enter** to choose a result and move focus to its profile heading. **Escape** closes the list, and **Tab** continues to the filters.
+2. Use search for a full or alternate name, mathematical branch, or known city. Press **Ctrl K** or **⌘ K** to focus it, then use the arrow keys and **Enter** to choose a result and move focus to its profile heading. **Escape** closes the list, and **Tab** continues to the filters in Flat map.
 3. Filter with **Branch**, **Period**, or **Type** to narrow the map and timeline. Selecting a search result or related record can clear incompatible filters so you can see it.
 4. Open a record from a map label, an individual marker, a cluster list, or the timeline. Read **Why it matters** when available, and follow the sources or connections in the profile.
 

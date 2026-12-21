@@ -5,7 +5,8 @@ import { useAtlas } from './store'
 
 type PlaceRecord = { entity: Entity; assertion?: PlaceAssertion }
 
-export function PlacesFallback({ records, onOpenProfile }: {
+export function PlacesFallback({ records, onOpenProfile, inPanel = false }: {
+  inPanel?: boolean
   records: ReturnType<typeof visibleMapRecords>
   onOpenProfile: (opener: HTMLButtonElement) => void
 }) {
@@ -24,10 +25,10 @@ export function PlacesFallback({ records, onOpenProfile }: {
     .map(([id, entries]) => ({ id, title: places[id].name, entries }))
   if (unlocated.length) groups.push({ id: '', title: 'No mapped location', entries: unlocated })
 
-  return <section className="map-frame places-fallback" aria-labelledby="places-heading">
+  return <section className={inPanel ? "places-fallback" : "map-frame places-fallback"} aria-labelledby="places-heading">
     <header>
       <h2 id="places-heading">Places and records</h2>
-      <p>Interactive map unavailable.</p>
+      {!inPanel && <p>Interactive map unavailable.</p>}
     </header>
     <div className="places-scroll">
       {groups.length ? <ul role="list">

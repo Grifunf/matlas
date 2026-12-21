@@ -4,7 +4,7 @@ A reader opens Matlas and sees the whole Earth against deep blue. Small points o
 
 The dashboard preview on `ui/globe` demonstrated projection switching. Its permanent sidebars, expanded chart and automatic biography crowd the globe. Leave that layout behind for this redesign.
 
-The first local implementation opens the globe and keeps the existing flat workspace under Explore. UI-05e opens a compact preview on marker activation. UI-05f groups crowded sites and UI-05i adds place context in search. The [UI review](ui-review.md) records the remaining work on tools, time controls and motion.
+Explore opens filters and Places on the globe. Flat map is an explicit choice. Playback sits beside the date range and Close is in the chart header. UI-05e opens a compact preview on marker activation. UI-05f groups crowded sites and UI-05i adds place context in search. The [UI review](ui-review.md) records the baseline findings and remaining work on motion.
 
 ## Art direction - Earth at blue hour
 

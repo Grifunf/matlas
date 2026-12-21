@@ -120,8 +120,9 @@ type Projection = {
   selected: { x: number; y: number } | null
 }
 
-export function WorldMap({ globe, showSite, onBrowse, onPick, unavailable, onUnavailable, onOpenProfile }: {
+export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavailable, onUnavailable, onOpenProfile }: {
   globe: boolean
+  panelOpen: boolean
   showSite: boolean
   onBrowse: () => void
   onPick: (opener?: HTMLButtonElement) => void
@@ -130,7 +131,7 @@ export function WorldMap({ globe, showSite, onBrowse, onPick, unavailable, onUna
   onOpenProfile: (opener: HTMLButtonElement) => void
 }) {
   const emptyTap = useRef<(() => void) | null>(null)
-  useEffect(() => { emptyTap.current = showSite ? onBrowse : null }, [showSite, onBrowse])
+  useEffect(() => { emptyTap.current = showSite || panelOpen ? onBrowse : null }, [showSite, panelOpen, onBrowse])
   const pickRef = useRef(onPick)
   useEffect(() => { pickRef.current = onPick }, [onPick])
   const host = useRef<HTMLDivElement>(null)
@@ -145,6 +146,7 @@ export function WorldMap({ globe, showSite, onBrowse, onPick, unavailable, onUna
   const [density, setDensity] = useState(false)
   const peopleView = globe && density
   const [choices, setChoices] = useState<MarkerProperties[]>([])
+  useEffect(() => { if (panelOpen) setChoices([]) }, [panelOpen])
   const [hover, setHover] = useState<{ x: number; y: number; label: string } | null>(null)
   const [projection, setProjection] = useState<Projection>({ anchors: new Map(), labels: [], clusters: [], featured: [], selected: null })
   const { filters, selection, mode, selectedId, selectedPlace, mapRequest, baseLayer, connections, select, playback,

@@ -6,6 +6,7 @@ Matlas is a local-first atlas of the history of mathematics. A static catalogue 
 | --- | --- |
 | [Project README](../README.md) | Install, launch, or verify a local checkout |
 | [User guide](user-guide.md) | Explore the atlas and understand its controls and historical limits |
+| [Executive UI roadmap brief](ui-roadmap-brief.md) | Delivery status, investment priorities and release risks |
 | [UI and UX review](ui-review.md) | Design direction, measurements and prioritized changes |
 | [Globe-first design brief](map-first.md) | Minimal opening, interaction triggers, color, motion and rollout checks |
 | [Architecture](../ARCHITECTURE.md) | Follow the frontend state, rendering, and data flow |
