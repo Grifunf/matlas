@@ -50,6 +50,9 @@ async function verifyCatalogue() {
     assert.equal(relatedTo('agnieszka-malinowska').find(edge => edge.entity.id === 'malgorzata-klimek')?.type, 'collaborated with')
     assert.equal(mapRecord('izabella-laba', range(2014), 'period').locations[0].place, 'seoul')
     assert.equal(mapRecord('izabella-laba', range(2013), 'period'), undefined)
+    assert.equal(mapRecord('jerzy-los', range(1952), 'period').locations[0].place, 'torun')
+    assert.equal(mapRecord('jerzy-los', range(1951), 'period'), undefined)
+    assert.equal(relatedTo('alfred-tarski').find(edge => edge.entity.id === 'stanislaw-lesniewski')?.type, 'student of')
     const periodRecords = year => visibleMapRecords(filtersDefault, range(year), 'period', null)
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1895)), [places.leipzig.coordinates])
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1900)), [])
@@ -749,6 +752,8 @@ async function verifyPlacesFallback(url, channel) {
       ['alfred teitelbaum', 'Alfred Tarski', '1942', 'https://mathshistory.st-andrews.ac.uk/Biographies/Tarski/', 'Berkeley, California', 'Berkeley'],
       ['izabella laba', 'Izabella Łaba', '2014', 'https://personal.math.ubc.ca/~ilaba/activities/', 'Seoul', 'Seoul'],
       ['edyta szymanska', 'Edyta Szymańska', '1999', 'https://wmi.amu.edu.pl/wydzial/historia/biogramy/edyta-szymanska', 'Poznań', 'Poznań'],
+      ['jerzy los', 'Jerzy Łoś', '1952', 'https://mathshistory.st-andrews.ac.uk/Biographies/Los/', 'Toruń', 'Toruń'],
+      ['edward szpilrajn', 'Edward Marczewski', '1945', 'https://mathshistory.st-andrews.ac.uk/Biographies/Marczewski/', 'Wrocław (Breslau)', 'Wrocław'],
       ['hospital administration', 'Notes on the Health of the British Army', '1858', 'https://wellcomecollection.org/works/jxwtskzc', 'London', 'London'],
     ]
     for (const [query, name, year, source, place, coordinateTitle] of catalogueJourneys) {
@@ -801,6 +806,7 @@ async function verifyPlacesFallback(url, channel) {
       ['ramachandra rao', 'R. Ramachandra Rao', '1907', '/Extras/Founding_Indian_Math_Soc/'],
       ['krystyna kuperberg', 'Krystyna Kuperberg', '1994', '/1994/140-3/p07'],
       ['agnieszka malinowska', 'Agnieszka B. Malinowska', '2015', '/book/10.1007/978-3-319-14756-7'],
+      ['adam kochanski', 'Adam Adamandy Kochański', '1685', '/abs/1106.1808v1'],
     ]) {
       await page.getByRole('combobox', { name: 'Search the atlas' }).fill(query)
       const heading = profile.getByRole('heading', { name, exact: true })

@@ -47,6 +47,14 @@
       "url": "https://www.geonames.org/3088171/poznan.html"
     }
   },
+  "torun": {
+    "name": "Toruń",
+    "coordinates": [18.59814, 53.01375],
+    "source": {
+      "title": "GeoNames · Toruń",
+      "url": "https://www.geonames.org/3083271/torun.html"
+    }
+  },
   "liege": {
     "name": "Liège",
     "coordinates": [5.56749, 50.63373],
