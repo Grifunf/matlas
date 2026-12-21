@@ -31,7 +31,7 @@ A polished Matlas should feel immediate under direct interaction and make it eas
 2. **Make interactions feel connected.** Give immediate feedback when a record, filter, or date changes. Keep the map, timeline, and profile aligned. Use short transitions for deliberate navigation and keep drag, wheel, and seek responsive throughout the gesture. Preserve focus, reduced motion, and the place list when WebGL is unavailable. Re-run the baseline and compare before and after.
 3. **Polish the desktop and phone layouts.** Make the active record, date filter, and next available action obvious. Improve panel hierarchy, spacing, and typography, including long names and source credits. Keep browsing and playback controls easy to reach at narrow widths. Review recordings and screenshots of the actual journeys with the existing catalogue before moving on to new content.
 
-UI-01 through UI-04 established the local baseline. The next design increment is a [map-first workspace](docs/map-first.md) with a floating timeline, compact controls and a separate globe experiment. UI-05 starts with the flat map. UI-06 evaluates the globe against that working baseline. Staging and device checks remain public beta gates.
+UI-05 starts the [globe-first redesign](docs/map-first.md). Replace the dashboard grid with a full-window blue-hour globe, luminous coastlines and a typographic date line that unfolds into the timeline. Open with no panels. UI-05b brings in search, time and profiles on demand. UI-05c refines color and motion. UI-06 checks globe performance, accessibility and flat-map recovery before rollout. The earlier dashboard preview stays experimental. Staging and device checks remain public beta gates.
 
 ## P1 features with immediate value
 

@@ -35,8 +35,11 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-02 | P0 | Smooth map, timeline, and profile interactions | Done | UI-01 | Pointer selection now reveals the compact profile. Repeat journey and `npm test` passed. [Comparison](docs/exploration-evidence.md) |
 | UI-03 | P0 | Polish responsive atlas layouts and feedback | Done | UI-02 | Compact chart offset, long profile and image credit, playback and attribution verified at 320 CSS px. Desktop and phone checks passed. [Responsive evidence](docs/exploration-evidence.md#responsive-layout) |
 | UI-04 | P0 | Improve profile reading and active-place cues | Done | UI-03 | Desktop place-state regression and 320 CSS px title and credit checks passed. [Profile evidence](docs/exploration-evidence.md#profile-reading-and-place-state) |
-| UI-05 | P0 | Prototype the full-window flat map and floating controls | Ready | ROAD-03 | Capture three widths and compare keyboard, touch, fallback, profile, timeline and filter journeys against the [brief](docs/map-first.md) |
-| UI-06 | P1 | Evaluate an optional globe | Queued | UI-05 | Compare offline rendering, far-side markers, date line, projection switching, fallback and performance before deciding the default |
+| UI-04b | P0 | Revise the [globe brief](docs/map-first.md) after preview feedback | Done | ROAD-03 | Specify resting view, explicit triggers, motion, color and verification before implementation |
+| UI-05 | P0 | Build the quiet opening view | Ready | UI-04b | Blue-hour globe and unfolding date line at three widths, no automatic panels or callouts, keyboard-accessible controls and Places fallback |
+| UI-05b | P0 | Open tools and profiles on demand | Queued | UI-05 | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
+| UI-05c | P0 | Refine globe color and motion | Queued | UI-05b | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
+| UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
 | NAV-01 | P1 | Specify and implement shareable views | Queued | Stable catalogue browsing entry point from BETA-05 | A copied URL restores supported record, camera, time range, and filters. Invalid fields recover safely and browser back/forward preserves logical navigation |
 | NAV-02 | P1 | Extend the catalogue browser | Queued | BETA-05 | Users can navigate counts and sort controls by keyboard and find records across location precision levels |
 | LEARN-01 | P1 | Add a first curated tour | Queued | Stable browsing and navigation | Each stop includes a cited caption and a resolvable record link. Ending or leaving the tour restores the documented manual filter state |
@@ -86,6 +89,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | DOC-01 | M0 | Establish the repository development workflow | Done | Root working docs linked from the [documentation index](docs/README.md). Local links, command names, and whitespace checked |
 
 ## Session handoff
+
+**Globe direction.** User feedback prioritizes a minimal opening over the previous dashboard preview. Keep ui/globe (98fb31c) separate. Its npm.cmd test passed. Cross-browser verification lacked Firefox and WebKit executables. The revised brief passed local link and whitespace checks. The next review starts with the resting screen and one marker interaction in src/App.tsx and src/WorldMap.tsx. See the [brief](docs/map-first.md) for checks.
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
 

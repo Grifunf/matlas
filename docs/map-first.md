@@ -1,30 +1,46 @@
-# Map-first design brief
+# A globe-first Matlas
 
-The opening view should feel like an atlas spread across the entire window. A reader can see where mathematics was happening, change the century and open a biography without losing the geographic context.
+A reader opens Matlas and sees the whole Earth against deep blue. Small points of light mark places. Dragging turns the globe. Choosing a point brings up its story. Dismissing the story leaves the reader where they were.
 
-## UI-05 — A quiet world map
+The dashboard preview on `ui/globe` demonstrated projection switching. Its permanent sidebars, expanded chart and automatic biography crowd the globe. Leave that layout behind for this redesign.
 
-Try warm limestone land, muted blue-green water, faint hillshade, hairline borders and dark ink labels. Reserve burnt orange for the selected site and time cursor. Pair the selection color with a ring and a label. Keep controls on solid ivory surfaces with a fine edge and a small shadow. Use tabular numerals for years so playback feels steady.
+## Art direction - Earth at blue hour
 
-| State | Desktop | Phone |
-| --- | --- | --- |
-| Explore | Float search at top left and a Filters button with an active count beside it. Leave the center open. Keep map controls and attribution clear. | One compact top row. Use a labeled filter button and a bottom date strip above the safe area. |
-| Change time | Center a narrow floating strip near the bottom with Play, applied dates and an expand control. Expand upward into the D3 chart, era picker, typed dates and reset. | Expand into a bottom sheet with a visible close button. Keep typed dates and play controls reachable at 320 CSS px. |
-| Filter | Open a popover anchored to Filters. Show applied values and a clear action. When closed, retain the count and any zero-result recovery action. | Open one sheet at a time. Preserve applied filters when switching to the chart or profile. |
-| Read | Open a slim right panel with name, dates, contribution, places and sources. Keep the chosen point visible in the remaining map area. | Start with a short profile preview. Expand for citations and relationships. Return to the same map position on close. |
+Design the first frame from a blank canvas. Remove the dashboard grid, framed map, top bar, boxed logo and rows of pills. Let the planet occupy roughly 85% of the shorter dimension. Light one edge in electric turquoise and let the opposite coast fade into indigo. Use fine relief and a soft atmospheric gradient to suggest depth. Keep the sky clear of decorative particles.
 
-Use the existing initial selection to show a map cue. Open the full profile on deliberate selection. Keep Places and records without coordinates reachable from the resting view. When WebGL is unavailable, the place list becomes the main surface.
+Make time the signature element. Set the applied years in large, finely drawn serif numerals above a single luminous hairline near the bottom. A short amber tick travels along the line during playback. Activating the dates unfolds that line into the chart in place. Keep the digits steady with tabular figures and use a compact sans serif for actions.
 
-## First implementation slice
+On wide screens balance a small, widely spaced MATLAS wordmark at upper left with Search and Explore at upper right. On phones keep the globe above the date line and bring the actions within thumb reach. Give the active place a single bright ring. As the globe settles, draw a short leader from the ring to the name. Let the name become the heading when the reader expands the story. Remove the leader when the card closes.
 
-1. In [App.tsx](../src/App.tsx) and [styles.css](../src/styles.css), lift the existing controls above one continuously mounted [WorldMap](../src/WorldMap.tsx). Start with search, filters and a collapsible time strip. Let gestures pass through empty overlay regions.
-2. Keep open-panel state local. Preserve [store actions](../src/store.ts) for selection, filters, viewport and playback. Re-measure [Timeline](../src/Timeline.tsx) after expansion and keep its programmatic transform guard. Collapsing the chart preserves the viewport and applied range.
-3. Give each disclosure a name and expanded state. Escape closes the topmost surface and restores focus. Support touch and keyboard without hover. Respect reduced motion. Keep controls and attribution clear of the mobile keyboard.
+Review the first frame in grayscale as well as color. The planet should draw the eye first, the date second. If a button or panel wins, simplify the composition before adding effects.
 
-Capture the current and proposed views at 1440 × 900, 390 × 844 and 320 × 640. Repeat the [baseline journeys](exploration-evidence.md) on the same build configuration. Verify search to profile, drag and brush, clear filters after zero results, playback while collapsed, unlocated records and WebGL failure. Record overlap, focus, contrast and interaction timings alongside screenshots.
+## UI-05 - The opening screen
 
-## UI-06 — Globe experiment
+Fill the window with one [WorldMap](../src/WorldMap.tsx). Fit the sphere between the top controls and the bottom edge, including phone safe areas. Leave empty space around its rim. Start still, with a neutral world overview and no highlighted biography.
 
-Prototype a projection switch in the existing MapLibre view using bundled assets. Try an unlit globe against a deep blue background with a fine rim. Keep north up and the globe stationary until the reader moves it. Preserve the selected place, date and filters when switching views.
+Keep a small Matlas wordmark, Search, an Explore button and a compact year range at rest. Retain required attribution. Put Places, filters, map layers, legend, reset and the flat view inside Explore. Give controls accessible names, visible focus and generous touch targets. Keep the WebGL place list usable when the globe cannot load.
 
-Compare both projections on the same hardware. Check that markers on the far side are hidden, selection brings a site into view, clusters and relationship lines cross the date line correctly, and polar labels remain legible. Test zoom, touch, reduced motion, offline startup and recovery to the flat map or place list. Record startup time, pan responsiveness and dropped frames. Decide the default only after reviewing these results against UI-05.
+**First review.** Capture the untouched screen and the result of choosing one marker at 1440 x 900, 390 x 844 and 320 x 640. Check that the globe remains visible and draggable. No sidebar, label bubbles, profile, tour, tooltip or expanded timeline should appear on load, idle, hover, keyboard focus, pan or zoom.
+
+## UI-05b - One surface at a time
+
+| Deliberate action | What appears |
+| --- | --- |
+| Activate Search | A focused search field. Typing reveals matches. Choosing one moves to its place if known and opens its profile. |
+| Activate Explore | A compact menu. Choosing a tool replaces the menu. Keep a filter count and a clear action available when filters hide everything. |
+| Choose a marker | A short card with name, dates and one contribution. A shared site opens a chooser first. Expand for evidence and connections. |
+| Activate the year range | A floating timeline with playback, date entry and filters. Collapse to the applied range with a pause control during playback. |
+
+Support click, tap and keyboard activation. A drag ending over a point must never select it. Use a small anchored card on desktop and a bottom sheet on phones. Escape or Close returns focus to the trigger. Tapping empty map space dismisses the surface. Keep the camera, selected record, filters and playback intact on dismissal. A date change or a playback tick must never reopen a closed card.
+
+In [App](../src/App.tsx), track the open surface separately from [store](../src/store.ts) selection. Keep the map mounted. Re-measure the [timeline](../src/Timeline.tsx) when opened, preserving the D3 transform guard and viewport. Include unlocated records in Places and search.
+
+## UI-05c - Color and motion
+
+Start with midnight blue space (#070F20), petrol oceans (#103552), muted jade land (#397770) and a fine cyan atmospheric edge. Try warm amber (#FFC36B) for the chosen point and time cursor. Pair color with a ring or shape. Use ivory text on dark solid controls. Check text and focus contrast over both land and sea.
+
+Try a 180 ms fade with 6 px of travel for cards and a 450-700 ms eased turn toward a chosen location. Markers should brighten on activation. Let a drag interrupt a camera move immediately. A second selection redirects the camera from its current position. Avoid idle rotation, looping pulses and delayed input. With reduced motion, place the camera and surfaces immediately.
+
+## UI-06 - Rollout evidence
+
+Repeat the [baseline journeys](exploration-evidence.md) on the same hardware in globe and flat views. Record cold startup, frame times during drag and selection, missed frames and input latency. Check far-side markers, polar labels, date-line clusters and relationship lines, offline startup, WebGL failure and recovery to flat view. Verify keyboard and touch, zoom, zero-result recovery, playback while collapsed and profile dismissal at all three widths. Review the opening view before rollout.
