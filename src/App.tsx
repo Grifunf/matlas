@@ -190,13 +190,23 @@ function FeaturedFigures() {
   </section>
 }
 
-function Details({ entry, headingRef, onClose, mapUnavailable }: {
+function Details({ entry, headingRef, onClose, mapUnavailable, globe }: {
+  globe: boolean
   entry: Entity
   headingRef: RefObject<HTMLHeadingElement | null>
   onClose: (fromKeyboard: boolean) => void
   mapUnavailable: boolean
 }) {
   const { select, selectedPlace, connections, toggleConnections } = useAtlas()
+  const [expanded, setExpanded] = useState(false)
+  const previousRecord = useRef(entry.id)
+  useLayoutEffect(() => {
+    if (globe && previousRecord.current !== entry.id) {
+      setExpanded(false)
+      headingRef.current?.focus()
+    }
+    previousRecord.current = entry.id
+  }, [entry.id, globe, headingRef])
   const related = useMemo(() => relatedTo(entry.id), [entry.id])
   const primary = entry.places.find(assertion => assertion.place === selectedPlace) ?? entry.places[0]
   const location = primary && places[primary.place]
@@ -213,7 +223,8 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
   const bodyRef = useRef<HTMLDivElement>(null)
   useEffect(() => { bodyRef.current?.scrollTo(0, 0) }, [entry.id])
 
-  return <aside className="details" aria-label="Selected record" id="selected-profile" tabIndex={-1}>
+  const preview = globe && !expanded
+  return <aside className={preview ? 'details preview' : 'details'} aria-label="Selected record" id="selected-profile" tabIndex={-1}>
     <div className="details-top"><span>{featured ? <Sparkles size={14}/> : <i style={{ background: markerColor(entry.kind) }}/>}
       {featured ? 'Featured mathematician' : kinds[entry.kind]}</span>
       <button className="detail-close" aria-label="Close record" title="Close record"
@@ -221,11 +232,19 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
     </div>
     <div className="details-body" ref={bodyRef} key={entry.id}>
       <h2 ref={headingRef} tabIndex={-1}>{entry.name}</h2>
-      {(featured || entry.subtitle) && <p className="subtitle">{featured?.contribution ?? entry.subtitle}</p>}
+      {(featured || entry.subtitle || preview) && <p className="subtitle">{featured?.contribution ?? entry.subtitle ?? entry.context}</p>}
       <div className="detail-meta">
         <span><CalendarDays size={14}/>{formatDate(entry.dates[0])}</span>
         {location && <span><MapPin size={14}/>{location.name}{primary.precision !== 'city' && ' (approx.)'}</span>}
       </div>
+      {globe && <button className="read-record" aria-expanded={expanded} aria-controls="record-story"
+        onClick={() => {
+          bodyRef.current?.scrollTo(0, 0)
+          setExpanded(!expanded)
+        }}>
+        {expanded ? 'Show summary' : 'Read full record'}<ChevronDown size={17}/>
+      </button>}
+      <div id="record-story" hidden={preview}>
       {image && <figure className={'detail-image' + (portrait ? ' portrait' : '')}>
         <img src={import.meta.env.BASE_URL + image.src} alt={image.alt}/>
         <figcaption><a href={image.source.url} target="_blank" rel="noreferrer">{image.source.title} <ExternalLink size={10}/></a>
@@ -262,6 +281,7 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
         <h3><BookOpen size={14}/> Sources</h3>
         {sources.map(source => <a href={source.url} key={source.url} target="_blank" rel="noreferrer">{source.title}<ExternalLink size={12}/></a>)}
       </section>
+      </div>
     </div>
   </aside>
 }
@@ -276,10 +296,18 @@ export function App() {
   const [workspace, setWorkspace] = useState(false)
   const [surface, setSurface] = useState<'time' | 'profile' | null>(null)
   const globe = !workspace && !mapUnavailable
+  const previousWorkspace = useRef(workspace)
   const back = useRef<HTMLButtonElement>(null)
   const dates = useRef<HTMLButtonElement>(null)
   const explore = useRef<HTMLButtonElement>(null)
   const entry = selectedId ? entityById[selectedId] : undefined
+
+  useLayoutEffect(() => {
+    if (previousWorkspace.current === workspace) return
+    previousWorkspace.current = workspace
+    const target = workspace ? back.current : explore.current
+    target?.focus()
+  }, [workspace])
 
   useLayoutEffect(() => {
     if (profileRequest?.focus) profileHeading.current?.focus()
@@ -319,14 +347,12 @@ export function App() {
         {workspace && !mapUnavailable ? <button className="brand-mark" ref={back} aria-label="Return to globe" title="Return to globe" onClick={() => {
           setWorkspace(false)
           setSurface(null)
-          requestAnimationFrame(() => explore.current?.focus())
         }}><Orbit size={26}/></button> : <div className="brand-mark"><Orbit size={26} strokeWidth={1.45}/></div>}
         <div><h1>Matlas</h1><p>The history of mathematics in geography and time</p></div>
       </div>
       {globe && <button className="enter-atlas" ref={explore} onClick={() => {
         setWorkspace(true)
         setSurface(null)
-        requestAnimationFrame(() => back.current?.focus())
       }}>Explore <ArrowRight size={16}/></button>}
       <SearchBox quiet={globe} inputRef={searchInput} onKeyboardSelect={focusProfile}
         onPointerSelect={() => { setSurface('profile'); setProfileRequest({ focus: false }) }}/>
@@ -334,7 +360,7 @@ export function App() {
     {!globe && <Toolbar/>}
     <main className={entry ? 'explorer with-details' : 'explorer'}>
       {!globe && <FeaturedFigures/>}
-      <WorldMap globe={globe} onBrowse={() => setSurface(null)} onPick={opener => {
+      <WorldMap globe={globe} showSite={globe && surface === 'profile'} onBrowse={() => setSurface(null)} onPick={opener => {
         if (!globe) return
         if (opener) focusProfile(opener)
         else {
@@ -343,7 +369,7 @@ export function App() {
           setProfileRequest({ focus: true })
         }
       }} unavailable={mapUnavailable} onUnavailable={setMapUnavailable} onOpenProfile={focusProfile}/>
-      {entry && (!globe || surface === 'profile') && <Details entry={entry} headingRef={profileHeading} onClose={closeProfile} mapUnavailable={mapUnavailable}/>}
+      {entry && (!globe || surface === 'profile') && <Details globe={globe} entry={entry} headingRef={profileHeading} onClose={closeProfile} mapUnavailable={mapUnavailable}/>}
       {globe && <button className="date-line" ref={dates} aria-expanded={surface === 'time'}
         onClick={() => setSurface(surface === 'time' ? null : 'time')}>{formatRange(playback ? [frameStart(playback, centuries), playback.year] : selection ?? extent)}
         <ChevronDown size={18}/></button>}

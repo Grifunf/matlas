@@ -36,7 +36,7 @@ flowchart LR
 | `playback` | Temporary `{start, end, year, playing}` frame and controls |
 | `playbackSpeed` | Timer multiplier (0.5×, 1×, or 2×). Reset view restores 1× |
 
-State lives in memory. An initial load opens the Al-Khwarizmi profile. **Reset view** clears selection, playback, and filters and returns the camera and date viewport to their defaults. Closing a profile leaves the current navigation context in place. Significance-bubble visibility is local to the map component.
+State lives in memory. Initially Al-Khwarizmi is selected in the store. The globe keeps the profile closed until activation. **Reset view** clears selection, playback, and filters and returns the camera and date viewport to their defaults. Closing a profile leaves the current navigation context in place. Significance-bubble visibility is local to the map component.
 
 ### Navigation and selection
 
@@ -61,7 +61,7 @@ The map and the places list share the catalogue visibility selector. A dated pla
 
 If MapLibre fails to initialize, React replaces the map panel with [PlacesFallback](src/PlacesFallback.tsx) and hides the profile’s map-connections toggle. The list groups records by stable place ID and uses native disclosures. Applying category or date filters or seeking playback updates its results. Picking a row selects its associated place through the store, preserves the applied filters, and focuses the profile heading. Keyboard Close returns to the row when it is still visible.
 
-App keeps the globe surface (timeline, profile or neither) separate from the store selection. Explore restores the flat workspace. Both projections share the mounted map and timeline. The folded chart remains mounted for playback and its resize observer measures the expanded plot. Globe controls use loaded source features, deduplicate by cluster or place and check anchor occlusion before screen projection. The flat map retains its rendered-feature label placement.
+App keeps the globe surface (timeline, profile or neither) separate from the store selection. Details uses local disclosure state on the globe. A different record opens in summary form. WorldMap rings a visible selected site while the profile is open. Explore restores the flat workspace with full records. Both projections share the mounted map and timeline. The folded chart remains mounted for playback and its resize observer measures the expanded plot. Globe controls use loaded source features, deduplicate by cluster or place and check anchor occlusion before screen projection. The flat map retains its rendered-feature label placement.
 
 Ordinary features use a clustered source. Featured figures use a separate source so they remain visible at broader scales. React projects names, cluster buttons, bubbles, and a selected callout to screen coordinates. Labels try available sides and can fall back to a name when the wider contribution bubble would collide. Map scenes update on map movement and source events, with projection work grouped by animation frame. Keep keyboard activation for cluster buttons and the named-marker controls when changing the overlays.
 

@@ -31,7 +31,14 @@ A polished Matlas should feel immediate under direct interaction and make it eas
 2. **Make interactions feel connected.** Give immediate feedback when a record, filter, or date changes. Keep the map, timeline, and profile aligned. Use short transitions for deliberate navigation and keep drag, wheel, and seek responsive throughout the gesture. Preserve focus, reduced motion, and the place list when WebGL is unavailable. Re-run the baseline and compare before and after.
 3. **Polish the desktop and phone layouts.** Make the active record, date filter, and next available action obvious. Improve panel hierarchy, spacing, and typography, including long names and source credits. Keep browsing and playback controls easy to reach at narrow widths. Review recordings and screenshots of the actual journeys with the existing catalogue before moving on to new content.
 
-UI-05 implements the opening view of the [globe-first redesign](docs/map-first.md). Replace the dashboard grid with a full-window blue-hour globe, luminous coastlines and a typographic date line that unfolds into the timeline. Open with no panels. UI-05d adds people counts and calendar-century playback ahead of the tool redesign by request. UI-05b replaces the temporary full Explore workspace with individual tools and compact profile previews. UI-05c refines color and motion. UI-06 checks globe performance, accessibility and flat-map recovery before rollout. The earlier dashboard preview stays experimental. Staging and device checks remain public beta gates.
+UI-05 implements the opening view of the [globe-first redesign](docs/map-first.md). Replace the dashboard grid with a full-window blue-hour globe, luminous coastlines and a typographic date line that unfolds into the timeline. Open with no panels. UI-05d adds people counts and calendar-century playback ahead of the tool redesign by request. UI-05e introduces compact profiles. The [UI review](docs/ui-review.md) prioritizes the next changes.
+
+1. UI-05f groups crowded markers so every visible site can be reached.
+2. UI-05b keeps tools on the globe and makes Flat map an explicit choice.
+3. UI-05g turns the date line into playback controls that expand into the chart.
+4. UI-05h adds search context and density explanations. UI-05c unifies color, typography and motion.
+
+UI-06 checks globe performance, accessibility and flat-map recovery before rollout. The earlier dashboard preview stays experimental. Staging and device checks remain public beta gates.
 
 ## P1 features with immediate value
 

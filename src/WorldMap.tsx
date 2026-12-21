@@ -119,14 +119,17 @@ type Projection = {
   selected: { x: number; y: number } | null
 }
 
-export function WorldMap({ globe, onBrowse, onPick, unavailable, onUnavailable, onOpenProfile }: {
+export function WorldMap({ globe, showSite, onBrowse, onPick, unavailable, onUnavailable, onOpenProfile }: {
   globe: boolean
+  showSite: boolean
   onBrowse: () => void
   onPick: (opener?: HTMLButtonElement) => void
   unavailable: boolean
   onUnavailable: (value: boolean) => void
   onOpenProfile: (opener: HTMLButtonElement) => void
 }) {
+  const emptyTap = useRef<(() => void) | null>(null)
+  useEffect(() => { emptyTap.current = showSite ? onBrowse : null }, [showSite, onBrowse])
   const pickRef = useRef(onPick)
   useEffect(() => { pickRef.current = onPick }, [onPick])
   const host = useRef<HTMLDivElement>(null)
@@ -316,7 +319,10 @@ export function WorldMap({ globe, onBrowse, onPick, unavailable, onUnavailable, 
       const features = map.queryRenderedFeatures(event.point, { layers: selectable })
       const hit = features.find(item => item.layer.id === 'featured-points') ?? features[0]
       setChoices([])
-      if (!hit || hit.geometry.type !== 'Point') return
+      if (!hit || hit.geometry.type !== 'Point') {
+        emptyTap.current?.()
+        return
+      }
       if (hit.layer.id === 'clusters') {
         void revealCluster(Number(hit.properties.cluster_id), Number(hit.properties.point_count), hit.geometry.coordinates as Coordinate)
       } else {
@@ -485,6 +491,8 @@ export function WorldMap({ globe, onBrowse, onPick, unavailable, onUnavailable, 
         onPick(event.currentTarget)
       }}>{person.label}
       {showSignificance && person.bubble && <small className="map-significance">{person.bubble}</small>}</button>)}
+    {showSite && projection.selected && <span className="site-ring" aria-hidden="true"
+      style={{ left: projection.selected.x, top: projection.selected.y }}/>}
     {!globe && selected && activeLocation && projection.selected && <div className="map-selection" key={selected.id + activePlace?.place}
       style={{ left: projection.selected.x, top: projection.selected.y }}>
       <span className="selected-pin" />
