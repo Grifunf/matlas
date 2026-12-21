@@ -6,6 +6,12 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 ## Open work
 
+**CAT-24** (P1, depends on CAT-22) Done — Codex. User prioritized agent operation before CAT-23. [Download runbook](docs/catalogue.md#on-demand-worldwide-biography-download). Live and offline commands returned 26 indexes, 3,818 rows, 3,357 URLs, 141 leads and one blank date. Unknown job rejected. Local links and npm test passed including invalid cache recovery and desktop/mobile journeys. CAT-23 reconciles identities next.
+
+**CAT-22** (P1, depends on CAT-14) Done — Codex. User-requested worldwide bulk data alongside CAT-21. [On-demand command](docs/catalogue.md#on-demand-worldwide-biography-download) in scripts/bulk-mathematicians.mjs. Live and offline runs yielded 3,357 biography URLs from 3,818 rows, 141 citation leads and one blank date (Gu Chaohao). npm test passed on retry after a browser focus timeout.
+
+**CAT-23** (P1, depends on CAT-22) Ready — Reconcile MacTutor citation leads with verified Wikidata IDs, stage additional structured claims through the importer and report overlaps and unresolved identities separately.
+
 | ID | Milestone | Task | Status | Depends on | Acceptance evidence |
 | --- | --- | --- | --- | --- | --- |
 | WORK-01 | P0 | Clean and organize the local workspace | Done | Clean tracked baseline and local inventory | Removed 190,713,343 bytes of verified duplicate extracts, organized diagnostics and archives, and passed `npm test`. [Cleanup evidence](docs/development-release.md#local-cleanup-evidence) |
@@ -43,7 +49,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | CAT-18 | P1 | Review the first expanded-source biography batch | Done | CAT-14 | Added 14 people, linked Banach and reviewed a collaboration. Offline replay reached 119/255. [Review and checks](docs/mathematician-cohort-07.md) |
 | CAT-19 | P1 | Review a second expanded-source biography batch | Done | CAT-18 | Reviewed 17 biographies and three relationships. Reached 136/255 exact identity matches. [Review and checks](docs/mathematician-cohort-08.md) |
 | CAT-20 | P1 | Review more mathematicians from the list and occupation sources | Done | CAT-19 | Reviewed 12 women mathematicians and one collaboration. Reached 148/255 exact identity matches. [Review and checks](docs/mathematician-cohort-09.md) |
-| CAT-21 | P1 | Continue review of the expanded mathematician inventory | Queued | CAT-20 | Verify another group of dated mathematical biographies against independent sources, check for alternate-name duplicates and replay on the same 255-person inventory |
+| CAT-21 | P1 | Continue review of the expanded mathematician inventory | Done | CAT-20 | Added sixteen profiles and five relationships in 40d86f3. Replay reached 164/255 |
 | CAT-08 | P1 | Calibrate an editorial importance rubric | Done | CAT-05 and existing sourced records | Reviewed 11 records at three tiers and recorded all eight elevation rationales and sample biases. [Rubric and audit](docs/importance-pilot.md) |
 | SCI-01 | P2 | Pilot catalogue and navigation for a second science | Queued | CAT-06’s reviewed bulk pilot | Stage a small second-discipline sample and test shared IDs, cross-discipline links, discipline-specific branches, filters, map and timeline density and inclusive interface copy before broad taxonomy changes |
 | MAP-01 | P1 | Pilot licensed thumbnails on the map | Queued | BETA-07 media review and performance baseline from BETA-09 | Use a few approved local assets in selected or featured markers. Record creator, license and modifications. Verify collision, keyboard access, narrow layouts, credit discovery, and asset cost |
@@ -72,6 +78,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 ## Session handoff
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
+
+- **CAT-21** — Codex. `40d86f3` includes the cited profiles in `src/people-polish-cohort.ts`, Toruń and five relationships. Offline comparison reached 164/255 from 148/255. `npm test` passed for Łoś, Marczewski and Kochański including alternate-name and place checks. Continue identity review under CAT-23.
 
 - **CAT-20** — Codex. Baseline `429953d`. Verified 12 biographies and a collaboration. Cross-browser tests passed, including profile journeys for Seoul, Poznań and an unlocated publication. Offline replay reached 148/255. CAT-21 can continue from `.artifacts/wikidata-candidates.json`. [Claim review and tests](docs/mathematician-cohort-09.md)
 

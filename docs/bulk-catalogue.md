@@ -1,5 +1,7 @@
 # Bulk catalogue sourcing
 
+[Download the MacTutor indexes](catalogue.md#on-demand-worldwide-biography-download) and reconcile biography URLs with verified identities. Include every documented mathematician over time. Prominence only affects review order.
+
 Use the existing Node CLI for bounded, free Wikimedia intake. Start with a small smoke cohort, then aim for about 25 explicit QIDs spanning people, works and institutions in two underrepresented traditions. Size subsequent batches by how many claims reviewers can resolve.
 
 | Route | Matlas use |

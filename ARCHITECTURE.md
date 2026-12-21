@@ -2,6 +2,8 @@
 
 ## Runtime shape
 
+The [bulk download](scripts/bulk-mathematicians.mjs) stages MacTutor indexes under ignored `.artifacts/mactutor/`, compares catalogue citations through Vite and emits a JSON summary. Editorial review precedes catalogue inclusion.
+
 Matlas is a Vite-built React application using strict TypeScript and CSS. Zustand holds shared navigation state, MapLibre GL renders the map, D3 handles timeline scale and zoom, and KaTeX renders curated notation. The browser builds its search index, map points, and timeline entries from bundled historical data. The Node 22 HTTP server serves the build and exposes `/healthz`. The app uses in-memory state and has no database or authenticated service. An optional CLI performs Wikidata imports outside the application.
 
 ```mermaid

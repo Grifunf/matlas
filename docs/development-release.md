@@ -37,6 +37,7 @@ On the workspace based on `649f777`, a per-file comparison against retained ZIP 
 | `npm run check:history` | Scan blobs and commit messages reachable from the local Git refs for common credential indicators |
 | `npm run package:windows` | Rebuild, scan the release assets, and create the portable ZIP |
 | `npm run import:wikidata -- --help` | Show the optional import command and its contact requirement |
+| `npm run --silent download -- mathematicians` | [Stage MacTutor data](catalogue.md#on-demand-worldwide-biography-download) with a JSON summary |
 
 ### Runtime variables
 

@@ -1,6 +1,6 @@
 # Matlas
 
-Matlas is a local interactive atlas of the history of mathematics. A world map and a zoomable timeline share record selection, filters, and dates. The catalogue contains 283 records and 54 sourced relationships, from early Mesopotamian numerals to contemporary mathematics.
+Matlas is a local interactive atlas of the history of mathematics. A world map and a zoomable timeline share record selection, filters, and dates. The catalogue contains 299 records and 59 sourced relationships, from early Mesopotamian numerals to contemporary mathematics.
 
 ## Documentation
 
@@ -55,6 +55,10 @@ Read [Architecture](ARCHITECTURE.md) for runtime boundaries and state flow, and 
 2. Add verified coordinates and an associated source in [src/places.json](src/places.json). Use `[longitude, latitude]` and explain approximate locations. Record biographical places according to their actual historical role.
 3. Attach reputable sources for dates, locations, and connections. Preserve conflicting interpretations in the assertion or relationship note and label uncertain dates with the appropriate precision.
 4. Run `npm test` and check new records through search, selection, and filters.
+
+### Download mathematician data
+
+Run `npm run --silent download -- mathematicians` or ask an agent to “Download mathematicians following AGENTS.md”. The job stages MacTutor names, dates and source links locally. [Agent instructions and offline replay](docs/catalogue.md#on-demand-worldwide-biography-download)
 
 ### Optional Wikidata refresh
 
