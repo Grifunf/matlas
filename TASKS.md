@@ -6,6 +6,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 ## Open work
 
+**CAT-26** ([P1](ROADMAP.md#mathematician-coverage), depends on CAT-23) Ready — Compare a pinned Wikidata dump against paginated discovery, report gaps by source, and retain unresolved identifiers. Use the [source index workflow](docs/catalogue.md#automated-source-index) to continue discovery in the meantime.
+
 **CAT-25** ([P1](ROADMAP.md#mathematician-coverage), depends on CAT-24) Done — Codex. User requested download recovery before CAT-23. Documented network and Git recovery in AGENTS.md and docs/catalogue.md. After sandbox denial, live download exited 0 with 26 indexes, 3,818 rows, 3,357 URLs, 141 leads and one missing date. Scoped Git status succeeded. CAT-23 is next.
 
 **ROAD-03** (P0, depends on UI-04 and CAT-24) Done — Codex. Baseline `f14c306`. Verified Windows PowerShell with portable Node 22.24.0, npm.cmd 10.9.9, job help and offline replay of 26 indexes. Added feature checks to AGENTS.md. Local links and whitespace checked. UI-05 starts the [map-first brief](docs/map-first.md).
@@ -14,7 +16,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 **CAT-22** (P1, depends on CAT-14) Done — Codex. User-requested worldwide bulk data alongside CAT-21. [On-demand command](docs/catalogue.md#on-demand-worldwide-biography-download) in scripts/bulk-mathematicians.mjs. Live and offline runs yielded 3,357 biography URLs from 3,818 rows, 141 citation leads and one blank date (Gu Chaohao). npm test passed on retry after a browser focus timeout.
 
-**CAT-23** (P1, depends on CAT-22) Ready — Reconcile MacTutor citation leads with verified Wikidata IDs, stage additional structured claims through the importer and report overlaps and unresolved identities separately.
+**CAT-23** (P1, depends on CAT-22) Done — Codex. User prioritized [automated sourcing](docs/catalogue.md#automated-source-index). Six live rounds plus catalogue reconciliation staged 524 distinct Wikidata items including prior inventory. Of 3,357 MacTutor entries, 203 linked to Wikidata, 55 matched catalogue IDs, 3,154 remain unresolved. 141 citation leads include four shared URLs. Offline search also exposes 207 occupation leads. Local replay, npm.cmd test, cross-browser verification with .tools/playwright-browsers and desktop/phone preview inspection passed. Both search cursors resume at 150. Query Service returned 429. Continue with CAT-26.
 
 | ID | Milestone | Task | Status | Depends on | Acceptance evidence |
 | --- | --- | --- | --- | --- | --- |

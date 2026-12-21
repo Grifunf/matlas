@@ -51,3 +51,14 @@ test('failed offline job preserves the previous combined file', async t => {
   assert.match(result.stderr.toString(), /Invalid lifespan/)
   assert.equal(await readFile(output, 'utf8'), previous)
 })
+
+test('world discovery refuses a stalled cursor before checkpointing', async () => {
+  const { advance } = await import('./world-index.mjs')
+  const root = await mkdtemp(join(tmpdir(), 'matlas-world-'))
+  try {
+    await assert.rejects(advance(1, async () => Response.json({
+      query: { search: [{ title: 'Q42' }] }, continue: { sroffset: 0 },
+    }), root), /Bad continuation/)
+    await assert.rejects(readFile(join(root, 'archive.json')), { code: 'ENOENT' })
+  } finally { await rm(root, { recursive: true, force: true }) }
+})

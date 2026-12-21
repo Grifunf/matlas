@@ -4,6 +4,7 @@ Record a decision here when it changes a lasting system boundary, schema or comp
 
 | ID | Status | Decision and rationale | Consequence and reference |
 | --- | --- | --- | --- |
+| ADR-12 | Accepted | Offer unreviewed source metadata in offline search with explicit provenance | Separate previews preserve discovery while keeping unsupported claims off the map and timeline. [Workflow](docs/catalogue.md#automated-source-index) |
 | ADR-01 | Accepted | Bundle a curated catalogue and local assets in the frontend. The expected catalogue size and read-only workflow fit a static site and support offline exploration | Catalogue revisions require a new build. Revisit persistence when measured load or editorial workflows justify it. [Runtime shape](ARCHITECTURE.md#runtime-shape) |
 | ADR-02 | Accepted | Use evidence assertions for dates and places, with stable IDs for records, places, and relationships. Historical claims regularly involve multiple dates, approximate places, or contested attributions | Keep precision and citations with the affected claims. Use explicit assertions when common builders cannot express the evidence. [Catalogue guide](docs/catalogue.md#record-anatomy) |
 | ADR-03 | Accepted | Separate timeline viewport, date filter, record selection, and playback in the store. A zoom or temporary playhead should preserve the user's manual constraints | Changes across views go through store actions. Keep the D3 transform guard when syncing the programmatic viewport. [State contracts](ARCHITECTURE.md#state-contracts) |

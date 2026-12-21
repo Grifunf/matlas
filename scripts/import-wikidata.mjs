@@ -12,7 +12,7 @@ const fields = {
   P31: 'instanceOf', P569: 'birthDate', P570: 'deathDate', P19: 'birthplace', P20: 'deathPlace',
   P625: 'coordinates', P937: 'workLocation', P69: 'educatedAt', P108: 'employer', P27: 'citizenship',
   P101: 'fieldOfWork', P106: 'occupation', P577: 'publicationDate', P50: 'author', P571: 'inception',
-  P1066: 'studentOf', P184: 'doctoralAdvisor',
+  P1066: 'studentOf', P184: 'doctoralAdvisor', P1563: 'macTutor',
 }
 
 export function asCandidate(item) {
@@ -38,7 +38,7 @@ export function asCandidate(item) {
   }
 }
 
-async function requestJson(service, query, contact, fetcher) {
+export async function requestJson(service, query, contact, fetcher) {
   const host = new URL(service).hostname
   for (let attempt = 0; attempt < 3; attempt++) {
     const response = await fetcher(service + '?' + new URLSearchParams({ ...query, format: 'json', maxlag: '5' }), {

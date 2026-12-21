@@ -4,6 +4,7 @@ Keep unresolved engineering issues and verification gaps here. Link an actionabl
 
 | ID | Observed limit | Follow-up and close condition |
 | --- | --- | --- |
+| DEBT-08 | Worldwide Wikidata search pages may shift or stop at provider limits. Query Service returned HTTP 429 during CAT-23 | CAT-26 should compare a pinned dump with cached QIDs and measure missing identities separately from missing claims |
 | DEBT-01 | Keyboard focus and compact controls have regression coverage, with sampled contrast measurements. Screen-reader announcements, browser zoom, physical touch, and broader contrast checks still need evidence | BETA-04. Verify search-to-profile and date-to-places-to-profile with a screen reader and complete the remaining visual and device checks. [Audit evidence](docs/project-history.md#core-visual-accessibility-checks) |
 | DEBT-02 | The production build passed headless Edge, Firefox, and WebKit checks on Windows. Browser zoom, Safari, and physical touch still need target evidence | BETA-06. Run the core paths on Safari and a touch device and record zoom, long source labels, and WebGL behavior. [Browser evidence](docs/project-history.md#p0-browser-smoke-matrix) |
 | DEBT-03 | Local exploration runs show long frame gaps during map movement and seeking under software WebGL | BETA-09. Repeat the measured journeys on a hardware-accelerated device before attributing the gaps or setting a frame budget. [Local journey evidence](docs/exploration-evidence.md) |

@@ -294,3 +294,10 @@ button svg,a svg{flex-shrink:0}
   *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}
 }
 
+
+.source-preview{background:#161f39;color:var(--text);border:1px solid #434c70;border-radius:14px;
+  width:min(420px,92vw);padding:24px;overflow-wrap:anywhere}
+.source-preview::backdrop{background:#070c1bc9}
+.source-preview button{float:right;padding:6px;border:0;background:transparent;color:inherit}
+.source-preview small,.source-preview p{color:var(--muted)}
+.source-preview a{display:block;color:#a6d9ff;padding:8px 0}

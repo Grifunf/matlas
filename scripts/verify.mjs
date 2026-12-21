@@ -448,6 +448,20 @@ async function verifyBrowser(url) {
     await expect(figures.getByRole('button', { name: /Al-Khwarizmi/ })).toHaveAttribute('aria-current', 'true')
     await expect(page.locator('.details-body')).toHaveCSS('animation-duration', '0s')
     await snapshot('matlas-desktop')
+    const checkIndex = async layout => {
+      const input = page.getByRole('combobox', { name: 'Search the atlas' })
+      await input.fill('asger aaboe')
+      await input.press('Enter')
+      const preview = page.getByRole('dialog', { name: 'Asger Aaboe' })
+      await expect(preview).toContainText('1922 - 2007')
+      await expect(preview.getByRole('link', { name: /MacTutor/ })).toHaveAttribute('href', /Biographies\/Aaboe\/$/)
+      await snapshot('source-' + layout)
+      await preview.getByRole('button').click()
+      await expect(input).toBeFocused()
+      await input.fill('')
+      await input.press('Escape')
+    }
+    await checkIndex('desktop')
 
     const seek = page.getByRole('slider', { name: 'Seek playback year' })
     const speed = page.getByRole('combobox', { name: 'Playback speed' })
@@ -618,6 +632,7 @@ async function verifyBrowser(url) {
     await expect(map.getByRole('link', { name: 'View profile' })).toHaveAttribute('href', '#selected-profile')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
     await snapshot('matlas-mobile')
+    await checkIndex('mobile')
     await searchFor('emmy noether', 'Emmy Noether')
     await expect(page.getByRole('heading', { name: 'Emmy Noether', exact: true })).toBeInViewport()
     await page.getByRole('button', { name: 'Reset view' }).click()

@@ -9,6 +9,12 @@ import { Timeline } from './Timeline'
 import { WorldMap } from './WorldMap'
 import { spotlight, spotlights } from './spotlights'
 import { portraits } from './portraits'
+import sourceIndex from './source-index.json'
+
+const indexed = sourceIndex.map(row => ({
+  ...row, terms: normalize([...row.names, row.slug, row.q].join(' ')),
+}))
+type Indexed = typeof indexed[number]
 
 type FocusTarget = HTMLElement | SVGElement
 
@@ -22,11 +28,18 @@ function SearchBox({ inputRef, onKeyboardSelect, onPointerSelect }: {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [cursor, setCursor] = useState(-1)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [preview, setPreview] = useState<Indexed>()
   const queryTerms = normalize(query.trim()).split(/\s+/).filter(Boolean)
   const suggestions = Object.keys(spotlights)
-  const results = queryTerms.length ? searchable.filter(item => queryTerms.every(term => item.terms.includes(term)))
+  const curated = queryTerms.length ? searchable.filter(item => queryTerms.every(term => item.terms.includes(term)))
     .sort((a, b) => Number(normalize(b.entity.name).startsWith(queryTerms[0])) - Number(normalize(a.entity.name).startsWith(queryTerms[0])))
     .slice(0, 12).map(item => item.entity) : suggestions.map(id => entityById[id])
+  const extra = open && query.trim().length >= 2 ? indexed
+    .filter(row => queryTerms.every(term => row.terms.includes(term)) && !curated.some(e => e.id === row.record))
+    .sort((a, b) => Number(b.terms.startsWith(queryTerms[0])) - Number(a.terms.startsWith(queryTerms[0])))
+    .slice(0, 12) : []
+  const results = [...curated, ...extra]
 
   useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
@@ -47,7 +60,15 @@ function SearchBox({ inputRef, onKeyboardSelect, onPointerSelect }: {
     }
   }, [inputRef])
 
-  const go = (entry: Entity, fromKeyboard = false) => {
+  const go = (entry: Entity | Indexed, fromKeyboard = false): void => {
+    if ('slug' in entry) {
+      if (entry.record && entityById[entry.record]) return go(entityById[entry.record], fromKeyboard)
+      setPreview(entry)
+      setOpen(false)
+      setCursor(-1)
+      dialog.current?.showModal()
+      return
+    }
     select(entry.id, 'navigation')
     setQuery('')
     setOpen(false)
@@ -58,7 +79,7 @@ function SearchBox({ inputRef, onKeyboardSelect, onPointerSelect }: {
     }
   }
 
-  return <form className="search-box" ref={formRef} role="search" onBlur={event => {
+  return <><form className="search-box" ref={formRef} role="search" onBlur={event => {
     if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
   }} onSubmit={event => {
     event.preventDefault()
@@ -82,13 +103,29 @@ function SearchBox({ inputRef, onKeyboardSelect, onPointerSelect }: {
     <kbd>Ctrl K</kbd>
     {open && <div className="search-results" id="search-results" role="listbox" aria-label="Search results" tabIndex={-1}>
       {results.length === 0 && <p>No matching records.</p>}
-      {results.map((entry, index) => <button type="button" key={entry.id} id={'search-item-' + index} role="option" tabIndex={-1}
+      {results.map((entry, index) => 'slug' in entry ?
+        <button type="button" key={'source-' + (entry.slug || entry.q)} id={'search-item-' + index} role="option" tabIndex={-1}
+          aria-selected={cursor === index} onClick={() => go(entry)}>
+          <BookOpen size={14}/><span><small>{entry.record ? 'Atlas profile' : 'Source index'} · {entry.dates || entry.q || 'Undated'}</small>{entry.names[0]}</span>
+        </button> : <button type="button" key={entry.id} id={'search-item-' + index} role="option" tabIndex={-1}
         aria-selected={cursor === index} onClick={() => go(entry)}>
         <i style={{ background: markerColor(entry.kind) }}/>
         <span>{entry.name}<small>{kinds[entry.kind]} · {formatDate(entry.dates[0])}</small></span><ArrowRight size={15}/>
       </button>)}
     </div>}
   </form>
+  <dialog ref={dialog} className="source-preview" aria-labelledby="source-name"
+    onClose={() => inputRef.current?.focus()}>
+    <button type="button" aria-label="Close source" onClick={() => dialog.current?.close()}><X size={18}/></button>
+    <small>Source index · Unreviewed</small>
+    <h2 id="source-name">{preview?.names[0]}</h2>
+    {preview && <>
+      {preview.names.length > 1 && <p>{preview.names.slice(1).join(' · ')}</p>}
+      {preview.dates && <p>{preview.dates}</p>}
+      {preview.slug && <a target="_blank" rel="noreferrer" href={'https://mathshistory.st-andrews.ac.uk/Biographies/' + preview.slug + '/'}>MacTutor biography ↗</a>}
+      {preview.q && <a target="_blank" rel="noreferrer" href={'https://www.wikidata.org/wiki/' + preview.q}>Wikidata · {preview.q} ↗</a>}
+    </>}
+  </dialog></>
 }
 
 function Filter({ label, children }: { label: string; children: ReactNode }) {

@@ -74,6 +74,23 @@ The job checks response completeness, parsed counts, index URLs, timestamps, ide
 
 The JSON groups index names, date strings and letters by biography URL and records retrieval times per index. Preserve BC labels, missing endpoints and blank dates during review. A catalogue lead means a person's general citations include the exact URL. Verify identity before linking. Review evidence of mathematical contributions for every documented mathematician. Use influence only to prioritize review. Specialist archive selection is a discovery criterion. Some biographies cover adjacent fields. Keep these counts separate from the Wikidata inventory until identities are reconciled.
 
+## Automated source index
+
+From the checkout root in PowerShell, run one writer at a time.
+
+```powershell
+$env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
+npm.cmd run --silent source:refresh
+```
+
+This refreshes MacTutor, fetches the catalogue's Wikidata identities, advances two searches and bundles the result. For subsequent discovery use `npm.cmd run --silent source -- --rounds 6 --bundle`. Each round requests up to 25 MacTutor identifier hits and 25 human mathematician occupation hits worldwide. The contact defaults to the project repository URL unless MATLAS_WIKIMEDIA_CONTACT is set. Search order can shift and result limits apply.
+
+Run `npm.cmd run --silent source` for local comparison after a complete MacTutor download. It consumes validated letters, optional wikidata-candidates.json and saved discovery pages. See .artifacts/world/report.json for exact identifier overlap, shared citations, conflicts and name leads. Preserve .artifacts/world for pinned claims and cursors. Each page is saved before advancing its offset. Rerun after interruption. A null offset ends that search. Fresh checkouts must repopulate ignored caches before regenerating the bundle. Drops above 10% in rows or linked entries stop replacement.
+
+Optional `--census` attempts two public Wikidata Query Service inventories. A rate limit preserves the previous .artifacts/world.json. Occupation IDs in this snapshot are counted separately from hydrated profiles. A zero without a snapshot means no measurement.
+
+Only `--bundle` writes src/source-index.json. Rebuild and verify before distribution. Search for at least two characters to see indexed names and identifiers. Try Asger Aaboe. Previews show available metadata offline and link to original evidence. Wikidata structured data is CC0. Names and citations alone never merge people. Source entries may overlap. Unreviewed material does not supply map positions, timeline assertions or editorial highlights.
+
 ## Optional Wikidata staging
 
 The [bulk catalogue plan](bulk-catalogue.md) compares Wikimedia retrieval options and defines the staged review for claims, connections and importance.
