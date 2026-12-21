@@ -66,6 +66,8 @@ With Node 22 and installed dependencies, ask an agent to “Download mathematici
 
 On Windows use the [PowerShell setup](development-release.md#setup-and-checkout) in the same shell as `npm.cmd run --silent download -- mathematicians`.
 
+Live validation requires outbound HTTPS to `mathshistory.st-andrews.ac.uk`. Offline replay only checks cached data. In Codex, request network access for the live command in a restricted sandbox. If the sandbox denies the connection with `connect EACCES`, wait for the process to exit and retry once with `require_escalated`. If access is denied, report the blocked fetch. An existing JSON file cannot confirm a fresh download.
+
 The original `npm run bulk:mathematicians` also works. Expect exit code zero and a JSON line with the mode, file path, 26 indexes, row count, distinct URLs, citation leads and missing dates. On failure report the error. A previous combined file can still exist. Avoid concurrent refreshes.
 
 The job checks response completeness, parsed counts, index URLs, timestamps, identifiers, names, duplicates, conflicting lifespans and BC ordering. A drop above 10% per letter against the previous snapshot triggers review for possible truncation. Inspect the source before accepting a changed format or smaller inventory. All letters pass validation before cache writes. The combined file is replaced atomically. Historical accuracy still requires source review.

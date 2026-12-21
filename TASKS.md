@@ -6,6 +6,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 ## Open work
 
+**CAT-25** ([P1](ROADMAP.md#mathematician-coverage), depends on CAT-24) Done — Codex. User requested download recovery before CAT-23. Documented network and Git recovery in AGENTS.md and docs/catalogue.md. After sandbox denial, live download exited 0 with 26 indexes, 3,818 rows, 3,357 URLs, 141 leads and one missing date. Scoped Git status succeeded. CAT-23 is next.
+
 **ROAD-03** (P0, depends on UI-04 and CAT-24) Done — Codex. Baseline `f14c306`. Verified Windows PowerShell with portable Node 22.24.0, npm.cmd 10.9.9, job help and offline replay of 26 indexes. Added feature checks to AGENTS.md. Local links and whitespace checked. UI-05 starts the [map-first brief](docs/map-first.md).
 
 **CAT-24** (P1, depends on CAT-22) Done — Codex. User prioritized agent operation before CAT-23. [Download runbook](docs/catalogue.md#on-demand-worldwide-biography-download). Live and offline commands returned 26 indexes, 3,818 rows, 3,357 URLs, 141 leads and one blank date. Unknown job rejected. Local links and npm test passed including invalid cache recovery and desktop/mobile journeys. CAT-23 reconciles identities next.
