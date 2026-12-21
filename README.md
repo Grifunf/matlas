@@ -36,7 +36,8 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173). Run `docker compose down` t
 
 ## Explore the atlas
 
-- Start with **Featured figures** for an editorial selection of mathematicians and their contributions. Their named map pins and brighter timeline entries make them easy to follow across views.
+- Turn the globe and select a marker, or open the dates to reveal the timeline. **Explore** opens the full flat workspace. The orbit icon returns to the globe.
+- In Explore, start with **Featured figures** for an editorial selection of mathematicians and their contributions. Their named map pins and brighter timeline entries make them easy to follow across views.
 - Choose **Play** to watch the map reveal records from the start of the visible timeline through the current year. Era or date selections bound playback. **Pause** holds the current year, **Replay** starts a finished run again, and **Stop** returns to the manual view.
 - The map’s **Significance bubbles** control toggles short contribution labels. Open a featured record for a longer **Why it matters** note and an image credit where a portrait is available.
 - Drag or scroll over the map to pan or zoom. Select a marker to open its record and highlight its timeline entry. Click a cluster to zoom or show a list of colocated records.

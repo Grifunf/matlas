@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowRight, BookOpen, CalendarDays, ChevronDown, Extern
   GitBranch, ListFilter, MapPin, Orbit, RotateCcw, Search, Sparkles, X } from 'lucide-react'
 import katex from 'katex'
 import { entityById, matchesFilter, normalize, places, relatedTo, searchable, visibleIn } from './catalog'
-import { branches, disciplines, eras, extent, formatDate, kinds, markerColor, type Entity, type Kind } from './schema'
+import { branches, disciplines, eras, extent, formatRange, formatDate, kinds, markerColor, type Entity, type Kind } from './schema'
 import { useAtlas } from './store'
 import { Timeline } from './Timeline'
 import { WorldMap } from './WorldMap'
@@ -18,7 +18,8 @@ type Indexed = typeof indexed[number]
 
 type FocusTarget = HTMLElement | SVGElement
 
-function SearchBox({ inputRef, onKeyboardSelect, onPointerSelect }: {
+function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
+  quiet: boolean
   inputRef: RefObject<HTMLInputElement | null>
   onKeyboardSelect: (opener: FocusTarget) => void
   onPointerSelect: () => void
@@ -89,7 +90,7 @@ function SearchBox({ inputRef, onKeyboardSelect, onPointerSelect }: {
     <Search size={17} aria-hidden="true"/>
     <input ref={inputRef} role="combobox" aria-label="Search the atlas" aria-autocomplete="list" aria-expanded={open}
       aria-controls={open ? 'search-results' : undefined} aria-activedescendant={open && cursor >= 0 ? 'search-item-' + cursor : undefined}
-      placeholder="Search people, places, ideas…" value={query} onFocus={() => { setOpen(true); setCursor(-1) }}
+      placeholder="Search people, places, ideas…" value={query} onFocus={() => { setOpen(!quiet); setCursor(-1) }}
       onChange={event => { setOpen(true); setQuery(event.target.value); setCursor(-1) }}
       onKeyDown={event => {
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -266,12 +267,18 @@ function Details({ entry, headingRef, onClose, mapUnavailable }: {
 }
 
 export function App() {
-  const { selectedId, close } = useAtlas()
+  const { selectedId, close, selection } = useAtlas()
   const searchInput = useRef<HTMLInputElement>(null)
   const profileHeading = useRef<HTMLHeadingElement>(null)
   const profileOpener = useRef<{ record: string | null; target: FocusTarget } | null>(null)
   const [profileRequest, setProfileRequest] = useState<{ focus: boolean } | null>(null)
   const [mapUnavailable, setMapUnavailable] = useState(false)
+  const [workspace, setWorkspace] = useState(false)
+  const [surface, setSurface] = useState<'time' | 'profile' | null>(null)
+  const globe = !workspace && !mapUnavailable
+  const back = useRef<HTMLButtonElement>(null)
+  const dates = useRef<HTMLButtonElement>(null)
+  const explore = useRef<HTMLButtonElement>(null)
   const entry = selectedId ? entityById[selectedId] : undefined
 
   useLayoutEffect(() => {
@@ -282,6 +289,7 @@ export function App() {
   }, [profileRequest])
 
   const focusProfile = (target: FocusTarget) => {
+    setSurface('profile')
     profileOpener.current = { record: useAtlas.getState().selectedId, target }
     setProfileRequest({ focus: true })
   }
@@ -289,27 +297,58 @@ export function App() {
   const closeProfile = (fromKeyboard: boolean) => {
     const opener = profileOpener.current
     profileOpener.current = null
-    close()
+    setSurface(null)
+    if (!globe) close()
     if (!fromKeyboard) return
-    const target = opener?.record === selectedId && opener.target.isConnected ? opener.target : searchInput.current
+    const target = opener?.record === selectedId && opener.target.isConnected ? opener.target
+      : globe ? explore.current : searchInput.current
     target?.focus()
   }
 
-  return <div className="atlas-app">
-    <header className="masthead">
+  const dismiss = () => {
+    setSurface(null)
+    if (surface === 'time') requestAnimationFrame(() => dates.current?.focus())
+    else closeProfile(true)
+  }
+
+  return <div className={globe ? 'atlas-app orbit' : 'atlas-app'} onKeyDown={event => {
+    if (globe && surface && event.key === 'Escape' && !event.defaultPrevented) dismiss()
+  }}>
+    <header className="masthead" onFocus={event => { if (globe && event.target === searchInput.current) setSurface(null) }}>
       <div className="brand">
-        <div className="brand-mark"><Orbit size={26} strokeWidth={1.45}/></div>
+        {workspace && !mapUnavailable ? <button className="brand-mark" ref={back} aria-label="Return to globe" title="Return to globe" onClick={() => {
+          setWorkspace(false)
+          setSurface(null)
+          requestAnimationFrame(() => explore.current?.focus())
+        }}><Orbit size={26}/></button> : <div className="brand-mark"><Orbit size={26} strokeWidth={1.45}/></div>}
         <div><h1>Matlas</h1><p>The history of mathematics in geography and time</p></div>
       </div>
-      <SearchBox inputRef={searchInput} onKeyboardSelect={focusProfile}
-        onPointerSelect={() => setProfileRequest({ focus: false })}/>
+      {globe && <button className="enter-atlas" ref={explore} onClick={() => {
+        setWorkspace(true)
+        setSurface(null)
+        requestAnimationFrame(() => back.current?.focus())
+      }}>Explore <ArrowRight size={16}/></button>}
+      <SearchBox quiet={globe} inputRef={searchInput} onKeyboardSelect={focusProfile}
+        onPointerSelect={() => { setSurface('profile'); setProfileRequest({ focus: false }) }}/>
     </header>
-    <Toolbar/>
+    {!globe && <Toolbar/>}
     <main className={entry ? 'explorer with-details' : 'explorer'}>
-      <FeaturedFigures/>
-      <WorldMap unavailable={mapUnavailable} onUnavailable={setMapUnavailable} onOpenProfile={focusProfile}/>
-      {entry && <Details entry={entry} headingRef={profileHeading} onClose={closeProfile} mapUnavailable={mapUnavailable}/>}
-      <Timeline onKeyboardSelect={focusProfile}/>
+      {!globe && <FeaturedFigures/>}
+      <WorldMap globe={globe} onPick={opener => {
+        if (!globe) return
+        if (opener) focusProfile(opener)
+        else {
+          profileOpener.current = null
+          setSurface('profile')
+          setProfileRequest({ focus: true })
+        }
+      }} unavailable={mapUnavailable} onUnavailable={setMapUnavailable} onOpenProfile={focusProfile}/>
+      {entry && (!globe || surface === 'profile') && <Details entry={entry} headingRef={profileHeading} onClose={closeProfile} mapUnavailable={mapUnavailable}/>}
+      {globe && <button className="date-line" ref={dates} aria-expanded={surface === 'time'}
+        onClick={() => setSurface(surface === 'time' ? null : 'time')}>{formatRange(selection ?? extent)}
+        <ChevronDown size={18}/></button>}
+      {globe && surface === 'time' && <button autoFocus className="fold-time" onClick={dismiss}>Close timeline <X size={15}/></button>}
+      <Timeline onKeyboardSelect={target => focusProfile(globe && dates.current ? dates.current : target)} onPointerSelect={() => setSurface('profile')}/>
     </main>
   </div>
 }

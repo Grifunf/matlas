@@ -36,8 +36,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-03 | P0 | Polish responsive atlas layouts and feedback | Done | UI-02 | Compact chart offset, long profile and image credit, playback and attribution verified at 320 CSS px. Desktop and phone checks passed. [Responsive evidence](docs/exploration-evidence.md#responsive-layout) |
 | UI-04 | P0 | Improve profile reading and active-place cues | Done | UI-03 | Desktop place-state regression and 320 CSS px title and credit checks passed. [Profile evidence](docs/exploration-evidence.md#profile-reading-and-place-state) |
 | UI-04b | P0 | Revise the [globe brief](docs/map-first.md) after preview feedback | Done | ROAD-03 | Specify resting view, explicit triggers, motion, color and verification before implementation |
-| UI-05 | P0 | Build the quiet opening view | Ready | UI-04b | Blue-hour globe and unfolding date line at three widths, no automatic panels or callouts, keyboard-accessible controls and Places fallback |
-| UI-05b | P0 | Open tools and profiles on demand | Queued | UI-05 | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
+| UI-05 | P0 | Build the quiet opening view | Done | UI-04b | Blue-hour globe and unfolding date line at three widths, no automatic panels or callouts, keyboard-accessible controls and Places fallback |
+| UI-05b | P0 | Open tools and profiles on demand | Ready | UI-05 | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
 | UI-05c | P0 | Refine globe color and motion | Queued | UI-05b | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
 | UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
 | NAV-01 | P1 | Specify and implement shareable views | Queued | Stable catalogue browsing entry point from BETA-05 | A copied URL restores supported record, camera, time range, and filters. Invalid fields recover safely and browser back/forward preserves logical navigation |
@@ -90,7 +90,9 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 ## Session handoff
 
-**Globe direction.** User feedback prioritizes a minimal opening over the previous dashboard preview. Keep ui/globe (98fb31c) separate. Its npm.cmd test passed. Cross-browser verification lacked Firefox and WebKit executables. The revised brief passed local link and whitespace checks. The next review starts with the resting screen and one marker interaction in src/App.tsx and src/WorldMap.tsx. See the [brief](docs/map-first.md) for checks.
+UI-05 complete in src/App.tsx, src/WorldMap.tsx and src/Timeline.tsx. [Opening checks](docs/exploration-evidence.md#globe-opening) passed at three widths with npm.cmd test. npm.cmd run verify -- --cross-browser passed on Edge 159, Firefox 162 and WebKit 27.2 outside the sandbox after Firefox crashed at page creation inside it. Use the root .tools/playwright-browsers cache. No dependency, network or catalogue changes. Next up is UI-05b, replacing the full Explore workspace and full-height profile content with individual tools and compact previews.
+
+**Globe direction.** User feedback prioritizes a minimal opening over the previous dashboard preview. Keep ui/globe (98fb31c) separate. Its npm.cmd test passed. Cross-browser verification lacked Firefox and WebKit executables. The revised brief passed local link and whitespace checks. See the [brief](docs/map-first.md) for checks.
 
 Keep open handoff notes under the relevant task or in a linked evidence document. Record the current revision or files, the last verified step and its result, the specific blocker if any, and the next concrete action. Keep completed evidence short and link to [Project history](docs/project-history.md) for milestones.
 

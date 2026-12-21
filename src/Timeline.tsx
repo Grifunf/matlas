@@ -60,7 +60,7 @@ function pack(items: Item[], width: number, selectedId: string | null, fullView:
   return groups
 }
 
-export function Timeline({ onKeyboardSelect }: { onKeyboardSelect: (opener: SVGSVGElement) => void }) {
+export function Timeline({ onKeyboardSelect, onPointerSelect }: { onPointerSelect?: () => void; onKeyboardSelect: (opener: SVGSVGElement) => void }) {
   const svgRef = useRef<SVGSVGElement>(null)
   const plotRef = useRef<HTMLDivElement>(null)
   const fromRef = useRef<HTMLInputElement>(null)
@@ -198,6 +198,7 @@ export function Timeline({ onKeyboardSelect }: { onKeyboardSelect: (opener: SVGS
     select(item.entity.id, 'timeline', undefined, item.index)
     setExpanded([])
     if (fromKeyboard && svgRef.current) onKeyboardSelect(svgRef.current)
+    else onPointerSelect?.()
   }
   const visibleRange = draft ?? selection
   const toYear = (event: PointerEvent<SVGSVGElement>) => {

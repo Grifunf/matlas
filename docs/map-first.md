@@ -4,6 +4,8 @@ A reader opens Matlas and sees the whole Earth against deep blue. Small points o
 
 The dashboard preview on `ui/globe` demonstrated projection switching. Its permanent sidebars, expanded chart and automatic biography crowd the globe. Leave that layout behind for this redesign.
 
+The first local implementation opens the globe and keeps the existing flat workspace under Explore. Marker activation opens the full profile. Short previews, an Explore menu and further motion work remain in UI-05b and UI-05c.
+
 ## Art direction - Earth at blue hour
 
 Design the first frame from a blank canvas. Remove the dashboard grid, framed map, top bar, boxed logo and rows of pills. Let the planet occupy roughly 85% of the shorter dimension. Light one edge in electric turquoise and let the opposite coast fade into indigo. Use fine relief and a soft atmospheric gradient to suggest depth. Keep the sky clear of decorative particles.

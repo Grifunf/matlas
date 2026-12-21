@@ -301,3 +301,44 @@ button svg,a svg{flex-shrink:0}
 .source-preview button{float:right;padding:6px;border:0;background:transparent;color:inherit}
 .source-preview small,.source-preview p{color:var(--muted)}
 .source-preview a{display:block;color:#a6d9ff;padding:8px 0}
+
+/* Globe opening */
+.atlas-app.orbit{height:100dvh;min-height:0;max-width:none;padding:0;overflow:hidden;position:relative;background:#050b19}
+.orbit .explorer,.orbit .map-frame{position:absolute;inset:0;display:block;border:0;border-radius:0}
+.orbit .map-frame{background:radial-gradient(ellipse at 38% 30%,#154354 0%,#091e32 39%,#040918 75%)}
+.orbit .masthead{position:absolute;z-index:5;inset:clamp(12px,3vh,36px) 4vw auto;display:flex;height:auto;padding:0;border:0;gap:24px;pointer-events:none}
+.orbit .masthead>*{pointer-events:auto}
+.orbit .brand-mark,.orbit .brand p{display:none}
+.orbit .brand h1{font:650 16px 'DM Sans',sans-serif;letter-spacing:.35em;text-transform:uppercase}
+.orbit .search-box{order:1;margin-left:auto;background:#081525d9;border:1px solid #85dfeb44;border-radius:24px;width:min(30vw,340px)}
+.enter-atlas,.fold-time,.date-line{display:flex;align-items:center;justify-content:center;gap:9px;border:none;background:none;min-height:44px}
+.enter-atlas{order:2;font-weight:600;color:#b1f8ed}
+.orbit .map-credit{background:transparent;color:#afc6d3}
+.orbit .cluster-glyph{font-size:0;background:#75e8db;border:3px solid #103552;border-radius:50%;width:12px;height:12px;box-shadow:0 0 15px #8bfcef99}
+.globe-site{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;font-size:0;background:transparent;border:0;border-radius:50%}
+.globe-site:hover,.globe-site:focus-visible{outline:2px solid #ffc36b}
+.orbit .map-choices{top:90px;right:5%;max-width:90%}
+.date-line,.fold-time{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));white-space:nowrap}
+.date-line{font:400 clamp(29px,4.6vh,60px) var(--serif);font-variant-numeric:tabular-nums;color:#fff4db;letter-spacing:.02em;padding:0 22px 9px;text-shadow:0 2px 6px #030916}
+.date-line svg{transform:rotate(180deg);color:#ffc36b}
+.date-line:after{content:'';position:absolute;bottom:0;width:min(78vw,580px);height:1px;background:linear-gradient(90deg,transparent,#ffc36b 50%,transparent)}
+.orbit .timeline,.orbit .details{position:absolute;z-index:4;box-shadow:0 14px 65px #03081299;background:#0a1a2c;border-color:#76d7ce55;animation:unfold .2s ease-out}
+.orbit .timeline{inset:auto 3vw 16px;max-height:70dvh;transform-origin:bottom}
+.orbit .date-line[aria-expanded=false]~.timeline,.date-line[aria-expanded=true]{display:none}
+.fold-time{bottom:calc(min(70dvh,262px) + 22px);background:#102539;border-radius:24px;padding:0 18px}
+.orbit .details{inset:100px 3vw 110px auto;width:min(360px,94vw);overflow:auto}
+@keyframes unfold{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:700px){
+  .orbit .masthead{gap:8px;inset:14px 4vw auto}
+  .orbit .brand h1{font-size:13px;letter-spacing:.22em}
+  .orbit .search-box:not(:focus-within){width:44px;height:44px;padding:0;justify-content:center}
+  .orbit .search-box:not(:focus-within) input{position:absolute;inset:0;opacity:0}
+  .orbit .search-box kbd{display:none}
+  .orbit .masthead:has(.search-box:focus-within) :is(.brand,.enter-atlas){display:none}
+  .orbit .search-box:focus-within{width:100%}
+  .orbit .details{inset:auto 3vw 12px;max-height:55dvh}
+  .orbit .timeline{inset:auto 4px 8px;max-height:65dvh}
+  .fold-time{bottom:auto;top:15vh}
+  .date-line{bottom:8vh;font-size:clamp(26px,8vw,38px)}
+}
+@media(prefers-reduced-motion:reduce){.orbit .timeline,.orbit .details{animation:none}}

@@ -1,5 +1,11 @@
 # Local exploration journeys
 
+## Globe opening
+
+UI-05 uses the production server and bundled map. The Edge regression in scripts/verify.mjs checks a full-width map, a folded timeline, no profile or label bubbles and no search popup on focus. It opens a featured site by keyboard, closes with Escape, checks focus return and repeats with the date line. Inspect the generated .artifacts/opening-{width}.png and .artifacts/site-{width}.png at 320 by 640, 390 by 844 and 1440 by 900.
+
+Local review found the globe, dates and top actions clear at all three widths. The phone profile covers part of the globe until dismissed. A separate 390 px simulated touch check opened and closed a site, dragged the map without opening a record and returned from Explore. Physical-device performance, compact previews and more detailed globe comparisons remain open.
+
 ## Profile reading and place state
 
 Profile titles have more leading, image credits sit on a solid surface below each image, and citation rows are separated. Associated places expose the active choice visually and through `aria-current`.

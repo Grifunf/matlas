@@ -4,7 +4,11 @@
 
 Use the [README launch instructions](../README.md#open-on-localhost) to run from source or start the portable Windows package. The default local address is [http://127.0.0.1:4173](http://127.0.0.1:4173). The app bundles the map, catalogue, fonts, and images, so the open atlas can be explored offline. Opening a citation or image credit takes you to its external source. When you select an associated place, the profile’s **Sources** section updates to show the evidence for that location when available.
 
-The desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack. Choosing a search result brings its heading into view, and **View profile** jumps to the selected record from the map.
+Matlas opens on a globe when WebGL is available. Drag to turn it, zoom to separate nearby sites or activate a marker to read a profile. Type in Search for suggestions. Choose the dates at the bottom to unfold the timeline. Escape closes an open profile or timeline. Playback continues with the timeline folded. Reopen it to pause or stop.
+
+Choose **Explore** to use the flat map, filters, map layers and featured figures. The orbit icon beside Matlas returns to the globe. Each switch fits a fresh world overview and keeps the selected record, filters and dates. Without WebGL, the place list opens in the full workspace.
+
+In Explore, the desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack. Choosing a search result brings its heading into view, and **View profile** jumps to the selected record from the map.
 
 ## Find a person, work, or place
 
