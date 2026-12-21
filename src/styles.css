@@ -321,10 +321,27 @@ button svg,a svg{flex-shrink:0}
 .enter-atlas,.fold-time,.date-line{display:flex;align-items:center;justify-content:center;gap:9px;border:none;background:none;min-height:44px}
 .enter-atlas{order:2;font-weight:600;color:#b1f8ed}
 .orbit .map-credit{background:transparent;color:#afc6d3}
-.orbit .cluster-glyph{font-size:0;background:#75e8db;border:3px solid #103552;border-radius:50%;width:12px;height:12px;box-shadow:0 0 15px #8bfcef99}
-.globe-site{position:absolute;transform:translate(-50%,-50%);width:18px;height:18px;font-size:0;background:transparent;border:0;border-radius:50%}
+.globe-site{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:34px;height:34px;padding:0;background:none;border:0;border-radius:50%}
+.globe-site span,.globe-site[data-group=false]::before{display:grid;place-items:center;width:24px;height:24px;background:#103344;border:1px solid #92eadc;border-radius:50%;color:#e1fff8;font-size:11px;font-weight:700;box-shadow:0 0 0 3px #79e7de26}
+.globe-site[data-group=false]::before{content:'';width:11px;height:11px;background:#ffda99;border:2px solid #142b39}
+.orbit .map-choices-scroll button{min-height:44px}
+.orbit .map-choices-title button{width:40px;height:40px}
+.orbit .map-choices-scroll{max-height:min(38dvh,310px)}
 .globe-site:hover,.globe-site:focus-visible{outline:2px solid #ffc36b}
-.orbit .map-choices{top:90px;right:5%;max-width:90%}
+.orbit .map-choices{top:90px;right:4%;width:min(340px,92%);border-radius:18px;border-color:#92d8d344;background:linear-gradient(145deg,#123244,#081728)}
+.orbit .map-choices-title{padding:0 4px 5px 10px;color:#a6eee0;border-color:#9de0df36}
+.orbit .map-choices-title strong{font-size:14px}
+.orbit .map-choices-scroll button{font-size:14px}
+.orbit .map-choices-scroll button:hover{background:#214560}
+.orbit .map-choices-scroll small{color:#c6d9e3;font-size:12px}
+@media(max-width:700px){
+  .orbit .map-choices{top:auto;bottom:max(28px,env(safe-area-inset-bottom))}
+  .orbit .map-frame:has(.map-choices)~:is(.date-line,.quick-play){display:none}
+}
+@media(max-height:440px){
+  .orbit .map-choices{top:64px;bottom:auto}
+  .orbit .map-choices-scroll{max-height:calc(100dvh - 170px)}
+}
 .date-line,.fold-time{position:absolute;z-index:3;left:50%;transform:translateX(-50%);bottom:max(4vh,env(safe-area-inset-bottom));white-space:nowrap}
 .date-line{font:400 clamp(29px,4.6vh,60px) var(--serif);font-variant-numeric:tabular-nums;color:#fff4db;letter-spacing:.02em;padding:0 22px 9px;text-shadow:0 2px 6px #030916}
 .date-line svg{transform:rotate(180deg);color:#ffc36b}

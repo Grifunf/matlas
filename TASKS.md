@@ -39,10 +39,12 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-05 | P0 | Build the quiet opening view | Done | UI-04b | Blue-hour globe and unfolding date line at three widths, no automatic panels or callouts, keyboard-accessible controls and Places fallback |
 | UI-05d | P0 | People density and century playback | Done | UI-05 | Compare unique people per site, open names, animate arrivals with reduced motion support, verify BCE/CE and bounded playback |
 | UI-05e | P0 | Compact globe profile previews | Done | UI-05 | Keep the globe visible, disclose the full record and preserve sources, selection and focus at three widths |
-| UI-05f | P0 | Separate crowded globe targets | Ready | UI-05e | Check spacing at four widths and let touch and keyboard users reach every grouped site. [Measurements](docs/ui-review.md#marker-measurements) |
-| UI-05b | P0 | Open exploration tools on demand | Queued | UI-05f | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
+| UI-05f | P0 | Separate crowded globe targets | Done | UI-05e | Check spacing at four widths and let touch and keyboard users reach every grouped site. [Measurements](docs/ui-review.md#marker-measurements) |
+| UI-05b | P0 | Open exploration tools on demand | Ready | UI-05f | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
 | UI-05g | P0 | Unfold a single time control into the chart | Queued | UI-05b | Keep Play, date, close, seek and settings usable at 320 px with unobstructed focus and credit |
-| UI-05h | P1 | Explain places and counts | Queued | UI-05g | Distinguish source results, show available place and date context, explain density and identify paused arrivals |
+| UI-05i | P1 | Show search context | Done | UI-05 | Show place and date for mapped results and preserve source-only labels |
+| CAT-29 | P1 | [Enrich short record descriptions](ROADMAP.md#richer-descriptions-cat-29) | Ready | UI-05e | Audit thin profiles, then review a first cohort for concrete contributions, historical context, worked examples where useful, significance and cited evidence. Keep previews concise and flag disputed claims |
+| UI-05h | P1 | Explain places and counts | Queued | UI-05g | Explain density, distinguish group entries from unique people and identify paused arrivals |
 | UI-05c | P1 | Refine globe color and motion | Queued | UI-05g | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
 | UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
 | NAV-01 | P1 | Specify and implement shareable views | Queued | Stable catalogue browsing entry point from BETA-05 | A copied URL restores supported record, camera, time range, and filters. Invalid fields recover safely and browser back/forward preserves logical navigation |
@@ -94,6 +96,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | DOC-01 | M0 | Establish the repository development workflow | Done | Root working docs linked from the [documentation index](docs/README.md). Local links, command names, and whitespace checked |
 
 ## Session handoff
+
+UI-05f and UI-05i complete in WorldMap.tsx and App.tsx. npm.cmd test and npm.cmd run verify -- --cross-browser passed separately on Edge 159, Firefox 162 and WebKit 27.2. An earlier concurrent run missed the playback Pause window. Checked spacing and resize at 320, 390, 844 and 1440 widths, keyboard focus and a simulated touch selection from the end of a 13-entry group. Next UI-05b keeps tools on the globe. CAT-29 tracks richer descriptions separately.
 
 UI-05e complete in App.tsx, WorldMap.tsx and styles.css. [Review and evidence](docs/ui-review.md) split profile reading from UI-05b and prioritized UI-05f next because the home view has closely spaced controls. npm.cmd test and npm.cmd run verify -- --cross-browser passed on Edge 159, Firefox 162 and WebKit 27.2 after fixing focus timing on Explore. Checked summary, sources, Escape and focus return at three widths. Physical-device and screen-reader testing remain open under DEBT-01.
 

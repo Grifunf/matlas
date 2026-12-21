@@ -413,9 +413,9 @@ async function verifyBrowser(url) {
     await page.goto(url)
     const explore = page.getByRole('button', { name: 'Explore', exact: true })
     const dates = page.locator('.date-line')
-    for (const [width, height] of [[320, 640], [390, 844], [1440, 900]]) {
+    for (const [width, height] of [[844, 390], [320, 640], [390, 844], [1440, 900]]) {
       await page.setViewportSize({ width, height })
-      await expect(map.locator('.cluster-glyph').first()).toBeVisible({ timeout: 15000 })
+      await expect(map.locator('.globe-site').first()).toBeVisible({ timeout: 15000 })
       await expect(map.locator('.map-callout, .map-hover, .map-featured')).toHaveCount(0)
       await expect(page.locator('.details, .timeline')).not.toBeVisible()
       await expect(dates).toBeInViewport()
@@ -423,7 +423,25 @@ async function verifyBrowser(url) {
       await expect(search).toHaveAttribute('aria-expanded', 'false')
       await search.blur()
       await expect.poll(() => map.evaluate(node => node.clientWidth)).toBe(width)
+      // Visible sites span most of the home hemisphere after a viewport resize.
+      await expect.poll(() => map.locator('.globe-site').evaluateAll(nodes => {
+        const xs = nodes.map(node => node.getBoundingClientRect().x)
+        return Math.max(...xs) - Math.min(...xs)
+      })).toBeGreaterThan(Math.min(width, height) * 0.5)
       await snapshot('opening-' + width)
+      const grouped = map.locator('.globe-site[data-group=true]').first()
+      const spacing = await map.locator('.globe-site').evaluateAll(nodes => {
+        const boxes = nodes.map(node => node.getBoundingClientRect())
+        return boxes.every((a, i) => a.width >= 24 && boxes.every((b, j) =>
+          i === j || Math.hypot(a.x - b.x, a.y - b.y) >= 34))
+      })
+      assert.ok(spacing)
+      await grouped.click()
+      await expect(map.locator('.map-choices-scroll button')).toHaveCount(Number(await grouped.innerText()))
+      await snapshot('chooser-' + width)
+      await page.keyboard.press('Escape')
+      await expect(grouped).toBeFocused()
+      if (width === 844) continue
       const people = map.locator('.people-mode')
       await people.click()
       const counts = map.locator('.people-count')
@@ -435,8 +453,9 @@ async function verifyBrowser(url) {
       await map.getByRole('button', { name: 'Close nearby records' }).press('Escape')
       await expect(counts.first()).toBeFocused()
       await people.click()
-      const site = map.locator('.globe-site').first()
+      const site = grouped
       await site.press('Enter')
+      await map.locator('.map-choices-scroll button').first().press('Enter')
       await expect(page.locator('.details')).toBeVisible()
       const read = page.getByRole('button', { name: 'Read full record' })
       await expect(read).toBeInViewport()
@@ -488,6 +507,7 @@ async function verifyBrowser(url) {
     await expect(search).toHaveAttribute('aria-expanded', 'false')
     await page.keyboard.press('Control+k')
     await page.keyboard.type('al jabr')
+    await expect(page.getByRole('option', { name: /The Compendious Book on Calculation/i })).toContainText('Baghdad')
     await page.keyboard.press('ArrowDown')
     await expect(page.getByRole('option', { name: /The Compendious Book on Calculation/i })).toHaveAttribute('aria-selected', 'true')
     await page.keyboard.press('Enter')
@@ -941,7 +961,7 @@ async function verifyEngine(url, engine) {
     const dateRange = page.locator('.timeline-name > span')
     await page.goto(url)
     const mapAvailable = await Promise.any([
-      expect(map.locator('.cluster-glyph').first()).toBeVisible({ timeout: 15000 }).then(() => true),
+      expect(map.locator('.globe-site').first()).toBeVisible({ timeout: 15000 }).then(() => true),
       expect(places).toBeVisible({ timeout: 15000 }).then(() => false),
     ])
 

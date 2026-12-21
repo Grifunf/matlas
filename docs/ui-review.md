@@ -28,6 +28,10 @@ Baseline 6ffce34. Reviewed the opening view, selected person, density, playback 
 
 At the home view, count visible featured and cluster buttons with another button center less than 24 CSS pixels away. The sample found 13 of 22 at desktop width, 13 of 16 at 390, 7 of 10 at 320 and 13 of 15 in landscape. The DOM measurement excludes canvas-only points. It identifies crowded areas for testing. It does not by itself establish conformance. Check the size, spacing and exceptions in [WCAG 2.2 target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum). Simply enlarging every hit area would introduce overlaps.
 
+## UI-05f follow-up
+
+The default globe uses 34 px circular controls separated by at least 36 px between centers. Opening a group lists its record and place pairs, including multiple associations for one person. People mode still deduplicates by person. Inspect .artifacts/chooser-{width}.png alongside opening captures for the four review sizes. Keep the historical measurements above as the baseline.
+
 ## UI-05e evidence
 
 The Al-Khwarizmi preview measured about 202 px high at both phone widths and 239 px at 1440. At 390 this leaves about 262 additional vertical pixels for geography. The full story keeps imagery, attribution, evidence and links inside a scrollable body. The close and expansion controls are 44 px high. The selected location is ringed only while the profile is open and the location is visible.

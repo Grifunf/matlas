@@ -33,14 +33,18 @@ A polished Matlas should feel immediate under direct interaction and make it eas
 
 UI-05 implements the opening view of the [globe-first redesign](docs/map-first.md). Replace the dashboard grid with a full-window blue-hour globe, luminous coastlines and a typographic date line that unfolds into the timeline. Open with no panels. UI-05d adds people counts and calendar-century playback ahead of the tool redesign by request. UI-05e introduces compact profiles. The [UI review](docs/ui-review.md) prioritizes the next changes.
 
-1. UI-05f groups crowded markers so every visible site can be reached.
+1. UI-05f groups crowded markers into a named list. UI-05i adds the first mapped non-birth place to curated search results.
 2. UI-05b keeps tools on the globe and makes Flat map an explicit choice.
 3. UI-05g turns the date line into playback controls that expand into the chart.
-4. UI-05h adds search context and density explanations. UI-05c unifies color, typography and motion.
+4. UI-05h explains density and identifies arrivals during pauses. UI-05c unifies color, typography and motion.
 
 UI-06 checks globe performance, accessibility and flat-map recovery before rollout. The earlier dashboard preview stays experimental. Staging and device checks remain public beta gates.
 
 ## P1 features with immediate value
+
+### Richer descriptions (CAT-29)
+
+Audit short descriptions across biographies, works and ideas. Start with profiles that only name a topic or repeat a headline. Explain the problem, how the person or work approached it and why it mattered. Add a concrete example when useful. Cite claims, preserve uncertainty and distinguish later interpretations from contemporary evidence. Keep the globe summary brief and put the depth in the full record. Review a first cohort before expanding catalogue-wide.
 
 ### Production catalogue sequence
 

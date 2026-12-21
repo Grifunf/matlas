@@ -32,6 +32,10 @@ function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
   const dialog = useRef<HTMLDialogElement>(null)
   const [preview, setPreview] = useState<Indexed>()
   const queryTerms = normalize(query.trim()).split(/\s+/).filter(Boolean)
+  const resultPlace = (entry: Entity) => {
+    const site = entry.places.find(place => place.role !== 'birth')
+    return site ? ' / ' + places[site.place].name + (site.precision === 'city' ? '' : ' (approx.)') : ''
+  }
   const suggestions = Object.keys(spotlights)
   const curated = queryTerms.length ? searchable.filter(item => queryTerms.every(term => item.terms.includes(term)))
     .sort((a, b) => Number(normalize(b.entity.name).startsWith(queryTerms[0])) - Number(normalize(a.entity.name).startsWith(queryTerms[0])))
@@ -111,7 +115,7 @@ function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
         </button> : <button type="button" key={entry.id} id={'search-item-' + index} role="option" tabIndex={-1}
         aria-selected={cursor === index} onClick={() => go(entry)}>
         <i style={{ background: markerColor(entry.kind) }}/>
-        <span>{entry.name}<small>{kinds[entry.kind]} · {formatDate(entry.dates[0])}</small></span><ArrowRight size={15}/>
+        <span>{entry.name}<small>{kinds[entry.kind]} · {formatDate(entry.dates[0])}{resultPlace(entry)}</small></span><ArrowRight size={15}/>
       </button>)}
     </div>}
   </form>
