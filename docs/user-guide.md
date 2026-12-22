@@ -33,7 +33,7 @@ A record can have several dates and places. A lifespan is a biographical range, 
 - **Open clusters.** Buttons with three dots represent nearby points. Activate one to zoom toward its records or open a list when the points remain close. Featured people have dedicated markers. Some names or bubbles are omitted at a given scale to avoid collisions.
 - **Show contributions.** The sparkle button toggles significance bubbles on the map. A featured profile can explain the contribution in more detail.
 - **Choose a basemap.** The layers menu switches between shaded relief, coastlines, and modern borders. Modern borders are geographic reference only.
-- **See connections.** Turn on **Related places** from the layers menu or the profile’s connections section. Lines show currently visible related records in different places. The profile supplies the relationship context.
+- **See connections.** Turn on **Related places** from the layers menu or the profile’s connections section. Lines show currently visible related records in different places and follow the shorter span in longitude. The profile supplies the relationship context.
 
 If the interactive map cannot start, **Places and records** takes its place. Open a place with **Enter**, **Space**, or a tap, then choose a record to open its profile at that location. Entries identify approximate regions and debated locations where the catalogue records them. **No mapped location** lists records without a mappable association. The list responds to the same category, date, and playback filters as the map.
 

@@ -74,6 +74,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | SCI-01 | P2 | Pilot catalogue and navigation for a second science | Queued | CAT-06’s reviewed bulk pilot | Stage a small second-discipline sample and test shared IDs, cross-discipline links, discipline-specific branches, filters, map and timeline density and inclusive interface copy before broad taxonomy changes |
 | MAP-01 | P1 | Pilot licensed thumbnails on the map | Queued | BETA-07 media review and performance baseline from BETA-09 | Use a few approved local assets in selected or featured markers. Record creator, license and modifications. Verify collision, keyboard access, narrow layouts, credit discovery, and asset cost |
 | MAP-02 | P1 | Pilot reviewed importance tiers on the map | Queued | CAT-08 and BETA-09 performance baseline | Verify bounded marker sizes across zoom levels, readable clusters, equivalent search access, and a non-size cue for elevated records |
+| MAP-03 | P1 | Route related-place lines across the antimeridian | Done | Existing related-place overlay | Verified Stanford–Seoul in both projections and tested seam endpoints and reversals. [Map evidence](docs/exploration-evidence.md#relationship-lines-across-the-antimeridian) |
 | NAV-03 | P1 | Add canonical record routes | Queued | NAV-01 URL decisions | Stable direct URLs open their intended record with useful metadata. Unknown routes provide a recovery path |
 
 ## Completed local work

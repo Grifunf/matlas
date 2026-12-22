@@ -65,7 +65,7 @@ App keeps the active globe surface (tools, Places, timeline, profile or none) se
 
 Ordinary features use a clustered source. Featured figures use a separate source so they remain visible at broader scales. React projects names, cluster buttons, bubbles, and a selected callout to screen coordinates. Labels try available sides and can fall back to a name when the wider contribution bubble would collide. Map scenes update on map movement and source events, with projection work grouped by animation frame. Keep keyboard activation for cluster buttons and the named-marker controls when changing the overlays.
 
-Related-place lines illustrate catalogue relationships to visible associated locations. The map uses the same filtered records for the line destinations and place markers. Both endpoint profiles list the relationship citation. The lines indicate associations between places without modeling historical itineraries.
+Related-place lines illustrate catalogue relationships to visible associated locations. The map uses the same filtered records for the line destinations and place markers. Both endpoint profiles list the relationship citation. Both projections use the shorter longitude span. Connections that cross the antimeridian split into two GeoJSON lines with matching seam latitudes. The lines indicate associations between places without modeling historical itineraries.
 
 In People mode WorldMap hides ordinary layers and groups visible person anchors within 46 CSS pixels of a group origin. Each group deduplicates by entity ID. One person can have locations in multiple areas. The transient initials compare successive sets of mapped IDs. The animation timer is cleared on frame changes and unmount.
 

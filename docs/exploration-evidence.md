@@ -6,6 +6,10 @@ UI-05 uses the production server and bundled map. The Edge regression in scripts
 
 Local review found the globe, dates and top actions clear at all three widths. The phone profile covers part of the globe until dismissed. A separate 390 px simulated touch check opened and closed a site, dragged the map without opening a record and returned from Explore. Physical-device performance, compact previews and more detailed globe comparisons remain open.
 
+## Relationship lines across the antimeridian
+
+MAP-03 opens Maryam Mirzakhani, toggles related places and verifies that the line toward the Seoul Fields Medal record leaves Stanford westward in both globe and flat views. The production browser check compared pixels before and after toggling at 1440 × 900 and 390 × 844. Captures are saved under `.artifacts/map03-*.png`. Geometry tests cover ordinary lines, both crossing directions, a start or end on the seam, two opposite representations of the seam and a 180° tie. `npm.cmd test` and `npm.cmd run verify -- --cross-browser` passed on Edge 159, Firefox 162 and WebKit 27.2.
+
 ## Profile reading and place state
 
 Profile titles have more leading, image credits sit on a solid surface below each image, and citation rows are separated. Associated places expose the active choice visually and through `aria-current`.

@@ -21,6 +21,7 @@ async function verifyCatalogue() {
     await verifyImport(entities, normalize)
     const { extent, formatRange, formatYear, range } = await vite.ssrLoadModule('/src/schema.ts')
     const { frameStart, playbackBounds, useAtlas } = await vite.ssrLoadModule('/src/store.ts')
+    const { connectionSegments } = await vite.ssrLoadModule('/src/map-geometry.ts')
     const { portraits } = await vite.ssrLoadModule('/src/portraits.ts')
     const externalIds = entities.flatMap(record => record.wikidataId ? [record.wikidataId] : [])
     assert.ok(externalIds.every(id => /^Q[1-9]\d*$/.test(id)), 'Wikidata IDs use their canonical format')
@@ -56,6 +57,15 @@ async function verifyCatalogue() {
     const periodRecords = year => visibleMapRecords(filtersDefault, range(year), 'period', null)
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1895)), [places.leipzig.coordinates])
     assert.deepEqual(relatedPlaceCoordinates('kazimierz-zorawski', 'krakow', periodRecords(1900)), [])
+    const pacific = [[[170, 20], [180, 30]], [[-180, 30], [-170, 40]]]
+    assert.deepEqual(connectionSegments([170, 20], [-170, 40]), pacific)
+    assert.deepEqual(connectionSegments([-170, 40], [170, 20]), pacific.map(segment => [...segment].reverse()).reverse())
+    assert.deepEqual(connectionSegments([180, 20], [-170, 40]), [[[-180, 20], [-170, 40]]])
+    assert.deepEqual(connectionSegments([170, 20], [-180, 40]), [[[170, 20], [180, 40]]])
+    assert.deepEqual(connectionSegments([-180, 20], [180, 40]), [[[-180, 20], [-180, 40]]])
+    assert.deepEqual(connectionSegments([0, 20], [180, 40]), [[[0, 20], [180, 40]]])
+    assert.deepEqual(connectionSegments(places.krakow.coordinates, places.leipzig.coordinates),
+      [[places.krakow.coordinates, places.leipzig.coordinates]])
     assert.deepEqual(playbackBounds(range(-50, 50), range(-10, 10), 'period'), range(-10, 10))
     assert.deepEqual(playbackBounds(range(-50, 50), range(10), 'cumulative'), range(-50, 10))
     assert.equal(playbackBounds(range(-50, 50), range(10), 'period'), null)
