@@ -52,6 +52,18 @@ Source and media acknowledgments are listed in the [README](../README.md#sources
 
 The profile’s **Sources** section lists general sources, date assertion sources, the current place assertion’s historical source, and its coordinate source when available. It displays each link once. Update the assertion itself when correcting its source so the evidence follows the selected place.
 
+### First description-enrichment cohort
+
+CAT-29 screened all 299 entries for historical context of at most 25 whitespace-separated words and no **Why it matters** text, including spotlight text. This flagged 279 records for review, including 234 biographies, 26 publications, two concepts and 17 other entries. The threshold is an editorial triage aid. The first batch covers a biography, a publication and a concept across three mathematical traditions.
+
+| Record | Reviewed claims and scope decision |
+| --- | --- |
+| `ajima-naonobu` | Describe the chord subdivision and the problem of intersecting cylinders, and identify the methods as comparable to modern integration. Keep the profile unlocated because the biography does not establish a place for those particular calculations. [MacTutor biography](https://mathshistory.st-andrews.ac.uk/Biographies/Ajima/) |
+| `moscow-papyrus` | Check the dimensions, operations and 56 cubic cubits against the worked problem. Identify the formula as a modern rendering of the numerical procedure. Keep the regional marker and modern-collection note. [MacTutor papyri study](https://mathshistory.st-andrews.ac.uk/HistTopics/Egyptian_papyri/) |
+| `zero-rules` | Use a modern numerical example of subtracting a debt from zero, and distinguish the historical division rule from modern arithmetic. Retain the representative Ujjain marker and explain MacTutor’s attribution of the work’s composition to Bhillamala. [MacTutor biography](https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta/) |
+
+Codex reviewed the batch against the existing citations. `npm.cmd test` passed. Production browser checks at 320 × 640, 390 × 844 and 1440 × 900 opened all three records through search and the timeline, checked the map or unlocated state, and verified the compact descriptions, expanded text and source links. Captures are saved under `.artifacts/cat29-*.png`.
+
 ## Editorial review and corrections
 
 Record the catalogue revision, stable record or place ID, assertion or image path, upstream link, decision, and reviewer in the release evidence. Check each dated or geographical claim at the precision the app displays. For relationships, check that the source supports the asserted direction, label, and any qualification. For an image, compare the shipped derivative with its file record and retain the creator, reuse terms, modification notes, and accurate alt text. Record open questions so the release owner can decide whether to correct or withdraw the affected material.

@@ -36,8 +36,10 @@ export const reviewedPeople: Entity[] = [
   },
   {
     ...person(['ajima-naonobu', 'Ajima Naonobu', 1732, 1798, '', 'Geometry', 'Ajima',
-      'Ajima refined methods for calculating areas and volumes in the wasan tradition. His mathematical manuscripts circulated in copies made by students.']),
+      'In the Seki school of Edo, Ajima refined yenri, a method for finding circular areas. He divided the chord of an arc into small equal segments to calculate the area of a circular segment. He also developed a method to find the volume shared by two intersecting cylinders. His students copied and circulated his mathematical manuscripts.']),
     wikidataId: 'Q412791', aliases: ['Naonobu Ajima'],
+    subtitle: 'Area and volume methods in the wasan tradition.',
+    significance: 'His area and volume calculations show how the wasan tradition developed techniques comparable to definite and double integration.',
   },
   {
     ...person(['aida-yasuaki', 'Aida Yasuaki', 1747, 1817, '', 'Geometry', 'Aida',

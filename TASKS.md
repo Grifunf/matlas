@@ -43,7 +43,7 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-05b | P0 | Open exploration tools on demand | Done | UI-05f | Test explicit activation, one surface, dismissal, focus return and retained camera, dates and playback |
 | UI-05g | P0 | Unfold a single time control into the chart | Done | UI-05b | Keep Play, date, close, seek and settings usable at 320 px with unobstructed focus and credit |
 | UI-05i | P1 | Show search context | Done | UI-05 | Show place and date for mapped results and preserve source-only labels |
-| CAT-29 | P1 | [Enrich short record descriptions](ROADMAP.md#richer-descriptions-cat-29) | Ready | UI-05e | Audit thin profiles, then review a first cohort for concrete contributions, historical context, worked examples where useful, significance and cited evidence. Keep previews concise and flag disputed claims |
+| CAT-29 | P1 | [Enrich short record descriptions](ROADMAP.md#richer-descriptions-cat-29) | Done | UI-05e | Audited 299 records and enriched one biography, publication and concept. Verified both profile forms, map, timeline and citations at three widths. [Review and evidence](docs/catalogue.md#first-description-enrichment-cohort) |
 | UI-05h | P1 | Explain places and counts | Ready | UI-05g | Explain density, distinguish group entries from unique people and identify paused arrivals |
 | UI-05c | P1 | Refine globe color and motion | Ready | UI-05g | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
 | UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
@@ -97,6 +97,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | DOC-01 | M0 | Establish the repository development workflow | Done | Root working docs linked from the [documentation index](docs/README.md). Local links, command names, and whitespace checked |
 
 ## Session handoff
+
+CAT-29 completed as a bounded editorial batch after MAP-03. It used the existing citations and required no bulk intake. The three enriched records are in works.ts and people-reviewed.ts. The full production suite and targeted desktop and phone-width checks passed. Continue coverage discovery with CAT-26 using the [source index workflow](docs/catalogue.md#automated-source-index).
 
 UI-05b and UI-05g complete. App.tsx, WorldMap.tsx, PlacesFallback.tsx and Timeline.tsx share the existing state. npm.cmd test and npm.cmd run verify -- --cross-browser passed with Edge 159, Firefox 162 and WebKit 27.2. Checked Explore at four widths and timeline clearance at three, including 320 px. Landscape Explore scrolls to Flat map. Next UI-05h explains counts. See the [executive brief](docs/ui-roadmap-brief.md).
 

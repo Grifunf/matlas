@@ -48,6 +48,8 @@ UI-06 checks globe performance, accessibility and flat-map recovery before rollo
 
 Audit short descriptions across biographies, works and ideas. Start with profiles that only name a topic or repeat a headline. Explain the problem, how the person or work approached it and why it mattered. Add a concrete example when useful. Cite claims, preserve uncertainty and distinguish later interpretations from contemporary evidence. Keep the globe summary brief and put the depth in the full record. Review a first cohort before expanding catalogue-wide.
 
+The [first cohort](docs/catalogue.md#first-description-enrichment-cohort) covers Ajima, the Moscow Mathematical Papyrus and Brahmagupta’s arithmetic of zero.
+
 ### Production catalogue sequence
 
 1. **Clean the workspace first.** Remove verified redundant local output, preserve release evidence and source inputs, and give older diagnostics and test installations clear homes. Track the cleanup under WORK-01.
