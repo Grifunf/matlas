@@ -73,6 +73,14 @@ The five-category pilot has exact-ID matches for 104 of 108 inventoried people. 
 3. **Catalogue maintenance and coverage.** Make candidate changes reviewable, detect duplicate IDs and aliases, and use external identifiers where evidence supports them. Expand underrepresented regions and traditions with claim-level sources.
 4. **Canonical record routes.** Open stable direct record URLs, show appropriate metadata, and give invalid routes a recovery path. Consider prebuilt previews when needed.
 
+### Portrait coverage and playback bubbles
+
+Find a verified, reusable portrait for every person in the catalogue, including new biographies as they are added. Start with a coverage inventory and a reviewed cohort. Track people who still need research and record cases where no verified likeness or reusable image is available. Credit creators, label later or disputed depictions, and bundle approved assets locally. Use an initials avatar while a portrait is unavailable.
+
+During globe People playback, show a small bubble near each displayed arrival with the person's avatar and name. Keep bubbles legible on phones, bound their number in dense frames, and make names available through the existing place list when bubbles overlap and when playback is paused. Preserve reduced motion and keyboard access. The playback pilot can start with existing portraits and initials while catalogue coverage grows.
+
+Track the inventory and pilot in [the task board](TASKS.md#open-work) under CAT-30 and UI-07.
+
 ### Wikimedia sourcing, map images, and visual importance
 
 - **Source and ship a real Wikipedia-backed batch.** After the first UI interaction pass, browse live Wikipedia articles for one person, one work, and one institution. Save each article’s permanent revision link and follow its citations to scholarly, institutional, or primary sources. Use Wikidata for stable IDs and structured candidate claims where available. Record what the evidence supports, where sources disagree, and which claims to leave out. Stage the results in CAT-03, then ship the accepted records through CAT-02 with claim-level citations and local assets. Verify them in search, timelines, place browsing, and profiles. [Wikidata data access](https://www.wikidata.org/wiki/Wikidata:Data_access) · [Wikimedia API access policy](https://www.mediawiki.org/wiki/Wikimedia_APIs/Access_policy)

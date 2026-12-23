@@ -369,14 +369,17 @@ button svg,a svg{flex-shrink:0}
 .people-mode small{margin-left:10px;font-weight:400}
 .people-count{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #ffffff99;box-shadow:0 0 0 3px #102e42aa,0 0 24px #78f7d888;color:#10273a;padding:0;font:700 12px 'DM Sans',sans-serif;transition:width .25s,height .25s,background-color .25s}
 .people-count:hover{outline:2px solid white;outline-offset:3px}
-.person-arrival{position:absolute;pointer-events:none;opacity:0;display:grid;place-items:center;border-radius:50%;width:30px;height:30px;background:#ffdd9e;color:#13293c;box-shadow:0 3px 14px #0006;font-size:12px;font-weight:750;animation:arrival 900ms ease-out}
+.people-count-help{margin:8px 10px 4px;color:#c6d9e3;font-size:12px}
+.person-arrival{position:absolute;z-index:2;pointer-events:none;display:flex;align-items:center;gap:6px;width:152px;height:32px;padding:3px 7px 3px 4px;border:1px solid #ffdd9e;border-radius:18px;background:#10293b;color:#fff4df;box-shadow:0 3px 14px #0006;font-size:12px;font-weight:700;transform:translate(-50%,calc(-100% - 24px))}
+.person-arrival>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person-avatar{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;overflow:hidden;background:#ffdd9e;color:#13293c;font-size:10px}
+.person-avatar img{width:100%;height:100%;object-fit:cover}
+.person-arrival[data-playing=true]{animation:arrival .6s ease-out both}
 @keyframes arrival{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
-  30%{opacity:1;transform:translate(-50%,-165%) scale(1.12)}
-  65%{opacity:1;transform:translate(-50%,-150%)}
-  100%{opacity:0;transform:translate(-50%,-195%) scale(.9)}
+  from{opacity:0;transform:translate(-50%,calc(-100% - 18px))}
+  to{opacity:1;transform:translate(-50%,calc(-100% - 24px))}
 }
-@media(prefers-reduced-motion:reduce){.person-arrival{display:none}.people-count{transition:none}}
+@media(prefers-reduced-motion:reduce){.person-arrival[data-playing=true]{animation:none}.people-count{transition:none}}
 
 /* Globe reading surface */
 .site-ring{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:29px;height:29px;border:2px solid #ffd08b;border-radius:50%;box-shadow:0 0 0 3px #12263799,0 0 22px #ffc36b88}

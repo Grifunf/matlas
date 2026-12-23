@@ -8,6 +8,7 @@ import { formatDate, kinds, markerColor, type Coordinate } from './schema'
 import { frameStart, useAtlas, type BaseLayer } from './store'
 import { spotlight, spotlights } from './spotlights'
 import { PlacesFallback } from './PlacesFallback'
+import { portraits } from './portraits'
 
 const asset = (file: string) => import.meta.env.BASE_URL + file
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
@@ -172,19 +173,38 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
   }), [records])
   const sites = useMemo(() => globe && !density ? groupSites(markers, projection.anchors, false) : [],
     [markers, projection.anchors, globe, density])
-  const groups = useMemo(() => globe && (density || playback)
-    ? groupSites(markers, projection.anchors, true) : [], [markers, projection.anchors, globe, density, playback])
-  const previous = useRef(new Set<string>())
-  const [arrivals, setArrivals] = useState<string[]>([])
+  const groups = useMemo(() => peopleView
+    ? groupSites(markers, projection.anchors, true) : [], [markers, projection.anchors, peopleView])
+  const previous = useRef<{ year: number; ids: Set<string> } | null>(null)
+  const [arrivals, setArrivals] = useState(new Set<string>())
   useEffect(() => {
-    const ids = new Set(markers.features.map(feature => feature.properties.id))
-    const added = playbackYear == null ? [] : [...ids].filter(id => !previous.current.has(id) && entityById[id].kind === 'person')
-    setArrivals(added)
-    previous.current = playbackYear == null ? new Set() : ids
-    if (!added.length) return
-    const timeout = window.setTimeout(() => setArrivals([]), 950)
-    return () => window.clearTimeout(timeout)
+    if (playbackYear == null) {
+      previous.current = null
+      setArrivals(new Set())
+      return
+    }
+    const ids = new Set(markers.features.map(feature => feature.properties.id)
+      .filter(id => entityById[id].kind === 'person'))
+    const last = previous.current
+    previous.current = { year: playbackYear, ids }
+    setArrivals(new Set(last?.year === playbackYear ? [] : [...ids].filter(id => !last?.ids.has(id))))
   }, [markers, playbackYear])
+
+  const bubbles: { id: string; x: number; y: number }[] = []
+  if (playback && peopleView && !panelOpen && !choices.length && arrivals.size && host.current) {
+    const { clientWidth, clientHeight } = host.current
+    for (const { members, x, y } of groups) {
+      if (bubbles.length === 4) break
+      if (y < 110 || y > clientHeight - 80) continue
+      const candidates = [...members.values()].filter(item =>
+        arrivals.has(item.id) && !bubbles.some(bubble => bubble.id === item.id))
+      const person = candidates.find(item => portraits[item.id]) ?? candidates[0]
+      if (!person) continue
+      const center = Math.max(80, Math.min(clientWidth - 80, x))
+      if (bubbles.some(bubble => Math.abs(bubble.x - center) < 160 && Math.abs(bubble.y - y) < 36)) continue
+      bubbles.push({ id: person.id, x: center, y })
+    }
+  }
 
   const activeLocation = markers.features.some(feature => feature.properties.id === selectedId &&
     feature.properties.place === activePlace?.place) ? location : undefined
@@ -466,9 +486,10 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
     {peopleView && groups.map(({ members: people, x, y }) => {
       const members = [...people.values()]
       const count = members.length
+      const newCount = members.filter(item => arrivals.has(item.id)).length
       const size = Math.min(44, 21 + Math.sqrt(count) * 4)
       return <button key={members[0].place} className="people-count"
-        aria-label={`${count} ${count === 1 ? 'person' : 'people'} near ${places[members[0].place].name}`}
+        aria-label={`${count} ${count === 1 ? 'person' : 'people'} near ${places[members[0].place].name}${newCount ? `, ${newCount} arrived this step` : ''}`}
         style={{ left: x, top: y, width: size, height: size, backgroundColor: count >= 25 ? '#ff9778' : count >= 10 ? '#ffbe73' : count >= 4 ? '#bce6a0' : '#76dbd4' }}
         onClick={event => {
           groupOpener.current = event.currentTarget
@@ -477,11 +498,15 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
           setChoices(members)
         }}>{count}</button>
     })}
-    {playback && groups.map(({ members: people, x, y }) => {
-      const person = arrivals.find(id => people.has(id))
-      if (!person) return null
-      return <span className="person-arrival" aria-hidden="true" key={person + people.get(person)!.place}
-        style={{ left: x, top: y }}>{entityById[person].name.split(' ').map(word => word[0]).slice(0, 2).join('')}</span>
+    {bubbles.map(({ id, x, y }) => {
+      const { name } = entityById[id]
+      const portrait = portraits[id]
+      return <span className="person-arrival" data-playing={playback?.playing} aria-hidden="true"
+        key={`${playbackYear}:${id}`} style={{ left: x, top: y }}>
+        <span className="person-avatar">{portrait ? <img src={asset(portrait.src)} alt=""/>
+          : name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('')}</span>
+        <span>{name}</span>
+      </span>
     })}
     {sites.map(({ members, x, y }) => {
       const items = [...members.values()]
@@ -552,11 +577,14 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
       if (event.key === 'Escape') { event.stopPropagation(); closeChoices() }
     }}>
       <div className="map-choices-title"><strong>{peopleView ? 'People nearby' : 'Nearby records'}</strong><button autoFocus={globe} aria-label="Close nearby records" onClick={closeChoices}><X size={15}/></button></div>
-      <div className="map-choices-scroll">{[...choices].sort((a, b) => Number(!!spotlight(b.id)) - Number(!!spotlight(a.id)) || a.name.localeCompare(b.name)).map(item => <button key={item.id + item.place} onClick={() => {
+      {peopleView && <p className="people-count-help">Each area counts a person once. People with multiple locations can appear in more than one area.</p>}
+      <div className="map-choices-scroll">{[...choices].sort((a, b) =>
+        Number(peopleView && arrivals.has(b.id)) - Number(peopleView && arrivals.has(a.id)) ||
+        Number(!!spotlight(b.id)) - Number(!!spotlight(a.id)) || a.name.localeCompare(b.name)).map(item => <button key={item.id + item.place} onClick={() => {
         select(item.id, 'map', item.place)
         onPick(globe ? groupOpener.current ?? undefined : undefined)
         setChoices([])
-      }}>{spotlight(item.id) ? <Sparkles size={13}/> : <i style={{ background: item.color }} />}<span>{item.name}<small>{globe && places[item.place].name + ' / '}{spotlight(item.id)?.contribution ?? kinds[entityById[item.id].kind]} · {formatDate(entityById[item.id].dates[0])}</small></span></button>)}</div>
+      }}>{spotlight(item.id) ? <Sparkles size={13}/> : <i style={{ background: item.color }} />}<span>{item.name}<small>{peopleView && arrivals.has(item.id) && 'Arrived this step / '}{globe && places[item.place].name + ' / '}{spotlight(item.id)?.contribution ?? kinds[entityById[item.id].kind]} · {formatDate(entityById[item.id].dates[0])}</small></span></button>)}</div>
     </div>}
   </section>
 }

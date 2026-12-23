@@ -44,8 +44,10 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 | UI-05g | P0 | Unfold a single time control into the chart | Done | UI-05b | Keep Play, date, close, seek and settings usable at 320 px with unobstructed focus and credit |
 | UI-05i | P1 | Show search context | Done | UI-05 | Show place and date for mapped results and preserve source-only labels |
 | CAT-29 | P1 | [Enrich short record descriptions](ROADMAP.md#richer-descriptions-cat-29) | Done | UI-05e | Audited 299 records and enriched one biography, publication and concept. Verified both profile forms, map, timeline and citations at three widths. [Review and evidence](docs/catalogue.md#first-description-enrichment-cohort) |
-| UI-05h | P1 | Explain places and counts | Ready | UI-05g | Explain density, distinguish group entries from unique people and identify paused arrivals |
+| UI-05h | P1 | Explain places and counts | Done | UI-05g | The nearby list explains per-area deduplication, labels current arrivals and returns keyboard focus to the count |
 | UI-05c | P1 | Refine globe color and motion | Ready | UI-05g | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
+| CAT-30 | P1 | [Inventory portrait coverage and review a first cohort](ROADMAP.md#portrait-coverage-and-playback-bubbles) | Ready | Existing person IDs and portrait registry | Count all people by portrait review status, reconcile the total with the catalogue, and bundle a first approved cohort with identity, creator, source, license and alt text. Record unresolved cases and use the inventory to scope further cohorts |
+| UI-07 | P1 | [Show avatar-and-name bubbles during playback](ROADMAP.md#portrait-coverage-and-playback-bubbles) | Done | UI-05g and existing portrait registry | Globe People playback shows up to four bubbles with a bundled portrait or initials. The nearby list provides full names and arrival labels. Verified seeking, pause, reduced motion and keyboard access |
 | UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
 | NAV-01 | P1 | Specify and implement shareable views | Queued | Stable catalogue browsing entry point from BETA-05 | A copied URL restores supported record, camera, time range, and filters. Invalid fields recover safely and browser back/forward preserves logical navigation |
 | NAV-02 | P1 | Extend the catalogue browser | Queued | BETA-05 | Users can navigate counts and sort controls by keyboard and find records across location precision levels |
@@ -98,9 +100,11 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 ## Session handoff
 
+- **UI-05h / UI-07** — Codex. The playback entry point is People mode on the globe in `src/WorldMap.tsx`. No new remote assets, input formats or dependencies. `npm.cmd test` passed. `npm.cmd run verify -- --cross-browser` passed on retry outside the sandbox after Firefox crashed before opening a page. Inspected arrivals captures at 320, 390 and 1440 CSS px. Physical-device and assistive-technology checks remain under BETA-04 and BETA-06. CAT-30 can start with the portrait registry and catalogue person IDs.
+
 CAT-29 completed as a bounded editorial batch after MAP-03. It used the existing citations and required no bulk intake. The three enriched records are in works.ts and people-reviewed.ts. The full production suite and targeted desktop and phone-width checks passed. Continue coverage discovery with CAT-26 using the [source index workflow](docs/catalogue.md#automated-source-index).
 
-UI-05b and UI-05g complete. App.tsx, WorldMap.tsx, PlacesFallback.tsx and Timeline.tsx share the existing state. npm.cmd test and npm.cmd run verify -- --cross-browser passed with Edge 159, Firefox 162 and WebKit 27.2. Checked Explore at four widths and timeline clearance at three, including 320 px. Landscape Explore scrolls to Flat map. Next UI-05h explains counts. See the [executive brief](docs/ui-roadmap-brief.md).
+UI-05b and UI-05g complete. App.tsx, WorldMap.tsx, PlacesFallback.tsx and Timeline.tsx share the existing state. npm.cmd test and npm.cmd run verify -- --cross-browser passed with Edge 159, Firefox 162 and WebKit 27.2. Checked Explore at four widths and timeline clearance at three, including 320 px. Landscape Explore scrolls to Flat map. See the [executive brief](docs/ui-roadmap-brief.md).
 
 UI-05f and UI-05i complete in WorldMap.tsx and App.tsx. npm.cmd test and npm.cmd run verify -- --cross-browser passed separately on Edge 159, Firefox 162 and WebKit 27.2. An earlier concurrent run missed the playback Pause window. Checked spacing and resize at 320, 390, 844 and 1440 widths, keyboard focus and a simulated touch selection from the end of a 13-entry group. Next UI-05b keeps tools on the globe. CAT-29 tracks richer descriptions separately.
 

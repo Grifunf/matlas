@@ -14,7 +14,7 @@ In Flat map, the desktop layout places featured figures beside the map and the p
 
 ## Compare people across places
 
-Choose **People** on the globe. Larger, warmer circles show more people. Each number counts distinct people with a visible mapped association in that group. Zoom in to separate nearby locations. Choose a count to pause playback and browse names and places. Escape closes the list. Choose People again to restore the usual markers.
+Choose **People** on the globe. Larger, warmer circles show more people. Each number counts distinct people with a visible mapped association in that group. A person with several locations can appear in more than one group. Zoom in to separate nearby locations. During playback, small bubbles show the name and portrait or initials of some people entering the current frame. Choose a count to pause playback and browse names and places. The list identifies everyone who arrived in that area during the current step. Escape closes the list. Choose People again to restore the usual markers.
 
 Counts describe this catalogue and its coverage. A person with several locations can appear in several areas, so adding circles can double-count people. Birth-only and unmapped associations do not contribute. The groups change with zoom and viewing angle.
 

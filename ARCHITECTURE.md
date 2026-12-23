@@ -67,7 +67,7 @@ Ordinary features use a clustered source. Featured figures use a separate source
 
 Related-place lines illustrate catalogue relationships to visible associated locations. The map uses the same filtered records for the line destinations and place markers. Both endpoint profiles list the relationship citation. Both projections use the shorter longitude span. Connections that cross the antimeridian split into two GeoJSON lines with matching seam latitudes. The lines indicate associations between places without modeling historical itineraries.
 
-In People mode WorldMap hides ordinary layers and groups visible person anchors within 46 CSS pixels of a group origin. Each group deduplicates by entity ID. One person can have locations in multiple areas. The transient initials compare successive sets of mapped IDs. The animation timer is cleared on frame changes and unmount.
+In People mode WorldMap hides ordinary layers and groups visible person anchors within 46 CSS pixels of a group origin. Each group deduplicates by entity ID. One person can have locations in multiple areas. Playback compares successive sets of mapped person IDs and keeps the arrivals for the current frame when paused. The globe displays up to four non-overlapping avatar-and-name bubbles using bundled portraits or initials. The nearby list labels all arrivals in the chosen group, including those whose bubbles were omitted, and explains how area counts work. Reduced motion keeps the bubbles static.
 
 ## Timeline rendering
 
