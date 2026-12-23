@@ -12,16 +12,16 @@ import { spotlight, spotlights } from './spotlights'
 import { portraits } from './portraits'
 import sourceIndex from './source-index.json'
 import collectionIndex from './collection-index.json'
+import type { Collected } from './source-people'
 
 type Indexed = typeof sourceIndex[number] & {
   terms: string
   excerpt?: string
   articleRevision?: string
 }
-type Collected = typeof collectionIndex[number]
-const catalogueIds = new Map(Object.values(entityById).flatMap(entry =>
-  entry.wikidataId ? [[entry.wikidataId, entry.id] as const] : []))
 function makeSearchIndex(fresh: Collected[]) {
+  const catalogueIds = new Map(Object.values(entityById).flatMap(entry =>
+    entry.wikidataId ? [[entry.wikidataId, entry.id] as const] : []))
   const collected = new Map([...collectionIndex, ...fresh].map(row => [row.q, row]))
   const indexed: Indexed[] = []
   const included = new Set<string>()
@@ -63,20 +63,24 @@ function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
   const [preview, setPreview] = useState<Indexed>()
   const [indexed, setIndexed] = useState(bundledIndex)
   useEffect(() => {
-    if (!open) return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout> | undefined
+    let live = false
     async function refresh() {
       try {
         const response = await fetch('/collection-preview.json', { signal: controller.signal })
+        live = response.headers.get('Cache-Control') === 'no-store'
         if (response.ok && response.headers.get('Content-Type')?.includes('application/json')) {
           const rows: Collected[] = await response.json()
-          if (!controller.signal.aborted && Array.isArray(rows)) setIndexed(makeSearchIndex(rows))
+          if (!controller.signal.aborted && Array.isArray(rows)) {
+            useAtlas.getState().publishCollection(rows)
+            setIndexed(makeSearchIndex(rows))
+          }
         }
       } catch {
         // The bundled snapshot is available offline and on older servers.
       } finally {
-        if (!controller.signal.aborted) timer = setTimeout(refresh, 30000)
+        if (!controller.signal.aborted && (open || live)) timer = setTimeout(refresh, 30000)
       }
     }
     void refresh()

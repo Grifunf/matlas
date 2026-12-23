@@ -146,6 +146,19 @@ separately. Failed requests retry after an hour or on restart, saved image error
 Completed records become due after 30 days. Discovery advances after at most 50 attempts, waits a day
 after exhaustion and polls while idle. Search coverage depends on upstream limits.
 
+### Automatic catalogue publication
+
+The app publishes a normal person record when the collector verifies the Wikipedia
+article’s Wikidata identity and supplies a pinned biography excerpt plus a supported
+birth and death year. A single exact-ID MacTutor match with a complete lifespan can
+supply the dates. Otherwise the collector accepts dated Wikidata claims with references
+and year-level or better precision. Conflicting years and qualified or imprecise claims
+stay outside automatic publication. Existing reviewed profiles take precedence.
+
+An eligible record is searchable by name or Wikidata ID, opens in the Atlas profile panel,
+and gets a lifespan on the timeline. Map locations and portraits require separate evidence.
+Plato is a reviewed example with a documented Athens work location.
+
 ## On-demand worldwide biography download
 
 With Node 22 and installed dependencies, ask an agent to “Download mathematicians following AGENTS.md” or run `npm run --silent download -- mathematicians` from the root to download all 26 [MacTutor alphabetical indexes](https://mathshistory.st-andrews.ac.uk/Biographies/). The job spaces requests one second apart and saves each letter under `.artifacts/mactutor/`. It replaces `biographies.json` after processing all letters. After an interrupted refresh, rerun online to refresh all letters together. Use `npm run bulk:mathematicians -- --offline` to rebuild from the cached letters, which may have different retrieval dates.

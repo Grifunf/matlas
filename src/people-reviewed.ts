@@ -25,6 +25,29 @@ const bokilBiography = {
 
 export const reviewedPeople: Entity[] = [
   {
+    id: 'plato', wikidataId: 'Q859', name: 'Plato',
+    kind: 'person', disciplines: ['mathematics'], branches: ['Geometry'],
+    dates: [{
+      role: 'lifespan', range: range(-428, -347), precision: 'circa',
+      note: 'Common estimates give 428 or 427 BCE for his birth and 348 or 347 BCE for his death.',
+      source: { title: 'Plato · Internet Encyclopedia of Philosophy', url: 'https://iep.utm.edu/plato/' },
+    }],
+    places: [{
+      place: 'athens', role: 'worked', date: range(-387, -347), precision: 'city',
+      note: 'Athens represents his work at the Academy. Its founding is conventionally dated to about 387 BCE.',
+      source: mac('Biographies/Plato', 'Plato'),
+    }],
+    subtitle: 'Athenian philosopher and founder of the Academy',
+    context: 'Plato founded the Academy in Athens, where mathematics was studied alongside philosophy. In the Republic he discusses arithmetic and geometry as preparation for philosophical inquiry. The Timaeus uses regular solids in an account of the physical world.',
+    significance: 'His dialogues show how mathematical reasoning and geometry became part of the philosophical study of knowledge and nature in classical Athens.',
+    attributionNote: 'The dates of his life and the founding of the Academy are approximate.',
+    sources: [
+      mac('Biographies/Plato', 'Plato'),
+      { title: 'Plato · Internet Encyclopedia of Philosophy', url: 'https://iep.utm.edu/plato/' },
+      { title: 'Plato’s Timaeus · Stanford Encyclopedia of Philosophy', url: 'https://plato.stanford.edu/entries/plato-timaeus/' },
+    ],
+  },
+  {
     ...person(['seki-takakazu', 'Seki Takakazu', 1642, 1708, '', 'Algebra', 'Seki',
       'Seki published solutions to fifteen problems in Hatsubi Sanpo and developed algebraic methods that subsequent wasan scholars studied and extended.', true]),
     wikidataId: 'Q470531', aliases: ['Seki Kōwa', 'Takakazu Seki'],

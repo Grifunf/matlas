@@ -6,9 +6,25 @@ import { once } from 'node:events'
 import { get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { collectPerson, run } from './collect.mjs'
+import { collectPerson, referencedLifespan, run } from './collect.mjs'
 import { optional, save } from './world-index.mjs'
 import { exportCollection } from './collection-export.mjs'
+
+test('publication lifespan requires referenced, compatible year claims', () => {
+  const claim = time => ({ type: 'value', rank: 'normal', value: {
+    time, precision: 9, before: 0, after: 0,
+    calendarmodel: 'http://www.wikidata.org/entity/Q1985786',
+  }, references: [{ snaks: { P248: [{}] } }] })
+  const birth = claim('-0002-00-00T00:00:00Z')
+  const death = claim('+0030-00-00T00:00:00Z')
+  const item = { provenance: { revision: 1 }, statements: { birthDate: [birth], deathDate: [death] } }
+  assert.deepEqual(referencedLifespan(item), { start: -2, end: 30, revision: 1 })
+  item.statements.birthDate.push(claim('-0003-00-00T00:00:00Z'))
+  assert.equal(referencedLifespan(item), undefined)
+  item.statements.birthDate.pop()
+  death.references = []
+  assert.equal(referencedLifespan(item), undefined)
+})
 
 test('clean, checkpoint, reject interrupted refresh and resume from committed files', async t => {
   const root = await mkdtemp(join(tmpdir(), 'matlas-'))

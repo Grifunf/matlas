@@ -17,7 +17,7 @@ async function verifyCatalogue() {
     server: { middlewareMode: true }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] },
   })
   try {
-    const { entities, filtersDefault, normalize, places, relationships, relatedTo, relatedPlaceCoordinates, visibleIn, visibleMapRecords } = await vite.ssrLoadModule('/src/catalog.ts')
+    const { entities, entityById, filtersDefault, normalize, places, relationships, relatedTo, relatedPlaceCoordinates, visibleIn, visibleMapRecords } = await vite.ssrLoadModule('/src/catalog.ts')
     await verifyImport(entities, normalize)
     const { extent, formatRange, formatYear, range } = await vite.ssrLoadModule('/src/schema.ts')
     const { frameStart, playbackBounds, useAtlas } = await vite.ssrLoadModule('/src/store.ts')
@@ -43,6 +43,19 @@ async function verifyCatalogue() {
     assert.equal(mapRecord('al-khwarizmi', range(825), 'cumulative', range(780, 813)).locations[0].place, 'baghdad')
     assert.equal(mapRecord('banach', range(1900), 'period'), undefined, 'Lviv uses Banach’s dated appointment')
     assert.equal(mapRecord('banach', range(1922), 'period').locations[0].place, 'lviv')
+    assert.equal(mapRecord('plato', range(-380), 'period').locations[0].place, 'athens')
+    const fixture = {
+      q: 'Q9876543210', names: ['Publication fixture'], fetchedAt: '2026-01-01T12:00:00Z',
+      excerpt: 'A pinned source biography.', articleRevision: '123',
+    }
+    useAtlas.getState().publishCollection([fixture, { ...fixture, q: 'Q859', names: ['Wrong name'] }])
+    assert.equal(entityById.plato.name, 'Plato')
+    assert.equal(entityById['wikidata-' + fixture.q], undefined)
+    useAtlas.getState().publishCollection([{ ...fixture, lifespan: { start: 1870, end: 1930, revision: 456 } }])
+    assert.equal(mapRecord('wikidata-' + fixture.q, range(1900), 'period').entity.name, fixture.names[0])
+    assert.deepEqual(entityById['wikidata-' + fixture.q].places, [])
+    useAtlas.getState().publishCollection([fixture])
+    assert.equal(entityById['wikidata-' + fixture.q], undefined)
     assert.deepEqual(mapRecord('liu-commentary', range(263), 'period').locations, [])
     assert.equal(relatedTo('takebe-katahiro').find(edge => edge.entity.id === 'seki-takakazu').incoming, false)
     assert.equal(relatedTo('seki-takakazu').find(edge => edge.entity.id === 'takebe-katahiro').incoming, true)
@@ -1002,6 +1015,7 @@ async function verifyPlacesFallback(url, channel) {
       ['kazimierz zorawski', 'Kazimierz Żorawski', '1895', '/Biographies/Zorawski/', 'Kraków'],
       ['teofil zebrawski', 'Teofil Żebrawski', '1873', '/article/view/SHS.16.009.6152'],
       ['baruch solomon lowenstein', 'Baruch Solomon Löwenstein', '1863', '/articles/10149'],
+      ['plato', 'Plato', '-380', '/Biographies/Plato/', 'Athens'],
       ['ramachandra rao', 'R. Ramachandra Rao', '1907', '/Extras/Founding_Indian_Math_Soc/'],
       ['krystyna kuperberg', 'Krystyna Kuperberg', '1994', '/1994/140-3/p07'],
       ['agnieszka malinowska', 'Agnieszka B. Malinowska', '2015', '/book/10.1007/978-3-319-14756-7'],

@@ -6,6 +6,8 @@ import { wikimediaCohortPeople } from './people-wikimedia-cohort'
 import rawPlaces from './places.json'
 import { extent, overlaps, range, type Entity, type Kind, type Place, type Relationship, type YearRange } from './schema'
 import { manuscript, works } from './works'
+import collectionIndex from './collection-index.json'
+import { sourcedPerson, type Collected } from './source-people'
 
 export const places: Record<string, Place> = Object.fromEntries(
   Object.entries(rawPlaces).map(([id, { name, coordinates: [longitude, latitude], source }]) =>
@@ -229,4 +231,31 @@ export const searchable = entities.map(entity => ({
   entity, terms: normalize([entity.name, ...(entity.aliases ?? []), ...entity.branches,
     ...entity.places.map(place => places[place.place]?.name)].join(' ')),
 }))
+
+export const reviewedEntities = [...entities]
+const reviewedIdentity = new Set(reviewedEntities.flatMap(entity => entity.wikidataId ? [entity.wikidataId] : []))
+export function publishCollected(rows: Collected[]) {
+  let changed = false
+  for (const row of rows) {
+    if (reviewedIdentity.has(row.q)) continue
+    const id = 'wikidata-' + row.q
+    const previous = entityById[id]
+    const entity = sourcedPerson(row)
+    if (previous && JSON.stringify(previous) === JSON.stringify(entity)) continue
+    if (previous) {
+      entities.splice(entities.indexOf(previous), 1)
+      searchable.splice(searchable.findIndex(item => item.entity === previous), 1)
+      delete entityById[id]
+      changed = true
+    }
+    if (entity) {
+      entityById[id] = entity
+      entities.push(entity)
+      searchable.push({ entity, terms: normalize([...row.names, row.q].join(' ')) })
+      changed = true
+    }
+  }
+  return changed
+}
+publishCollected(collectionIndex)
 

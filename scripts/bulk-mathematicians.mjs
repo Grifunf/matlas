@@ -83,8 +83,8 @@ for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
 const vite = await createServer({ server: { middlewareMode: true, ws: false, watch: null },
   optimizeDeps: { noDiscovery: true, include: [] } })
 try {
-  const { entities } = await vite.ssrLoadModule('/src/catalog.ts')
-  for (const person of entities.filter(entity => entity.kind === 'person')) {
+  const { reviewedEntities } = await vite.ssrLoadModule('/src/catalog.ts')
+  for (const person of reviewedEntities.filter(entity => entity.kind === 'person')) {
     for (const source of person.sources) {
       const record = records.get(source.url)
       if (record && !record.catalogueLeads.includes(person.id)) record.catalogueLeads.push(person.id)

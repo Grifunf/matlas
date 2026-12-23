@@ -414,7 +414,7 @@ async function main() {
   let reviewed
   let relationshipProposals
   try {
-    const { entities, normalize, relationships } = await vite.ssrLoadModule('/src/catalog.ts')
+    const { reviewedEntities: entities, normalize, relationships } = await vite.ssrLoadModule('/src/catalog.ts')
     reviewed = reviewCandidates(candidates, entities, normalize)
     relationshipProposals = reviewRelationships(reviewed, entities, relationships)
   } finally {

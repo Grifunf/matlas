@@ -53,10 +53,11 @@ const server = createServer(async (request, response) => {
     respond(request, response, 200, 'ok')
     return
   }
-  if (pathname === '/collection-preview.json' &&
+  const livePreview = pathname === '/collection-preview.json' &&
       ['127.0.0.1', 'localhost', '::1'].includes(host) &&
       ['127.0.0.1', '::1'].includes(request.socket.remoteAddress) &&
-      /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(request.headers.host ?? '')) {
+      /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(request.headers.host ?? '')
+  if (livePreview) {
     if (Date.now() >= previewExpires) {
       previewExpires = Date.now() + 5000
       previewPromise = readCollection(collection)
@@ -91,7 +92,7 @@ const server = createServer(async (request, response) => {
     return
   }
 
-  const cache = pathname.startsWith('/assets/') && !pathname.endsWith('.html')
+  const cache = livePreview ? 'no-store' : pathname.startsWith('/assets/') && !pathname.endsWith('.html')
     ? 'public, max-age=31536000, immutable' : 'no-cache'
   response.writeHead(200, {
     ...headers, 'Content-Type': contentType, 'Content-Length': stat.size, 'Cache-Control': cache,

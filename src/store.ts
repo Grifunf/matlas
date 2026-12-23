@@ -1,5 +1,6 @@
 import { create } from 'zustand'
-import { entityById, filtersDefault, initialId, matchesFilter, visibleIn, type Filters, type Mode } from './catalog'
+import { entityById, filtersDefault, initialId, matchesFilter, publishCollected, visibleIn, type Filters, type Mode } from './catalog'
+import type { Collected } from './source-people'
 import { extent, overlaps, type YearRange } from './schema'
 
 export type BaseLayer = 'terrain' | 'coastlines' | 'borders'
@@ -7,6 +8,8 @@ export const playbackSpeeds = [0.5, 1, 2] as const
 type PlaybackSpeed = typeof playbackSpeeds[number]
 type Playback = { start: number; end: number; year: number; playing: boolean }
 type State = {
+  catalogueVersion: number
+  publishCollection: (rows: Collected[]) => void
   filters: Filters
   domain: YearRange
   selection: YearRange | null
@@ -68,6 +71,14 @@ const keyDate = (id: string) => {
 }
 
 export const useAtlas = create<State>((set) => ({
+  catalogueVersion: 0,
+  publishCollection: rows => {
+    if (publishCollected(rows)) set(state => ({
+      catalogueVersion: state.catalogueVersion + 1,
+      ...(state.selectedId && !entityById[state.selectedId]
+        ? { selectedId: null, selectedDate: 0, selectedPlace: null } : {}),
+    }))
+  },
   filters: filtersDefault, domain: extent, selection: null, mode: 'period',
   selectedId: initialId, selectedDate: keyDate(initialId), selectedPlace: null, mapRequest: 0,
   centuries: false, setCenturies: centuries => set({ centuries, playback: null }),

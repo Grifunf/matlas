@@ -152,7 +152,7 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
   const [hover, setHover] = useState<{ x: number; y: number; label: string } | null>(null)
   const [projection, setProjection] = useState<Projection>({ anchors: new Map(), labels: [], clusters: [], featured: [], selected: null })
   const { filters, selection, mode, selectedId, selectedPlace, mapRequest, baseLayer, connections, select, playback,
-    centuries, setBaseLayer, toggleConnections } = useAtlas()
+    centuries, setBaseLayer, toggleConnections, catalogueVersion } = useAtlas()
   const selected = selectedId ? entityById[selectedId] : undefined
   const activePlace = selected?.places.find(item => item.place === selectedPlace) ?? selected?.places[0]
   const location = activePlace && places[activePlace.place]
@@ -162,7 +162,7 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
 
   const records = useMemo(() => visibleMapRecords(filters, selection, mode,
     playbackStart == null || playbackYear === undefined ? null : [playbackStart, playbackYear]),
-  [filters, selection, mode, playbackStart, playbackYear])
+  [filters, selection, mode, playbackStart, playbackYear, catalogueVersion])
   const markers = useMemo<Markers>(() => ({
     type: 'FeatureCollection',
     features: records.flatMap(({ entity, locations }) => locations.map(assertion => ({

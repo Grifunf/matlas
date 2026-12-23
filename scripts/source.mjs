@@ -21,7 +21,7 @@ let catalog
 try { catalog = await vite.ssrLoadModule('/src/catalog.ts') }
 finally { await vite.close() }
 
-const people = catalog.entities.filter(person => person.kind === 'person')
+const people = catalog.reviewedEntities.filter(person => person.kind === 'person')
 const byCitation = new Map()
 for (const person of people) {
   for (const url of new Set(person.sources.map(source => source.url))) {

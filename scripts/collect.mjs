@@ -40,6 +40,30 @@ async function photo(source, fetcher) {
   return { source, mime, base64: bytes.toString('base64') }
 }
 
+function referencedYear(statements = []) {
+  const active = statements.filter(claim => claim.rank !== 'deprecated')
+  if (!active.length) return undefined
+  const years = active.map(claim => {
+    const value = claim.value
+    const match = typeof value?.time === 'string' && /^([+-]\d{4,16})-/.exec(value.time)
+    if (claim.type !== 'value' || !match || ![9, 10, 11].includes(value.precision) ||
+        value.before !== 0 || value.after !== 0 || Object.keys(claim.qualifiers ?? {}).length ||
+        !/^https?:\/\/www\.wikidata\.org\/entity\/Q(?:1985727|1985786)$/.test(value.calendarmodel)) return undefined
+    return Number(match[1]) || undefined
+  })
+  if (years.some(year => year === undefined || year !== years[0])) return undefined
+  if (!active.some(claim => claim.references?.some(ref => ref.snaks?.P248?.length || ref.snaks?.P854?.length))) return undefined
+  return years[0]
+}
+
+export function referencedLifespan(item) {
+  const start = referencedYear(item.statements?.birthDate)
+  const end = referencedYear(item.statements?.deathDate)
+  if (start !== undefined && end !== undefined && start <= end && start >= -3200 && end <= 2025) {
+    return { start, end, revision: item.provenance.revision }
+  }
+}
+
 export async function collectPerson(item, root, fetcher) {
   const { id, title, aliases, provenance } = item
   if (!/^Q[1-9]\d*$/.test(id) || !Number.isSafeInteger(provenance.revision)) throw new Error('Invalid candidate')
@@ -63,6 +87,8 @@ export async function collectPerson(item, root, fetcher) {
       if (!Number.isSafeInteger(page.lastrevid) || typeof page.extract !== 'string') throw new Error('Invalid extract')
       record.article = 'https://en.wikipedia.org/wiki/Special:PermanentLink/' + page.lastrevid
       record.biography = page.extract.split('\n').map(clean).filter(Boolean).join('\n')
+      const lifespan = item.lifespan ?? referencedLifespan(item)
+      if (lifespan) record.lifespan = lifespan
       if (!record.biography || record.biography.includes('\uFFFD')) throw new Error('Invalid biography')
       if (page.thumbnail) {
         record.file = 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(page.pageimage)
@@ -91,7 +117,7 @@ async function batches(directory, queue, changed) {
       if (!has('instanceOf', 'Q5') || !(has('occupation', 'Q170790') || has('macTutor'))) continue
       if ((queue.get(item.id)?.provenance.revision ?? -1) < item.provenance.revision) {
         const { id, title, aliases, provenance } = item
-        queue.set(id, { id, title, aliases, provenance })
+        queue.set(id, { id, title, aliases, provenance, lifespan: referencedLifespan(item) })
       }
     }
   }

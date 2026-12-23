@@ -76,7 +76,8 @@ export function Timeline({ onFold, onKeyboardSelect, onPointerSelect }: { onFold
   const [dateError, setDateError] = useState('')
   const anchor = useRef<number | null>(null)
   const { domain, selection, mode, filters, selectedId, selectedDate, setDomain, setSelection, setMode, select,
-    centuries, setCenturies, playback, playbackSpeed, setPlaybackSpeed, seekPlayback, togglePlayback, advancePlayback, stopPlayback } = useAtlas()
+    centuries, setCenturies, playback, playbackSpeed, setPlaybackSpeed, seekPlayback, togglePlayback, advancePlayback, stopPlayback,
+    catalogueVersion } = useAtlas()
   const x = useMemo(() => scaleLinear().domain(domain).range([12, width - 12]), [domain, width])
   const base = useMemo(() => scaleLinear().domain(extent).range([12, width - 12]), [width])
   const behaviorRef = useRef<ReturnType<typeof zoom<SVGSVGElement, unknown>> | null>(null)
@@ -172,7 +173,7 @@ export function Timeline({ onFold, onKeyboardSelect, onPointerSelect }: { onFold
         x: x(point ? (date.range[0] + date.range[1]) / 2 : date.range[0]),
         end: x(point ? (date.range[0] + date.range[1]) / 2 : date.range[1]),
       }]
-    })), [filters, domain, selection, mode, selectedId, x])
+    })), [filters, domain, selection, mode, selectedId, x, catalogueVersion])
   const groups = useMemo(() => pack(items, width, selectedId, span > 1100), [items, selectedId, span, width])
   const step = tickSteps.find(value => value >= span / Math.max(2, Math.floor(width / 105))) ?? 2000
   const ticks: number[] = []
