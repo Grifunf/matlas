@@ -59,6 +59,33 @@ Read [Architecture](ARCHITECTURE.md) for runtime boundaries and state flow, and 
 
 ### Download mathematician data
 
+#### Continuous download
+
+Run these commands from the Matlas checkout with Node 22. In WSL, use a separate Linux
+checkout with Linux Node and npm. Run the install command once for a fresh checkout.
+
+| Action | WSL | Windows PowerShell |
+| --- | --- | --- |
+| Install dependencies | `npm ci` | `npm.cmd ci` |
+| Start with per-person progress | `npm run --silent collect -- --verbose` | `npm.cmd run --silent collect -- --verbose` |
+| Start with totals and errors | `npm run --silent collect` | `npm.cmd run --silent collect` |
+| Check saved totals from another terminal | `npm run --silent collect -- --status` | `npm.cmd run --silent collect -- --status` |
+| Download the MacTutor index once | `npm run --silent download -- mathematicians` | `npm.cmd run --silent download -- mathematicians` |
+| Validate the cached MacTutor index offline | `npm run --silent download -- mathematicians --offline` | `npm.cmd run --silent download -- mathematicians --offline` |
+
+With the portable Windows runtime, run this from the checkout root in each new PowerShell
+terminal before using the commands above.
+
+```powershell
+$env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
+```
+
+Press Ctrl+C to stop the collector. Rerun either start command from the same checkout to
+resume. The collector stages biographies and images under `.artifacts/collection/`.
+[Operating instructions and moving a cache to WSL](docs/catalogue.md#continuous-collection)
+
+#### One-time MacTutor download
+
 Run `npm run --silent download -- mathematicians` or ask an agent to “Download mathematicians following AGENTS.md”. The job stages MacTutor names, dates and source links locally. [Agent instructions and offline replay](docs/catalogue.md#on-demand-worldwide-biography-download)
 
 ### Optional Wikidata refresh
