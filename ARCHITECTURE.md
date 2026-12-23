@@ -95,10 +95,11 @@ The map adds an extra interval check from the frame start through the current ye
 
 The [source workflow](docs/catalogue.md#automated-source-index) generates a separate offline search index. App.tsx opens matching catalogue IDs through normal navigation and shows other source metadata in a native dialog. Raw claims and cursors stay outside the build.
 
-The collector export generates `src/collection-index.json` from completed per-person files.
-Search joins the snapshots by Wikidata ID and adds source-only identities. The export
-contains names, collection timestamps and short excerpts with revision IDs. Full articles,
-image bytes and raw cache files stay outside the build.
+The build validates completed per-person files and emits a collection preview asset. The
+loopback server can refresh that asset from the live cache. Search combines the preview with
+the checked-in snapshot by Wikidata ID and adds source-only identities. Preview fields include
+names, collection timestamps and short excerpts with revision IDs. Full articles, image bytes
+and raw cache files stay outside the build and serving boundary.
 
 - [catalog.ts](src/catalog.ts) assembles records, places, relationships, and search terms. [schema.ts](src/schema.ts) owns historical year conversion and shared types. The [curation guide](docs/catalogue.md) owns field and source conventions. [import-wikidata.mjs](scripts/import-wikidata.mjs) loads the catalogue read-only for comparison, fetches Wikimedia evidence and writes review candidates under ignored `.artifacts/`. The staging path accepts QIDs across disciplines and preserves source field-of-work claims for review.
 - [vite.config.ts](vite.config.ts) disables environment file loading and client environment injection. [serve.mjs](scripts/serve.mjs) serves files from `dist/`, with security headers, cache policy, and a health route. The Windows packaging script and the [Dockerfile](Dockerfile) package the same build and server. [compose.yaml](compose.yaml) configures local container startup.

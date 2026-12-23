@@ -24,6 +24,7 @@ try {
   await mkdir(join(bundle, 'scripts'))
   await cp(join(root, 'dist'), join(bundle, 'dist'), { recursive: true })
   await copyFile(join(root, 'scripts', 'serve.mjs'), join(bundle, 'scripts', 'serve.mjs'))
+  await copyFile(join(root, 'scripts', 'collection-preview.mjs'), join(bundle, 'scripts', 'collection-preview.mjs'))
   await copyFile(releaseReadme, join(bundle, 'README.md'))
   await copyFile(process.execPath, join(bundle, 'runtime', 'node.exe'))
   await copyFile(nodeLicense, join(bundle, 'runtime', 'Node-LICENSE.txt'))

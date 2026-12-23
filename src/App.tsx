@@ -18,28 +18,33 @@ type Indexed = typeof sourceIndex[number] & {
   excerpt?: string
   articleRevision?: string
 }
-const collected = new Map(collectionIndex.map(row => [row.q, row]))
+type Collected = typeof collectionIndex[number]
 const catalogueIds = new Map(Object.values(entityById).flatMap(entry =>
   entry.wikidataId ? [[entry.wikidataId, entry.id] as const] : []))
-const indexed: Indexed[] = []
-const included = new Set<string>()
-for (const row of sourceIndex) {
-  const person = collected.get(row.q)
-  const names = [...new Set([...row.names, ...person?.names ?? []])]
-  indexed.push({
-    ...row, names, record: row.record || catalogueIds.get(row.q) || '',
-    excerpt: person?.excerpt, articleRevision: person?.articleRevision,
-    terms: normalize([...names, row.slug, row.q].join(' ')),
-  })
-  included.add(row.q)
+function makeSearchIndex(fresh: Collected[]) {
+  const collected = new Map([...collectionIndex, ...fresh].map(row => [row.q, row]))
+  const indexed: Indexed[] = []
+  const included = new Set<string>()
+  for (const row of sourceIndex) {
+    const person = collected.get(row.q)
+    const names = [...new Set([...row.names, ...(person?.names ?? [])])]
+    indexed.push({
+      ...row, names, record: row.record || catalogueIds.get(row.q) || '',
+      excerpt: person?.excerpt, articleRevision: person?.articleRevision,
+      terms: normalize([...names, row.slug, row.q].join(' ')),
+    })
+    included.add(row.q)
+  }
+  for (const person of collected.values()) {
+    if (included.has(person.q)) continue
+    indexed.push({
+      ...person, slug: '', dates: '', record: catalogueIds.get(person.q) ?? '',
+      terms: normalize([...person.names, person.q].join(' ')),
+    })
+  }
+  return indexed
 }
-for (const person of collectionIndex) {
-  if (included.has(person.q)) continue
-  indexed.push({
-    ...person, slug: '', dates: '', record: catalogueIds.get(person.q) ?? '',
-    terms: normalize([...person.names, person.q].join(' ')),
-  })
-}
+const bundledIndex = makeSearchIndex([])
 
 type FocusTarget = HTMLElement | SVGElement
 
@@ -56,6 +61,27 @@ function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
   const [cursor, setCursor] = useState(-1)
   const dialog = useRef<HTMLDialogElement>(null)
   const [preview, setPreview] = useState<Indexed>()
+  const [indexed, setIndexed] = useState(bundledIndex)
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    async function refresh() {
+      try {
+        const response = await fetch('/collection-preview.json', { signal: controller.signal })
+        if (response.ok && response.headers.get('Content-Type')?.includes('application/json')) {
+          const rows: Collected[] = await response.json()
+          if (!controller.signal.aborted && Array.isArray(rows)) setIndexed(makeSearchIndex(rows))
+        }
+      } catch {
+        // The bundled snapshot is available offline and on older servers.
+      } finally {
+        if (!controller.signal.aborted) timer = setTimeout(refresh, 30000)
+      }
+    }
+    void refresh()
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [open])
   const queryTerms = normalize(query.trim()).split(/\s+/).filter(Boolean)
   const resultPlace = (entry: Entity) => {
     const site = entry.places.find(place => place.role !== 'birth')

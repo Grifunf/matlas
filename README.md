@@ -70,10 +70,9 @@ checkout with Linux Node and npm. Run the install command once for a fresh check
 | Start with per-person progress | `npm run --silent collect -- --verbose` | `npm.cmd run --silent collect -- --verbose` |
 | Start with totals and errors | `npm run --silent collect` | `npm.cmd run --silent collect` |
 | Check saved totals from another terminal | `npm run --silent collect -- --status` | `npm.cmd run --silent collect -- --status` |
-| Export collected people to offline search | `npm run --silent collect:bundle` | `npm.cmd run --silent collect:bundle` |
-| Build the updated app | `npm run build` | `npm.cmd run build` |
-| Export collected people to offline search | `npm run --silent collect:bundle` | `npm.cmd run --silent collect:bundle` |
-| Build the updated app | `npm run build` | `npm.cmd run build` |
+| Build the app with current downloads | `npm run build` | `npm.cmd run build` |
+| Serve the app and pick up new downloads locally | `npm start` | `npm.cmd start` |
+| Save the optional offline snapshot to source | `npm run --silent collect:bundle` | `npm.cmd run --silent collect:bundle` |
 | Download the MacTutor index once | `npm run --silent download -- mathematicians` | `npm.cmd run --silent download -- mathematicians` |
 | Validate the cached MacTutor index offline | `npm run --silent download -- mathematicians --offline` | `npm.cmd run --silent download -- mathematicians --offline` |
 
@@ -86,6 +85,8 @@ $env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
 
 Press Ctrl+C to stop the collector. Rerun either start command from the same checkout to
 resume. The collector stages biographies and images under `.artifacts/collection/`.
+Keep the collector and the local app in the same checkout. Open search to pick up completed
+downloads automatically. A running search refreshes every 30 seconds.
 [Operating instructions and moving a cache to WSL](docs/catalogue.md#continuous-collection)
 
 #### One-time MacTutor download

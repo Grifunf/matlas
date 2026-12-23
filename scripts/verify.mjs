@@ -429,6 +429,7 @@ async function verifyBrowser(url) {
       await expect(map.locator('.map-callout, .map-hover, .map-featured')).toHaveCount(0)
       await expect(page.locator('.details, .timeline')).not.toBeVisible()
       await expect(dates).toBeInViewport()
+      await expect(dates).toHaveCSS('font-family', /DM Sans/)
       await search.focus()
       await expect(search).toHaveAttribute('aria-expanded', 'false')
       await search.blur()

@@ -123,12 +123,16 @@ as base64 JPEG or PNG with source and file links. Check identity, attribution an
 Page images can be artwork or diagrams. Missing or ambiguous articles receive a review reason.
 Nothing is published. Allow space for the growing cache.
 
-Run `npm run --silent collect:bundle`, then `npm run build`, to refresh the offline
-app from this cache. On Windows use `npm.cmd` with the PowerShell setup above. The export
-validates committed person files and replaces `src/collection-index.json` atomically.
-It refuses an empty cache or a cache missing previously bundled identities. The generated
-snapshot also supports builds from a fresh checkout. To verify the refresh, search for
-Q1064506 and open Charles Galton Darwin’s source preview.
+The local app served by `npm start` reads completed downloads from this checkout when you
+open search, and refreshes the results every 30 seconds while search is open. The live
+preview is available on loopback. Static builds include a validated snapshot automatically
+when you run `npm run build` and refresh when you distribute the new build.
+
+Use `npm run --silent collect:bundle` when you want to save the snapshot in source control
+for fresh checkouts. It atomically replaces `src/collection-index.json` and refuses an
+empty cache or a cache missing previously bundled identities. On Windows use `npm.cmd`
+with the PowerShell setup above. To verify the search journey, look up Q1064506 and open
+Charles Galton Darwin’s source preview.
 
 The app combines searchable names by Wikidata ID and routes exact matches to existing
 atlas profiles. Other matches can show a short plain-text Wikipedia excerpt, its revision

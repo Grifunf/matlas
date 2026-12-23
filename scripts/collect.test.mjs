@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises'
+import { copyFile, mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { get } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { collectPerson, run } from './collect.mjs'
-import { optional } from './world-index.mjs'
+import { optional, save } from './world-index.mjs'
 import { exportCollection } from './collection-export.mjs'
 
 test('clean, checkpoint, reject interrupted refresh and resume from committed files', async t => {
@@ -50,4 +53,52 @@ test('clean, checkpoint, reject interrupted refresh and resume from committed fi
   await rm(people + '/Q42.json')
   await assert.rejects(exportCollection(people, output), /missing previously bundled people/)
   assert.deepEqual(await optional(output), rows)
+})
+
+test('local app serves new committed previews without exposing the raw cache', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'matlas-live-'))
+  const people = join(root, '.artifacts', 'collection', 'people')
+  await mkdir(people, { recursive: true })
+  await mkdir(join(root, 'scripts'))
+  await mkdir(join(root, 'dist'))
+  for (const script of ['serve.mjs', 'collection-preview.mjs']) {
+    await copyFile(new URL(script, import.meta.url), join(root, 'scripts', script))
+  }
+  await writeFile(join(root, 'dist', 'index.html'), 'test')
+  await writeFile(join(root, 'dist', 'collection-preview.json'), '[]')
+  const child = spawn(process.execPath, [join(root, 'scripts', 'serve.mjs')], {
+    env: { ...process.env, ATLAS_PORT: '0', ATLAS_HOST: '127.0.0.1' },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  const exited = once(child, 'exit')
+  t.after(async () => {
+    child.kill()
+    await exited
+    await rm(root, { recursive: true, force: true, maxRetries: 3 })
+  })
+  const [message] = await Promise.race([
+    once(child.stdout, 'data'),
+    exited.then(() => { throw new Error('Test server exited during startup') }),
+  ])
+  const url = message.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0]
+  const record = {
+    id: 'Q42', names: ['Ada'], fetchedAt: '2026-01-01T12:00:00Z',
+    article: 'https://en.wikipedia.org/wiki/Special:PermanentLink/123',
+    biography: 'A new biography.', photo: { base64: 'RAW-IMAGE' },
+  }
+  await writeFile(join(people, 'Q42.json.partial'), '{')
+  await save(join(people, 'Q42.json'), record)
+  const response = await fetch(url + '/collection-preview.json')
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await response.json(), [{
+    q: 'Q42', names: ['Ada'], fetchedAt: record.fetchedAt,
+    excerpt: 'A new biography.', articleRevision: '123',
+  }])
+  assert.equal((await fetch(url + '/.artifacts/collection/people/Q42.json')).status, 404)
+  const nonLocalHost = await new Promise((resolve, reject) => {
+    get(url + '/collection-preview.json', { headers: { Host: 'atlas.test' } }, resolve).on('error', reject)
+  })
+  const chunks = []
+  for await (const chunk of nonLocalHost) chunks.push(chunk)
+  assert.deepEqual(JSON.parse(Buffer.concat(chunks).toString('utf8')), [])
 })

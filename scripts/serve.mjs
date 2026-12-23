@@ -2,8 +2,10 @@ import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { readCollection } from './collection-preview.mjs'
 
 const directory = fileURLToPath(new URL('../dist', import.meta.url))
+const collection = fileURLToPath(new URL('../.artifacts/collection/people', import.meta.url))
 const host = process.env.ATLAS_HOST ?? '127.0.0.1'
 const port = Number(process.env.ATLAS_PORT ?? process.env.PORT ?? 4173)
 const headers = {
@@ -32,7 +34,9 @@ if (!statSync(resolve(directory, 'index.html'), { throwIfNoEntry: false })?.isFi
   process.exit(1)
 }
 
-const server = createServer((request, response) => {
+let previewPromise
+let previewExpires = 0
+const server = createServer(async (request, response) => {
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     respond(request, response, 405, 'Method not allowed', { Allow: 'GET, HEAD' })
     return
@@ -48,6 +52,27 @@ const server = createServer((request, response) => {
   if (pathname === '/healthz') {
     respond(request, response, 200, 'ok')
     return
+  }
+  if (pathname === '/collection-preview.json' &&
+      ['127.0.0.1', 'localhost', '::1'].includes(host) &&
+      ['127.0.0.1', '::1'].includes(request.socket.remoteAddress) &&
+      /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(request.headers.host ?? '')) {
+    if (Date.now() >= previewExpires) {
+      previewExpires = Date.now() + 5000
+      previewPromise = readCollection(collection)
+        .then(rows => rows.length ? JSON.stringify(rows) : undefined)
+        .catch(error => {
+          console.warn('Using built collection preview:', error.message)
+          return undefined
+        })
+    }
+    const body = await previewPromise
+    if (body) {
+      respond(request, response, 200, body, {
+        'Content-Type': contentTypes['.json'], 'Cache-Control': 'no-store',
+      })
+      return
+    }
   }
   if (pathname.includes('\\') || pathname.includes('\0') || pathname.split('/').some(part => part.startsWith('.'))) {
     respond(request, response, 404, 'Not found')

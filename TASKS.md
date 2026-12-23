@@ -14,7 +14,11 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 **UI-10** ([P2](ROADMAP.md#globe-cleanup-and-visual-refinement), depends on UI-08) Queued — Improve the People density display using portraits and initials at individual scale and count, color and opacity at group scale. Compare sparse and dense frames across zoom levels and phone and desktop layouts. Verify that counts can be understood without color and groups remain keyboard and touch accessible.
 
-**UI-11** ([P2](ROADMAP.md#globe-cleanup-and-visual-refinement), depends on the existing timeline) Ready — Replace the timeline’s archaic type treatment with readable contemporary typography. Check tick and era labels, BCE/CE dates, control legibility, selection states and clipping at narrow widths and different zoom levels.
+**UI-11** ([P2](ROADMAP.md#globe-cleanup-and-visual-refinement), depends on the existing timeline) Done — The folded date line uses bundled DM Sans and the timeline ticks use clearer numerals. Checked desktop and 320 px layouts, BCE/CE labels, timeline zoom, playback and selection in the production suite.
+
+CAT-31 automatic inclusion increment verified a newly staged identity opening in an already running local app without export, rebuild or reload. The production build emitted all 136 current cache records. The extracted Windows ZIP served its built preview using the included runtime. Local serving tests cover interrupted writes, raw file denial and static fallback when the Host is non-local. Docker changes copy the preview module into both stages. Docker was unavailable for a container smoke run. Portrait rights review remains the next CAT-31 increment.
+
+Automatic inclusion and UI-11 verification passed with `npm.cmd test`, the targeted collector and server tests, cross-browser verification on Edge, Firefox and WebKit, and `npm.cmd run check:history`.
 
 **UI-12** ([P2](ROADMAP.md#globe-cleanup-and-visual-refinement), depends on the existing globe and shared styles) Ready — Prototype a warmer palette across globe, timeline and profiles. Review desktop and phone examples and verify text contrast, visible focus, map labels and playback state colors before adopting it.
 
