@@ -11,11 +11,35 @@ import { WorldMap } from './WorldMap'
 import { spotlight, spotlights } from './spotlights'
 import { portraits } from './portraits'
 import sourceIndex from './source-index.json'
+import collectionIndex from './collection-index.json'
 
-const indexed = sourceIndex.map(row => ({
-  ...row, terms: normalize([...row.names, row.slug, row.q].join(' ')),
-}))
-type Indexed = typeof indexed[number]
+type Indexed = typeof sourceIndex[number] & {
+  terms: string
+  excerpt?: string
+  articleRevision?: string
+}
+const collected = new Map(collectionIndex.map(row => [row.q, row]))
+const catalogueIds = new Map(Object.values(entityById).flatMap(entry =>
+  entry.wikidataId ? [[entry.wikidataId, entry.id] as const] : []))
+const indexed: Indexed[] = []
+const included = new Set<string>()
+for (const row of sourceIndex) {
+  const person = collected.get(row.q)
+  const names = [...new Set([...row.names, ...person?.names ?? []])]
+  indexed.push({
+    ...row, names, record: row.record || catalogueIds.get(row.q) || '',
+    excerpt: person?.excerpt, articleRevision: person?.articleRevision,
+    terms: normalize([...names, row.slug, row.q].join(' ')),
+  })
+  included.add(row.q)
+}
+for (const person of collectionIndex) {
+  if (included.has(person.q)) continue
+  indexed.push({
+    ...person, slug: '', dates: '', record: catalogueIds.get(person.q) ?? '',
+    terms: normalize([...person.names, person.q].join(' ')),
+  })
+}
 
 type FocusTarget = HTMLElement | SVGElement
 
@@ -128,6 +152,15 @@ function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
     {preview && <>
       {preview.names.length > 1 && <p>{preview.names.slice(1).join(' · ')}</p>}
       {preview.dates && <p>{preview.dates}</p>}
+      {preview.excerpt && preview.articleRevision && <>
+        <p>{preview.excerpt}</p>
+        <a target="_blank" rel="noreferrer" href={'https://en.wikipedia.org/wiki/Special:PermanentLink/' + preview.articleRevision}>
+          Wikipedia contributors · read the source revision ↗
+        </a>
+        <a target="_blank" rel="noreferrer" href="https://creativecommons.org/licenses/by-sa/4.0/">
+          CC BY-SA 4.0 · shortened plain-text excerpt
+        </a>
+      </>}
       {preview.slug && <a target="_blank" rel="noreferrer" href={'https://mathshistory.st-andrews.ac.uk/Biographies/' + preview.slug + '/'}>MacTutor biography ↗</a>}
       {preview.q && <a target="_blank" rel="noreferrer" href={'https://www.wikidata.org/wiki/' + preview.q}>Wikidata · {preview.q} ↗</a>}
     </>}

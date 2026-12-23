@@ -70,6 +70,10 @@ checkout with Linux Node and npm. Run the install command once for a fresh check
 | Start with per-person progress | `npm run --silent collect -- --verbose` | `npm.cmd run --silent collect -- --verbose` |
 | Start with totals and errors | `npm run --silent collect` | `npm.cmd run --silent collect` |
 | Check saved totals from another terminal | `npm run --silent collect -- --status` | `npm.cmd run --silent collect -- --status` |
+| Export collected people to offline search | `npm run --silent collect:bundle` | `npm.cmd run --silent collect:bundle` |
+| Build the updated app | `npm run build` | `npm.cmd run build` |
+| Export collected people to offline search | `npm run --silent collect:bundle` | `npm.cmd run --silent collect:bundle` |
+| Build the updated app | `npm run build` | `npm.cmd run build` |
 | Download the MacTutor index once | `npm run --silent download -- mathematicians` | `npm.cmd run --silent download -- mathematicians` |
 | Validate the cached MacTutor index offline | `npm run --silent download -- mathematicians --offline` | `npm.cmd run --silent download -- mathematicians --offline` |
 

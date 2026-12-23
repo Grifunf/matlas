@@ -123,6 +123,19 @@ as base64 JPEG or PNG with source and file links. Check identity, attribution an
 Page images can be artwork or diagrams. Missing or ambiguous articles receive a review reason.
 Nothing is published. Allow space for the growing cache.
 
+Run `npm run --silent collect:bundle`, then `npm run build`, to refresh the offline
+app from this cache. On Windows use `npm.cmd` with the PowerShell setup above. The export
+validates committed person files and replaces `src/collection-index.json` atomically.
+It refuses an empty cache or a cache missing previously bundled identities. The generated
+snapshot also supports builds from a fresh checkout. To verify the refresh, search for
+Q1064506 and open Charles Galton Darwin’s source preview.
+
+The app combines searchable names by Wikidata ID and routes exact matches to existing
+atlas profiles. Other matches can show a short plain-text Wikipedia excerpt, its revision
+link, and attribution under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Keep full articles and unreviewed image bytes in the local cache. Review individual file
+rights and attribution before bundling a portrait.
+
 Totals appear at startup, every ten attempts and after discovery rounds. Saved includes review records.
 Pending counts currently due candidates. Attempts and failures reset at startup. Image errors are reported
 separately. Failed requests retry after an hour or on restart, saved image errors after an hour.

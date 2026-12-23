@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { collectPerson, run } from './collect.mjs'
 import { optional } from './world-index.mjs'
+import { exportCollection } from './collection-export.mjs'
 
 test('clean, checkpoint, reject interrupted refresh and resume from committed files', async t => {
   const root = await mkdtemp(join(tmpdir(), 'matlas-'))
@@ -34,4 +35,19 @@ test('clean, checkpoint, reject interrupted refresh and resume from committed fi
   await run(root, { status: true, seed: root })
   assert.equal(logs[0].pending, 0)
   assert.equal(logs[0].photos, 1)
+  const output = root + '/collection-index.json'
+  assert.deepEqual(await exportCollection(people, output), { people: 1, excerpts: 1 })
+  const rows = await optional(output)
+  assert.deepEqual(rows[0], { q: 'Q42', names: ['Ada'], fetchedAt: record.fetchedAt,
+    excerpt: 'A B\nC', articleRevision: '2' })
+  await writeFile(people + '/Q43.json', '{')
+  await assert.rejects(exportCollection(people, output), SyntaxError)
+  assert.deepEqual(await optional(output), rows)
+  await rm(people + '/Q43.json')
+  await writeFile(people + '/Q44.json', JSON.stringify({
+    id: 'Q44', names: ['Another mathematician'], fetchedAt: record.fetchedAt,
+  }))
+  await rm(people + '/Q42.json')
+  await assert.rejects(exportCollection(people, output), /missing previously bundled people/)
+  assert.deepEqual(await optional(output), rows)
 })

@@ -19,7 +19,8 @@
     "check:history": "node scripts/check-release.mjs --history",
     "package:windows": "npm run build && node scripts/package-windows.mjs",
     "import:wikidata": "node scripts/import-wikidata.mjs",
-    "collect": "node scripts/collect.mjs"
+    "collect": "node scripts/collect.mjs",
+    "collect:bundle": "node scripts/collection-export.mjs"
   },
   "dependencies": {
     "d3-scale": "^4.0.2",

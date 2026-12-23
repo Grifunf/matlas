@@ -79,7 +79,14 @@ The five-category pilot has exact-ID matches for 104 of 108 inventoried people. 
 
 Find a verified, reusable portrait for every person in the catalogue, including new biographies as they are added. Start with a coverage inventory and a reviewed cohort. Track people who still need research and record cases where no verified likeness or reusable image is available. Credit creators, label later or disputed depictions, and bundle approved assets locally. Use an initials avatar while a portrait is unavailable.
 
-During globe People playback, show a small bubble near each displayed arrival with the person's avatar and name. Keep bubbles legible on phones, bound their number in dense frames, and make names available through the existing place list when bubbles overlap and when playback is paused. Preserve reduced motion and keyboard access. The playback pilot can start with existing portraits and initials while catalogue coverage grows.
+During globe People playback, show a small bubble near each displayed arrival with the person's avatar and name. Keep bubbles legible on phones, bound their number in dense frames, and make names available through the existing place list when bubbles overlap and when playback is paused. Preserve reduced motion and keyboard access. UI-08 investigates the reported animation regression and restores a brief, playful fade-in using portraits where available and initials otherwise.
+
+### Globe cleanup and visual refinement
+
+- **Retire the legacy Flat map workspace.** Inventory the old view, its routes and data, and identify shared dependencies before review. Remove the approved legacy code and data after verifying equivalent globe journeys and accessible recovery when WebGL is unavailable.
+- **Improve globe People density.** Use portrait thumbnails and initials for individuals. Use count, color and opacity to show density at broader zoom levels. Keep counts and names accessible and define how the display behaves as people arrive during playback.
+- **Modernize timeline typography.** Use a contemporary, readable type treatment for years, eras and timeline controls. Check legibility and spacing across screen sizes, zoom levels and BCE/CE labels.
+- **Warm up the visual design.** Explore warmer surfaces, map accents and selection colors across the globe, timeline and profiles. Check text contrast, focus visibility and map label readability before adopting the palette.
 
 Track the inventory and pilot in [the task board](TASKS.md#open-work) under CAT-30 and UI-07.
 
