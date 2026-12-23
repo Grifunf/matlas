@@ -11,6 +11,13 @@ import { PlacesFallback } from './PlacesFallback'
 import { portraits } from './portraits'
 
 const asset = (file: string) => import.meta.env.BASE_URL + file
+function PersonAvatar({ id, name }: { id: string; name: string }) {
+  const portrait = portraits[id]
+  return <span className="person-avatar" aria-hidden="true">
+    {portrait ? <img src={asset(portrait.src)} alt=""/>
+      : name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('')}
+  </span>
+}
 const empty: FeatureCollection = { type: 'FeatureCollection', features: [] }
 type MarkerProperties = { id: string; place: string; name: string; color: string; approximate: boolean }
 type Markers = FeatureCollection<Point, MarkerProperties>
@@ -122,9 +129,10 @@ type Projection = {
   selected: { x: number; y: number } | null
 }
 
-export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavailable, onUnavailable, onOpenProfile }: {
+export function WorldMap({ globe, panelOpen, timelineOpen, showSite, onBrowse, onPick, unavailable, onUnavailable, onOpenProfile }: {
   globe: boolean
   panelOpen: boolean
+  timelineOpen: boolean
   showSite: boolean
   onBrowse: () => void
   onPick: (opener?: HTMLButtonElement) => void
@@ -187,11 +195,13 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
       .filter(id => entityById[id].kind === 'person'))
     const last = previous.current
     previous.current = { year: playbackYear, ids }
-    setArrivals(new Set(last?.year === playbackYear ? [] : [...ids].filter(id => !last?.ids.has(id))))
+    setArrivals(current => new Set(last?.year === playbackYear
+      ? [...current].filter(id => ids.has(id))
+      : [...ids].filter(id => !last?.ids.has(id))))
   }, [markers, playbackYear])
 
   const bubbles: { id: string; x: number; y: number }[] = []
-  if (playback && peopleView && !panelOpen && !choices.length && arrivals.size && host.current) {
+  if (playback && peopleView && (!panelOpen || timelineOpen) && !choices.length && arrivals.size && host.current) {
     const { clientWidth, clientHeight } = host.current
     for (const { members, x, y } of groups) {
       if (bubbles.length === 4) break
@@ -487,24 +497,25 @@ export function WorldMap({ globe, panelOpen, showSite, onBrowse, onPick, unavail
       const members = [...people.values()]
       const count = members.length
       const newCount = members.filter(item => arrivals.has(item.id)).length
-      const size = Math.min(44, 21 + Math.sqrt(count) * 4)
-      return <button key={members[0].place} className="people-count"
-        aria-label={`${count} ${count === 1 ? 'person' : 'people'} near ${places[members[0].place].name}${newCount ? `, ${newCount} arrived this step` : ''}`}
-        style={{ left: x, top: y, width: size, height: size, backgroundColor: count >= 25 ? '#ff9778' : count >= 10 ? '#ffbe73' : count >= 4 ? '#bce6a0' : '#76dbd4' }}
+      const person = members[0]
+      const size = Math.min(44, 24 + Math.sqrt(count) * 4)
+      const level = count >= 25 ? 'high' : count >= 10 ? 'medium' : count >= 4 ? 'low' : 'few'
+      return <button key={person.place} className="people-count" data-count={count}
+        data-density={level} data-arriving={newCount > 0}
+        aria-label={`${count === 1 ? person.name : count + ' people'} near ${places[person.place].name}${newCount ? `, ${newCount} arrived this step` : ''}`}
+        style={{ left: x, top: y, width: size, height: size }}
         onClick={event => {
           groupOpener.current = event.currentTarget
           onBrowse()
           if (playback?.playing) useAtlas.getState().togglePlayback()
           setChoices(members)
-        }}>{count}</button>
+        }}>{count === 1 ? <PersonAvatar id={person.id} name={person.name}/> : count}</button>
     })}
     {bubbles.map(({ id, x, y }) => {
       const { name } = entityById[id]
-      const portrait = portraits[id]
       return <span className="person-arrival" data-playing={playback?.playing} aria-hidden="true"
         key={`${playbackYear}:${id}`} style={{ left: x, top: y }}>
-        <span className="person-avatar">{portrait ? <img src={asset(portrait.src)} alt=""/>
-          : name.split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('')}</span>
+        <PersonAvatar id={id} name={name}/>
         <span>{name}</span>
       </span>
     })}

@@ -449,7 +449,7 @@ export function App() {
     {!globe && <Toolbar/>}
     <main className={entry ? 'explorer with-details' : 'explorer'}>
       {!globe && <FeaturedFigures/>}
-      <WorldMap globe={globe} panelOpen={toolsOpen || surface === 'time'} showSite={globe && surface === 'profile'} onBrowse={() => setSurface(null)} onPick={opener => {
+      <WorldMap globe={globe} panelOpen={toolsOpen || surface === 'time'} timelineOpen={surface === 'time'} showSite={globe && surface === 'profile'} onBrowse={() => setSurface(null)} onPick={opener => {
         if (!globe) return
         if (opener) focusProfile(opener)
         else {
