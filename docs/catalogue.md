@@ -87,7 +87,19 @@ The public contact and named reviewer are release prerequisites in [BETA-07](../
 
 ## Continuous collection
 
-From the Matlas root after [setup](development-release.md#setup-and-checkout), run in PowerShell
+In WSL, use a Linux checkout with Linux Node 22 and npm on PATH. From the Matlas root,
+run `npm ci` once after checkout, then start the collector.
+
+```bash
+npm run --silent collect -- --verbose
+```
+
+In another WSL terminal at the same checkout, run `npm run --silent collect -- --status`.
+Each checkout has its own ignored `.artifacts` directory. To resume an existing Windows
+collection in WSL, stop the Windows collector and copy `.artifacts/collection/` into
+the Linux checkout. Copy `.artifacts/world/` as well to retain the staged discovery batches.
+
+On Windows, run from the Matlas root after [setup](development-release.md#setup-and-checkout).
 
 ```powershell
 $env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
@@ -95,7 +107,8 @@ npm.cmd run --silent collect -- --verbose
 ```
 
 Press Ctrl+C to stop. Repeat the command to resume. Omit `--verbose` for totals and errors without names.
-Use `npm.cmd run --silent collect -- --status` for an offline snapshot, including while collecting.
+The status command gives an offline snapshot, including while collecting. In PowerShell, use
+`npm.cmd run --silent collect -- --status` with the same PATH setup.
 The writer reserves loopback TCP port 48763 until exit. A port conflict prevents startup.
 Set MATLAS_WIKIMEDIA_CONTACT to your public contact URL or email to identify your requests.
 
