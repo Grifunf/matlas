@@ -50,6 +50,19 @@ Al-Khwarizmi illustrates the separation of dates and locations. His profile has 
 
 Source and media acknowledgments are listed in the [README](../README.md#sources-and-assets). For new portraits, use a verified reusable image, retain license attribution, and use wording that identifies later depictions, reconstructions, or disputed sitters. Store the file locally. Keep a documented picture source and license in the profile and credits. For a relevant manuscript or artwork associated with an entity, use its `image` field. A portrait associated with that ID takes precedence in the profile.
 
+### Portrait coverage inventory
+
+Run this from the checkout root to generate the current review queue. It reads the local catalogue and portrait registry and emits one row per person, keyed by catalogue ID. Related artwork does not count toward portrait coverage.
+
+```powershell
+$env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
+npm.cmd run --silent portraits:inventory
+```
+
+The CAT-30 baseline has **252 people**, with 8 bundled portraits without an open review note, 1 bundled portrait with a rights review open, 1 unbundled candidate with a review open, and 242 people who still need research. The first cohort added Carl Friedrich Gauss and Bernhard Riemann. Both images were resized to 480 pixels on their longest edge and encoded as WebP without cropping. The two derivatives total 23,864 bytes. Jensen’s 1840 Gauss portrait carries the Public Domain Mark. The Smithsonian Libraries identifies the 1863 Riemann portrait as the work of an unidentified photographer and distributes it with no known copyright restrictions. [Gauss source](https://commons.wikimedia.org/wiki/File:Carl_Friedrich_Gauss_1840_by_Jensen.jpg) · [Riemann source](https://commons.wikimedia.org/wiki/File:Portrait_of_Bernhard_Riemann_%281826-1866%29%2C_Mathematician_%282551069295%29.jpg)
+
+Sophie Germain’s undated candidate remains in review while its creator, provenance and publication date are checked. Ramanujan’s existing portrait still needs a review for the intended release territories under BETA-07. For the next cohort, revisit Germain and take one bounded set of up to five biographies from the research queue. Record evidence gaps per person and keep unresolved identities eligible for later review. [Germain candidate](https://commons.wikimedia.org/wiki/File:Germain.jpeg)
+
 The profile’s **Sources** section lists general sources, date assertion sources, the current place assertion’s historical source, and its coordinate source when available. It displays each link once. Update the assertion itself when correcting its source so the evidence follows the selected place.
 
 ### First description-enrichment cohort

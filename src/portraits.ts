@@ -32,4 +32,16 @@ export const portraits: Partial<Record<string, Portrait>> = {
     src: 'euler.webp', alt: 'Portrait of Leonhard Euler by Jakob Emanuel Handmann',
     source: { title: 'Jakob Emanuel Handmann, 1753 · Public domain', url: 'https://commons.wikimedia.org/wiki/File:Leonhard_Euler_by_Handmann.png' },
   },
+  gauss: {
+    src: 'gauss.webp', alt: 'Oil portrait of Carl Friedrich Gauss by Christian Albrecht Jensen, 1840',
+    source: { title: 'Christian Albrecht Jensen, 1840 · Public domain', url: 'https://commons.wikimedia.org/wiki/File:Carl_Friedrich_Gauss_1840_by_Jensen.jpg' },
+    license: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  riemann: {
+    src: 'riemann.webp', alt: 'Black-and-white portrait of Bernhard Riemann, dated 1863',
+    source: {
+      title: 'Unidentified photographer, 1863 · Smithsonian Libraries, no known copyright restrictions',
+      url: 'https://commons.wikimedia.org/wiki/File:Portrait_of_Bernhard_Riemann_(1826-1866),_Mathematician_(2551069295).jpg',
+    },
+  },
 }

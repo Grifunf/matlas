@@ -676,6 +676,17 @@ async function verifyBrowser(url) {
       .evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
     await expect(page.getByRole('link', { name: 'License' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/3.0/')
 
+    for (const [query, name, alt, credit] of [
+      ['gauss', 'Carl Friedrich Gauss', /Oil portrait of Carl Friedrich Gauss/, /Christian Albrecht Jensen/],
+      ['bernhard riemann', 'Bernhard Riemann', /Black-and-white portrait of Bernhard Riemann/, /Smithsonian Libraries/],
+    ]) {
+      await searchFor(query, name)
+      const image = page.getByRole('img', { name: alt })
+      await expect(image).toBeVisible()
+      await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBeGreaterThan(0)
+      await expect(page.getByRole('link', { name: credit })).toHaveAttribute('href', /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/)
+    }
+
     await searchFor('du bois', 'Du Bois’s statistical charts')
     const atlantaEvidence = page.getByRole('link', { name: 'Creation of the charts · Library of Congress' })
     await page.getByRole('button', { name: /^Paris/ }).click()
