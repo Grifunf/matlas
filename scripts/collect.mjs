@@ -130,6 +130,11 @@ export async function run(root, options, fetcher = fetch) {
   const queue = new Map()
   await batches(options.seed ?? '.artifacts/world', queue)
   await batches(discovery, queue)
+  const completeIndex = new Set(options['production-first']
+    ? (await optional('src/source-index.json', [])).filter(row => row.q && row.slug &&
+      /^\d{1,4}(?: BC)? - \d{1,4}(?: BC)?$/.test(row.dates)).map(row => row.q)
+    : [])
+  const priority = item => Number(Boolean(item.provenance.wikipediaTitle && (item.lifespan || completeIndex.has(item.id))))
   const saved = new Map()
   for (const file of await readdir(people)) {
     if (!/^Q[1-9]\d*\.json$/.test(file)) continue
@@ -167,7 +172,10 @@ export async function run(root, options, fetcher = fetch) {
   const cursors = ['archive', 'occupation'].map(name => discovery + '/' + name + '.json')
   for (;;) {
     let count = 0
-    for (const [id, item] of queue) {
+    const candidates = options['production-first']
+      ? [...queue].sort((a, b) => priority(b[1]) - priority(a[1]))
+      : queue
+    for (const [id, item] of candidates) {
       if (!due(id)) continue
       attempted++
       count++
@@ -183,7 +191,15 @@ export async function run(root, options, fetcher = fetch) {
         await sleep(10000)
       }
       if (attempted % 10 === 0) report()
+      if (attempted === options.limit) {
+        if (attempted % 10 !== 0) report()
+        return
+      }
       if (count === 50) break
+    }
+    if (options.limit && count === 0) {
+      report()
+      return
     }
     try {
       const states = await Promise.all(cursors.map(path => optional(path)))
@@ -213,12 +229,18 @@ export async function run(root, options, fetcher = fetch) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { verbose: { type: 'boolean', short: 'v' }, status: { type: 'boolean' } } })
+  const { values } = parseArgs({ options: {
+    verbose: { type: 'boolean', short: 'v' }, status: { type: 'boolean' },
+    limit: { type: 'string' }, 'production-first': { type: 'boolean' },
+  } })
+  if (values.limit !== undefined && !/^[1-9]\d{0,5}$/.test(values.limit)) {
+    throw new Error('Expected --limit to be a positive number of attempts, up to 999999')
+  }
   const lock = createServer(socket => socket.destroy())
   if (!values.status) {
     lock.listen(48763, '127.0.0.1')
     await once(lock, 'listening')
   }
-  try { await run('.artifacts/collection', values) }
+  try { await run('.artifacts/collection', { ...values, limit: values.limit && Number(values.limit) }) }
   finally { lock.close() }
 }

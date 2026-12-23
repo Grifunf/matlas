@@ -26,6 +26,24 @@ test('publication lifespan requires referenced, compatible year claims', () => {
   assert.equal(referencedLifespan(item), undefined)
 })
 
+test('bounded collection stops after the requested attempt without discovery', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'matlas-bounded-'))
+  t.after(() => rm(root, { recursive: true, force: true, maxRetries: 3 }))
+  const candidates = ['Q123', 'Q456'].map(id => ({
+    id, title: id, aliases: [], provenance: { revision: 1 },
+    statements: {
+      instanceOf: [{ type: 'value', value: { id: 'Q5' } }],
+      occupation: [{ type: 'value', value: { id: 'Q170790' } }],
+    },
+  }))
+  await save(join(root, 'occupation-0.json'), { candidates })
+  const log = t.mock.method(console, 'log', () => {})
+  await run(root, { seed: root, limit: 1 }, () => assert.fail('Unexpected discovery request'))
+  assert.ok(await optional(join(root, 'people', 'Q123.json')))
+  assert.equal(await optional(join(root, 'people', 'Q456.json')), undefined)
+  assert.equal(JSON.parse(log.mock.calls.at(-1).arguments[0]).attempted, 1)
+})
+
 test('clean, checkpoint, reject interrupted refresh and resume from committed files', async t => {
   const root = await mkdtemp(join(tmpdir(), 'matlas-'))
   t.after(() => rm(root, { recursive: true, force: true }))

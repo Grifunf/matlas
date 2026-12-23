@@ -107,6 +107,9 @@ npm.cmd run --silent collect -- --verbose
 ```
 
 Press Ctrl+C to stop. Repeat the command to resume. Omit `--verbose` for totals and errors without names.
+For a bounded run, add `--limit 120` to stop after up to 120 attempts. Add `--production-first`
+to attempt people with a known lifespan lead and an English article first. Publication
+still applies the same checks to the saved evidence.
 The status command gives an offline snapshot, including while collecting. In PowerShell, use
 `npm.cmd run --silent collect -- --status` with the same PATH setup.
 The writer reserves loopback TCP port 48763 until exit. A port conflict prevents startup.
@@ -131,8 +134,8 @@ when you run `npm run build` and refresh when you distribute the new build.
 Use `npm run --silent collect:bundle` when you want to save the snapshot in source control
 for fresh checkouts. It atomically replaces `src/collection-index.json` and refuses an
 empty cache or a cache missing previously bundled identities. On Windows use `npm.cmd`
-with the PowerShell setup above. To verify the search journey, look up Q1064506 and open
-Charles Galton Darwin’s source preview.
+with the PowerShell setup above. To verify automatic publication, look up Q1064506 and
+open Charles Galton Darwin’s Atlas profile.
 
 The app combines searchable names by Wikidata ID and routes exact matches to existing
 atlas profiles. Other matches can show a short plain-text Wikipedia excerpt, its revision
@@ -158,6 +161,12 @@ stay outside automatic publication. Existing reviewed profiles take precedence.
 An eligible record is searchable by name or Wikidata ID, opens in the Atlas profile panel,
 and gets a lifespan on the timeline. Map locations and portraits require separate evidence.
 Plato is a reviewed example with a documented Athens work location.
+
+The CAT-33 snapshot includes **519 production people**, of whom 253 are reviewed
+and 266 are source-backed. The local collector holds 296 people, with 294 biographies
+and 230 image candidates. Of those downloads, 286 match a production profile by Wikidata
+ID. The app bundles 14 credited portraits, including the five added in this refresh.
+The search index contains 5,292 source rows, which can include overlapping identities.
 
 ## On-demand worldwide biography download
 
@@ -188,7 +197,7 @@ Run `npm.cmd run --silent source` for local comparison after a complete MacTutor
 
 Optional `--census` attempts two public Wikidata Query Service inventories. A rate limit preserves the previous .artifacts/world.json. Occupation IDs in this snapshot are counted separately from hydrated profiles. A zero without a snapshot means no measurement.
 
-Only `--bundle` writes src/source-index.json. Rebuild and verify before distribution. Search for at least two characters to see indexed names and identifiers. Try Asger Aaboe. Previews show available metadata offline and link to original evidence. Wikidata structured data is CC0. Names and citations alone never merge people. Source entries may overlap. Unreviewed material does not supply map positions, timeline assertions or editorial highlights.
+Only `--bundle` writes src/source-index.json. Rebuild and verify before distribution. Search for at least two characters to see indexed names and identifiers. Try Izabela Abramowicz for an unresolved preview with an original source link. Wikidata structured data is CC0. Names and citations alone never merge people. Source entries may overlap. Only eligible people receive an automatic Atlas profile and lifespan.
 
 ## Optional Wikidata staging
 

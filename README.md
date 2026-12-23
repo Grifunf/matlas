@@ -126,6 +126,9 @@ See the [roadmap](ROADMAP.md) for proposed coverage and features.
 
 ## Sources and assets
 
+- Plato’s image is a Roman copy of a portrait attributed to Silanion, photographed by Marie-Lan Nguyen. Charles Galton Darwin’s portrait comes from the Bain News Service collection at the Library of Congress. [Plato photograph and CC BY 2.5 license](https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.png) · [Darwin photograph](https://www.loc.gov/pictures/resource/ggbain.39219/) · [Bain collection rights](https://wwws.loc.gov/rr/print/res/274_bain.html)
+- The public-domain portraits of William Herschel, John Herschel and Galileo are bundled as Wikimedia Commons thumbnails. [William Herschel](https://commons.wikimedia.org/wiki/File:William_Herschel01.jpg) · [John Herschel](https://commons.wikimedia.org/wiki/File:Sir_John_Frederick_William_Herschel._Mezzotint_by_W._Ward%2C_1_Wellcome_V0002717_(cropped)-34-(brightness).jpg) · [Galileo](https://commons.wikimedia.org/wiki/File:Galileo_Galilei_(1564-1642)_RMG_BHC2700.tiff)
+
 - Historical records include individual links to MacTutor, primary publications, university sources, and archival collections in the record panel. [MacTutor History of Mathematics](https://mathshistory.st-andrews.ac.uk/)
 - The vector basemap and shaded relief are public-domain Natural Earth data. Matlas reprojects and tints the relief. [Natural Earth](https://www.naturalearthdata.com/) · [Shaded relief dataset](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/)
 - Gazetteer coordinates are derived from GeoNames, with individual entries linked from the relevant records. [GeoNames and attribution](https://www.geonames.org/about.html)

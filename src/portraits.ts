@@ -3,6 +3,39 @@ import type { Entity } from './schema'
 type Portrait = NonNullable<Entity['image']> & { license?: string }
 
 export const portraits: Partial<Record<string, Portrait>> = {
+  plato: {
+    src: 'plato-silanion.png', alt: 'Roman marble copy of a portrait of Plato attributed to Silanion',
+    source: {
+      title: '© Marie-Lan Nguyen / Wikimedia Commons · CC BY 2.5',
+      url: 'https://commons.wikimedia.org/wiki/File:Plato_Silanion_Musei_Capitolini_MC1377.png',
+    },
+    license: 'https://creativecommons.org/licenses/by/2.5/',
+  },
+  'wikidata-Q1064506': {
+    src: 'charles-galton-darwin.jpg', alt: 'Bain News Service photograph of Charles Galton Darwin',
+    source: {
+      title: 'Bain News Service · Library of Congress, Prints & Photographs Division, LC-DIG-ggbain-39219',
+      url: 'https://www.loc.gov/pictures/resource/ggbain.39219/',
+    },
+    license: 'https://wwws.loc.gov/rr/print/res/274_bain.html',
+  },
+  'wikidata-Q14277': {
+    src: 'william-herschel.jpg', alt: '1785 portrait of William Herschel by Lemuel Francis Abbott',
+    source: { title: 'Lemuel Francis Abbott, 1785 · National Portrait Gallery',
+      url: 'https://commons.wikimedia.org/wiki/File:William_Herschel01.jpg' },
+    license: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
+  'wikidata-Q14278': {
+    src: 'john-herschel.jpg', alt: 'Mezzotint portrait of John Herschel by W. Ward after H. W. Pickersgill',
+    source: { title: 'W. Ward after H. W. Pickersgill, 1835 · Wellcome Collection',
+      url: 'https://commons.wikimedia.org/wiki/File:Sir_John_Frederick_William_Herschel._Mezzotint_by_W._Ward%2C_1_Wellcome_V0002717_(cropped)-34-(brightness).jpg' },
+  },
+  'wikidata-Q307': {
+    src: 'galileo-galilei.jpg', alt: 'Painted portrait of Galileo Galilei seated with a telescope',
+    source: { title: 'Attributed to Justus Sustermans · National Maritime Museum, Caird Collection',
+      url: 'https://commons.wikimedia.org/wiki/File:Galileo_Galilei_(1564-1642)_RMG_BHC2700.tiff' },
+    license: 'https://creativecommons.org/publicdomain/mark/1.0/',
+  },
   euclid: {
     src: 'euclid.webp', alt: 'A figure often identified as Euclid in Raphael’s The School of Athens',
     source: { title: 'Raphael · Later depiction, public domain', url: 'https://commons.wikimedia.org/wiki/File:Euclid.jpg' },

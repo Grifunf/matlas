@@ -36,8 +36,16 @@ const scholar: Entity = {
 }
 
 const ancientRegions = new Set(['ahmes', 'thales', 'aryabhata', 'madhava'])
+// These crosswalks match the cited MacTutor biography and the person's lifespan.
+const legacyWikidataIds: Record<string, string> = {
+  aryabhata: 'Q11359', brahmagupta: 'Q202943', 'abu-al-wafa': 'Q298439',
+  'omar-khayyam': 'Q35900', tartaglia: 'Q201543', descartes: 'Q9191',
+  pascal: 'Q1290', newton: 'Q935', leibniz: 'Q9047', hilbert: 'Q41585',
+  godel: 'Q41390', chern: 'Q328131', 'johann-bernoulli': 'Q227897',
+}
 const biographical = people.map(row => {
   const entry = person(row)
+  if (legacyWikidataIds[entry.id]) entry.wikidataId = legacyWikidataIds[entry.id]
   if (ancientRegions.has(entry.id)) {
     entry.places = entry.places.map(place => ({ ...place, precision: 'region',
       note: 'The marker gives the approximate region associated with this figure.' }))
@@ -69,7 +77,7 @@ export const entities: Entity[] = [
       source: mac('Biographies/Lie', 'Sophus Lie'), note: 'This marker covers his professorship in Leipzig.' }],
   },
   {
-    id: 'florence-nightingale', name: 'Florence Nightingale', kind: 'person',
+    id: 'florence-nightingale', wikidataId: 'Q37103', name: 'Florence Nightingale', kind: 'person',
     disciplines: ['mathematics'], branches: ['Probability'],
     dates: [{ role: 'lifespan', range: range(1820, 1910), precision: 'range', source: mac('Biographies/Nightingale', 'Florence Nightingale') }],
     places: [{ place: 'london', role: 'worked', date: range(1853), precision: 'city',
