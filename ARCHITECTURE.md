@@ -1,5 +1,11 @@
 # Architecture
 
+The [continuous collector](scripts/collect.mjs) reads world batches and keeps separate search cursors
+and per-person files in ignored `.artifacts/collection/`. Each search batch precedes its cursor update.
+Each person file doubles as its completion marker. Same-directory temporary writes and rename keep
+partial files out of restart scans. An interrupted request can repeat. This protects process interruption
+without guaranteeing durability after power loss. See [operation](docs/catalogue.md#continuous-collection).
+
 ## Runtime shape
 
 The [bulk download](scripts/bulk-mathematicians.mjs) stages MacTutor indexes under ignored `.artifacts/mactutor/`, compares catalogue citations through Vite and emits a JSON summary. Editorial review precedes catalogue inclusion.

@@ -6,6 +6,8 @@ Use **Ready** for scoped work with available prerequisites, **Queued** for work 
 
 ## Open work
 
+**CAT-28** ([P1](ROADMAP.md#mathematician-coverage), depends on CAT-23) Done — Codex. User prioritized [continuous collection](docs/catalogue.md#continuous-collection) before CAT-26. npm.cmd test passed including malformed image and partial write recovery. Offline MacTutor replay validated 3357 URLs. Live collection found 4611 cached candidates, saved text and images, resumed from two saved records after termination and advanced from Q14277 to Q14278. Daily refresh timing and full search exhaustion remain untested live. Next compare coverage in CAT-26.
+
 **CAT-27** ([P1](ROADMAP.md#mathematician-coverage), depends on CAT-23) Done — Codex. Indexed citations and compacted claims in scripts/source.mjs. Three local cached bundle runs each way gave median 1785 ms before and 1705 ms after with identical SHA-256 prefix cb0ec3abd15287f5. Headless Edge with WebGL disabled, 50 queries on 3564 entries, median 4.8 ms and p95 18.1 ms through the next task after input, excluding paint. npm.cmd test passed. CAT-26 continues discovery.
 
 **CAT-26** ([P1](ROADMAP.md#mathematician-coverage), depends on CAT-23) Ready — Compare a pinned Wikidata dump against paginated discovery, report gaps by source, and retain unresolved identifiers. Use the [source index workflow](docs/catalogue.md#automated-source-index) to continue discovery in the meantime.

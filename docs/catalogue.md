@@ -85,6 +85,37 @@ Use the release contact once a maintainer has published it. Reports should ident
 
 The public contact and named reviewer are release prerequisites in [BETA-07](../TASKS.md#open-work). See the [editorial review sample](project-history.md#p0-editorial-review-sample) for a worked example.
 
+## Continuous collection
+
+From the Matlas root after [setup](development-release.md#setup-and-checkout), run in PowerShell
+
+```powershell
+$env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
+npm.cmd run --silent collect -- --verbose
+```
+
+Press Ctrl+C to stop. Repeat the command to resume. Omit `--verbose` for totals and errors without names.
+Use `npm.cmd run --silent collect -- --status` for an offline snapshot, including while collecting.
+The writer reserves loopback TCP port 48763 until exit. A port conflict prevents startup.
+Set MATLAS_WIKIMEDIA_CONTACT to your public contact URL or email to identify your requests.
+
+The collector reads cached world search batches and runs its own paginated Wikidata searches for
+MacTutor identifiers and mathematician occupations. It keeps human candidates with matching claims,
+deduplicates by Wikidata ID and uses the newest staged revision. The separate MacTutor command below
+validates the A–Z index. Its unlinked entries remain available for review outside this queue.
+
+Each ignored `.artifacts/collection/people/Q….json` holds normalized names, a Wikidata revision,
+available plain English Wikipedia text with a permanent link, and optionally a free Commons page image
+as base64 JPEG or PNG with source and file links. Check identity, attribution and licensing before reuse.
+Page images can be artwork or diagrams. Missing or ambiguous articles receive a review reason.
+Nothing is published. Allow space for the growing cache.
+
+Totals appear at startup, every ten attempts and after discovery rounds. Saved includes review records.
+Pending counts currently due candidates. Attempts and failures reset at startup. Image errors are reported
+separately. Failed requests retry after an hour or on restart, saved image errors after an hour.
+Completed records become due after 30 days. Discovery advances after at most 50 attempts, waits a day
+after exhaustion and polls while idle. Search coverage depends on upstream limits.
+
 ## On-demand worldwide biography download
 
 With Node 22 and installed dependencies, ask an agent to “Download mathematicians following AGENTS.md” or run `npm run --silent download -- mathematicians` from the root to download all 26 [MacTutor alphabetical indexes](https://mathshistory.st-andrews.ac.uk/Biographies/). The job spaces requests one second apart and saves each letter under `.artifacts/mactutor/`. It replaces `biographies.json` after processing all letters. After an interrupted refresh, rerun online to refresh all letters together. Use `npm run bulk:mathematicians -- --offline` to rebuild from the cached letters, which may have different retrieval dates.
