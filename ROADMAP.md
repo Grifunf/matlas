@@ -60,6 +60,8 @@ The [bulk catalogue plan](docs/bulk-catalogue.md) records the API and dump choic
 
 ### Mathematician coverage
 
+P1 starts with CAT-31, which traces fresh collection data through offline search and profile previews. Measure staged identities, bundled identities and reviewed profiles separately so each refresh shows what the app can display.
+
 The long-term goal is to cover every documented mathematician, starting with biographies on Wikipedia. Measure progress against versioned sets of articles discovered through categories, curated lists, and Wikidata occupation queries. Record coverage per source and language edition. Reconcile people across editions by verified identity and give articles without an external identifier a separate resolution queue. Historical sources can extend coverage beyond the Wikipedia baseline and correct its gaps.
 
 Start with bounded English Wikipedia categories and a review ledger. Add resumable category traversal and curated lists, then compare the results with Wikidata and sample other language editions. Keep discovery, claim review, and catalogue inclusion separately measurable. The same intake can later support other sciences, with subject-specific inclusion criteria and a shared evidence model.
