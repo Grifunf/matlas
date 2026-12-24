@@ -7,7 +7,7 @@
     "portraits:inventory": "node scripts/portrait-inventory.mjs",
     "source": "node scripts/source.mjs",
     "source:refresh": "npm run --silent download -- mathematicians && npm run --silent source -- --reconcile --rounds 1 --bundle",
-    "download": "node scripts/bulk-mathematicians.mjs",
+    "download": "node scripts/download.mjs",
     "bulk:mathematicians": "node scripts/bulk-mathematicians.mjs",
     "dev": "vite",
     "build": "node scripts/check-release.mjs --public && tsc --noEmit && vite build && node scripts/check-release.mjs",

@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { readFile, mkdtemp, rm } from 'node:fs/promises'
+import { run } from './collect.mjs'
+import { launchAtlas } from './download-atlas.mjs'
 import { once } from 'node:events'
 import { fileURLToPath } from 'node:url'
 import { chromium, expect, firefox, webkit } from '@playwright/test'
@@ -1081,27 +1083,66 @@ async function verifyPlacesFallback(url, channel) {
     await expect(profile.getByRole('link', { name: /Wikipedia contributors/ }))
       .toHaveAttribute('href', /^https:\/\/en\.wikipedia\.org\/wiki\/Special:PermanentLink\/\d+$/)
 
-    const incoming = {
-      q: 'Q999999999', names: ['Collected Test Person'], fetchedAt: '2026-01-01T12:00:00Z',
-      excerpt: 'A new biography.', articleRevision: '123', lifespan: { start: 1900, end: 1970, revision: 321 },
-      imageFile: 'https://commons.wikimedia.org/wiki/File:Example.png',
-    }
-    await page.route('**/collection-preview.json', route => route.fulfill({ json: [incoming] }))
-    await page.route('**/collection-images/Q999999999/123', route => route.fulfill({
-      path: fileURLToPath(new URL('../dist/matlas.png', import.meta.url)),
-    }))
-    await page.reload()
-    await search.fill(incoming.q)
-    await page.getByRole('option', { name: /Collected Test Person/ }).click()
-    await expect(profile).toContainText(incoming.excerpt)
-    await expect(profile).toContainText('1900–1970 CE')
-    await expect(profile.getByRole('link', { name: /Wikimedia Commons/ })).toHaveAttribute('href', incoming.imageFile)
-    await expect.poll(() => profile.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
-    await expect(page.getByLabel('Time chart').getByRole('button', { name: incoming.names[0], exact: true })).toBeAttached()
+    await verifyDownload(page, search, profile)
     assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
     console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')
   } finally {
     await browser.close()
+  }
+}
+
+async function verifyDownload(page, search, profile) {
+  const root = await mkdtemp(fileURLToPath(new URL('pipeline-', artifacts)))
+  const id = 'Q999999999'
+  const name = 'Collected Test Person'
+  const excerpt = 'A new biography.'
+  const claim = value => ({ rank: 'normal', mainsnak: { snaktype: 'value', datavalue: { value } } })
+  const year = value => ({
+    ...claim({ time: '+' + value + '-00-00T00:00:00Z', precision: 9, before: 0, after: 0,
+      calendarmodel: 'http://www.wikidata.org/entity/Q1985786' }),
+    references: [{ snaks: { P248: [{}] } }],
+  })
+  const item = {
+    id, lastrevid: 321, labels: { en: { value: name } }, sitelinks: { enwiki: { title: name } },
+    claims: { P31: [claim({ id: 'Q5' })], P106: [claim({ id: 'Q170790' })], P569: [year(1900)], P570: [year(1970)] },
+  }
+  const fetcher = async request => {
+    const url = new URL(request)
+    if (url.hostname === 'upload.wikimedia.org') {
+      return new Response(await readFile(new URL('../dist/matlas.png', import.meta.url)), {
+        headers: { 'content-type': 'image/png' },
+      })
+    }
+    const params = url.searchParams
+    if (params.get('list') === 'search') return Response.json({ query: {
+      search: params.get('srsearch').includes('P106') ? [{ title: id }] : [],
+    } })
+    if (params.get('action') === 'wbgetentities') return Response.json({ entities: { [id]: item } })
+    if (params.get('prop') === 'revisions') return Response.json({ query: { pages: [{ title: name, revisions: [{ revid: 123 }] }] } })
+    assert.equal(url.hostname, 'en.wikipedia.org')
+    return Response.json({ query: { pages: [{
+      ns: 0, lastrevid: 123, pageprops: { wikibase_item: id }, extract: excerpt, pageimage: 'Example.png',
+      thumbnail: { source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/Example.png' },
+    }] } })
+  }
+  let server
+  try {
+    server = await launchAtlas({ directory: root + '/site', collection: root + '/people', open: false })
+    await page.goto('http://127.0.0.1:' + server.address().port)
+    await expect(search).toBeVisible()
+    await run(root, { seed: root, discover: true, limit: 1 }, fetcher)
+    await search.fill(id)
+    await page.getByRole('option', { name: new RegExp(name) }).click()
+    await expect(profile).toContainText(excerpt)
+    await expect(profile).toContainText('1900–1970 CE')
+    await expect(profile.getByRole('link', { name: /Wikimedia Commons/ }))
+      .toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Example.png')
+    await expect.poll(() => profile.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+    await expect(page.getByLabel('Time chart').getByRole('button', { name, exact: true })).toBeAttached()
+    console.log('Fresh download reached search, profile, timeline and image without a rebuild.')
+  } finally {
+    server?.close()
+    await rm(root, { recursive: true, force: true, maxRetries: 3 })
   }
 }
 

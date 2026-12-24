@@ -170,6 +170,7 @@ export async function run(root, options, fetcher = fetch) {
   report()
   if (options.status) return
   const cursors = ['archive', 'occupation'].map(name => discovery + '/' + name + '.json')
+  let discovered = false
   for (;;) {
     let count = 0
     const candidates = options['production-first']
@@ -197,10 +198,11 @@ export async function run(root, options, fetcher = fetch) {
       }
       if (count === 50) break
     }
-    if (options.limit && count === 0) {
+    if (options.limit && count === 0 && (discovered || !options.discover)) {
       report()
       return
     }
+    discovered = true
     try {
       const states = await Promise.all(cursors.map(path => optional(path)))
       if (states.every(state => state?.offset === null)) {
@@ -224,12 +226,12 @@ export async function run(root, options, fetcher = fetch) {
       await sleep(60000)
     }
     report()
-    if (count < 50 && ![...queue.keys()].some(due)) await sleep(60000)
+    if (!options.limit && count < 50 && ![...queue.keys()].some(due)) await sleep(60000)
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: {
+export async function collect(args, startAtlas = false) {
+  const { values } = parseArgs({ args, options: {
     verbose: { type: 'boolean', short: 'v' }, status: { type: 'boolean' },
     limit: { type: 'string' }, 'production-first': { type: 'boolean' },
   } })
@@ -237,10 +239,33 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     throw new Error('Expected --limit to be a positive number of attempts, up to 999999')
   }
   const lock = createServer(socket => socket.destroy())
-  if (!values.status) {
-    lock.listen(48763, '127.0.0.1')
-    await once(lock, 'listening')
+  if (values.status) return run('.artifacts/collection', values)
+  lock.listen(48763, '127.0.0.1')
+  await once(lock, 'listening').catch(error => {
+    if (error.code === 'EADDRINUSE') throw new Error('A collector is already running. Use the existing Atlas or wait for it to finish.')
+    throw error
+  })
+  let server
+  try {
+    if (startAtlas) {
+      const { launchAtlas } = await import('./download-atlas.mjs')
+      server = await launchAtlas()
+    }
+    await run('.artifacts/collection', {
+      ...values, discover: startAtlas, 'production-first': startAtlas || values['production-first'],
+      limit: values.limit && Number(values.limit),
+    })
+    if (server) {
+      lock.close()
+      console.log('Download complete. Press Ctrl+C to close the Atlas.')
+      await once(server, 'close')
+    }
+  } finally {
+    server?.close()
+    if (lock.listening) lock.close()
   }
-  try { await run('.artifacts/collection', { ...values, limit: values.limit && Number(values.limit) }) }
-  finally { lock.close() }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await collect(process.argv.slice(2))
 }

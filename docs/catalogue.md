@@ -87,6 +87,12 @@ The public contact and named reviewer are release prerequisites in [BETA-07](../
 
 ## Continuous collection
 
+Run `npm.cmd run download -- atlas` on Windows or `npm run download -- atlas` on Linux
+after installing dependencies. This builds the local Atlas under `.artifacts/atlas-live`,
+opens the printed loopback address and starts collection with lifespan candidates first.
+Search refreshes as downloads finish. The command keeps serving the Atlas after a bounded
+`--limit N` run until Ctrl+C. The existing `collect` command below runs just the collector.
+
 In WSL, use a Linux checkout with Linux Node 22 and npm on PATH. From the Matlas root,
 run `npm ci` once after checkout, then start the collector.
 

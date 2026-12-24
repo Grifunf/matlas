@@ -10,7 +10,7 @@ export default defineConfig({
     apply: 'build',
     async generateBundle() {
       try {
-        const rows = await readCollection(collection)
+        const rows = this.environment.config.mode === 'atlas-live' ? [] : await readCollection(collection)
         this.emitFile({ type: 'asset', fileName: 'collection-preview.json', source: JSON.stringify(rows) })
       } catch {
         this.warn('Collection cache could not be read. Using the checked-in collection snapshot.')

@@ -67,6 +67,7 @@ checkout with Linux Node and npm. Run the install command once for a fresh check
 | Action | WSL | Windows PowerShell |
 | --- | --- | --- |
 | Install dependencies | `npm ci` | `npm.cmd ci` |
+| Download and open the Atlas | `npm run download -- atlas` | `npm.cmd run download -- atlas` |
 | Start with per-person progress | `npm run --silent collect -- --verbose` | `npm.cmd run --silent collect -- --verbose` |
 | Start with totals and errors | `npm run --silent collect` | `npm.cmd run --silent collect` |
 | Check saved totals from another terminal | `npm run --silent collect -- --status` | `npm.cmd run --silent collect -- --status` |
@@ -83,7 +84,7 @@ terminal before using the commands above.
 $env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
 ```
 
-Press Ctrl+C to stop the collector. Rerun either start command from the same checkout to
+The Atlas command builds a separate local site, opens the browser and starts collecting. Use the printed URL if the browser does not open. A second collector cannot start while the first is running. Press Ctrl+C to stop the collector. Rerun either start command from the same checkout to
 resume. The collector stages biographies and images under `.artifacts/collection/`.
 Keep the collector and the local app in the same checkout. Open search to pick up completed
 downloads automatically. A running search refreshes every 30 seconds. Search by name or
