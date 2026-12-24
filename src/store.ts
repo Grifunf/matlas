@@ -9,6 +9,7 @@ type PlaybackSpeed = typeof playbackSpeeds[number]
 type Playback = { start: number; end: number; year: number; playing: boolean }
 type State = {
   catalogueVersion: number
+  localImages: Map<string, Collected>
   publishCollection: (rows: Collected[]) => void
   filters: Filters
   domain: YearRange
@@ -72,9 +73,13 @@ const keyDate = (id: string) => {
 
 export const useAtlas = create<State>((set) => ({
   catalogueVersion: 0,
+  localImages: new Map(),
   publishCollection: rows => {
-    if (publishCollected(rows)) set(state => ({
-      catalogueVersion: state.catalogueVersion + 1,
+    const localImages = new Map(rows.filter(row => row.imageFile).map(row => [row.q, row]))
+    const changed = publishCollected(rows)
+    set(state => ({
+      localImages,
+      catalogueVersion: state.catalogueVersion + Number(changed),
       ...(state.selectedId && !entityById[state.selectedId]
         ? { selectedId: null, selectedDate: 0, selectedPlace: null } : {}),
     }))

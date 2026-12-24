@@ -9,6 +9,7 @@ import { join } from 'node:path'
 import { collectPerson, referencedLifespan, run } from './collect.mjs'
 import { optional, save } from './world-index.mjs'
 import { exportCollection } from './collection-export.mjs'
+import { readCollection } from './collection-preview.mjs'
 
 test('publication lifespan requires referenced, compatible year claims', () => {
   const claim = time => ({ type: 'value', rank: 'normal', value: {
@@ -129,6 +130,30 @@ test('local app serves new committed previews without exposing the raw cache', a
     excerpt: 'A new biography.', articleRevision: '123',
   }])
   assert.equal((await fetch(url + '/.artifacts/collection/people/Q42.json')).status, 404)
+  const imagePath = '/collection-images/Q42/123'
+  assert.equal((await fetch(url + imagePath)).status, 404)
+  const bytes = Buffer.from('ffd8ff00ffd9', 'hex')
+  const file = 'https://commons.wikimedia.org/wiki/File:Ada.jpg'
+  const pictured = { ...record, file, photo: { mime: 'image/jpeg', base64: bytes.toString('base64') } }
+  await save(join(people, 'Q42.json'), pictured)
+  assert.equal((await readCollection(people))[0].imageFile, undefined)
+  const [local] = await readCollection(people, { localImages: true })
+  assert.equal(local.imageFile, file)
+  assert.equal(local.photo, undefined)
+  const picture = await fetch(url + imagePath)
+  assert.equal(picture.headers.get('content-type'), 'image/jpeg')
+  assert.equal(picture.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(Buffer.from(await picture.arrayBuffer()), bytes)
+  assert.equal((await fetch(url + '/collection-images/Q42/122')).status, 404)
+  const remotePicture = await new Promise((resolve, reject) => {
+    get(url + imagePath, { headers: { Host: 'atlas.test' } }, resolve).on('error', reject)
+  })
+  assert.equal(remotePicture.statusCode, 404)
+  remotePicture.resume()
+  await save(join(people, 'Q42.json'), { ...pictured, photo: { ...pictured.photo, base64: 'bad' } })
+  assert.equal((await fetch(url + imagePath)).status, 404)
+  await save(join(people, 'Q42.json'), { ...pictured, file: 'https://example.org/File:Ada.jpg' })
+  assert.equal((await fetch(url + imagePath)).status, 404)
   const nonLocalHost = await new Promise((resolve, reject) => {
     get(url + '/collection-preview.json', { headers: { Host: 'atlas.test' } }, resolve).on('error', reject)
   })

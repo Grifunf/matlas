@@ -86,7 +86,10 @@ $env:Path = "$PWD\.tools\node-v22.24.0-win-x64;$env:Path"
 Press Ctrl+C to stop the collector. Rerun either start command from the same checkout to
 resume. The collector stages biographies and images under `.artifacts/collection/`.
 Keep the collector and the local app in the same checkout. Open search to pick up completed
-downloads automatically. A running search refreshes every 30 seconds.
+downloads automatically. A running search refreshes every 30 seconds. Search by name or
+Wikidata ID and choose **Read full record** to see the biography, dates and available
+page image. Eligible people appear on the timeline. Local images link to their Commons
+file and reviewed portraits take precedence.
 [Operating instructions and moving a cache to WSL](docs/catalogue.md#continuous-collection)
 
 #### One-time MacTutor download

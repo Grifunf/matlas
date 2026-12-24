@@ -10,6 +10,8 @@ Type in Search for suggestions. Curated results include the first associated non
 
 Choose **Explore** to filter by branch, period or type on the globe. The count shows active filters. **Clear filters** removes them. **Places and records** includes entries without a mapped location. Escape returns to Explore. Choose **Flat map** for layers and featured figures. The orbit icon beside Matlas returns to the globe. Each switch fits a fresh world overview and keeps the selected record, filters and dates. Without WebGL, the place list opens in the full workspace.
 
+With the local collector, search by name or Wikidata ID. **Read full record** shows the available Wikipedia page image with a Commons link alongside the biography. Reviewed images take priority. People with supported lifespans appear on the timeline, including those without a mapped place.
+
 In Flat map, the desktop layout places featured figures beside the map and the profile. The timeline spans the bottom. On a smaller screen the map and timeline stack. Choosing a search result brings its heading into view, and **View profile** jumps to the selected record from the map.
 
 ## Compare people across places

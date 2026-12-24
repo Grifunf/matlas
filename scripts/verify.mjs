@@ -1080,6 +1080,24 @@ async function verifyPlacesFallback(url, channel) {
     await expect(profile.getByRole('img', { name: /Bain News Service/ })).toBeVisible()
     await expect(profile.getByRole('link', { name: /Wikipedia contributors/ }))
       .toHaveAttribute('href', /^https:\/\/en\.wikipedia\.org\/wiki\/Special:PermanentLink\/\d+$/)
+
+    const incoming = {
+      q: 'Q999999999', names: ['Collected Test Person'], fetchedAt: '2026-01-01T12:00:00Z',
+      excerpt: 'A new biography.', articleRevision: '123', lifespan: { start: 1900, end: 1970, revision: 321 },
+      imageFile: 'https://commons.wikimedia.org/wiki/File:Example.png',
+    }
+    await page.route('**/collection-preview.json', route => route.fulfill({ json: [incoming] }))
+    await page.route('**/collection-images/Q999999999/123', route => route.fulfill({
+      path: fileURLToPath(new URL('../dist/matlas.png', import.meta.url)),
+    }))
+    await page.reload()
+    await search.fill(incoming.q)
+    await page.getByRole('option', { name: /Collected Test Person/ }).click()
+    await expect(profile).toContainText(incoming.excerpt)
+    await expect(profile).toContainText('1900–1970 CE')
+    await expect(profile.getByRole('link', { name: /Wikimedia Commons/ })).toHaveAttribute('href', incoming.imageFile)
+    await expect.poll(() => profile.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0)
+    await expect(page.getByLabel('Time chart').getByRole('button', { name: incoming.names[0], exact: true })).toBeAttached()
     assert.deepEqual(errors, [], 'WebGL fallback emitted no page errors')
     console.log('Keyboard and simulated touch place browsing passed with WebGL disabled.')
   } finally {

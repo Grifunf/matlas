@@ -7,6 +7,7 @@ export type Collected = {
   fetchedAt: string
   excerpt?: string
   articleRevision?: string
+  imageFile?: string
   lifespan?: { start: number; end: number; revision: number }
 }
 

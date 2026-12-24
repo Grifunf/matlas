@@ -98,8 +98,11 @@ The [source workflow](docs/catalogue.md#automated-source-index) generates a sepa
 The build validates completed per-person files and emits a collection preview asset. The
 loopback server can refresh that asset from the live cache. Search combines the preview with
 the checked-in snapshot by Wikidata ID and adds source-only identities. Preview fields include
-names, collection timestamps and short excerpts with revision IDs. Full articles, image bytes
-and raw cache files stay outside the build and serving boundary.
+names, collection timestamps and short excerpts with revision IDs. Only the loopback
+preview adds Commons file links. The app requests a thumbnail by Wikidata ID and article
+revision from `/collection-images/` under the same loopback checks. The server validates
+the image and returns only JPEG or PNG bytes. Full articles, unreviewed images
+and raw cache files stay outside the distributable build.
 
 Eligible downloads enter the catalogue through the Zustand publication action. The action
 joins verified article identities with compatible lifespan evidence and updates search and

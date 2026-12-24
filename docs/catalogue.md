@@ -124,7 +124,7 @@ Each ignored `.artifacts/collection/people/Q….json` holds normalized names, a 
 available plain English Wikipedia text with a permanent link, and optionally a free Commons page image
 as base64 JPEG or PNG with source and file links. Check identity, attribution and licensing before reuse.
 Page images can be artwork or diagrams. Missing or ambiguous articles receive a review reason.
-Nothing is published. Allow space for the growing cache.
+Allow space for the growing cache.
 
 The local app served by `npm start` reads completed downloads from this checkout when you
 open search, and refreshes the results every 30 seconds while search is open. The live
@@ -140,7 +140,7 @@ open Charles Galton Darwin’s Atlas profile.
 The app combines searchable names by Wikidata ID and routes exact matches to existing
 atlas profiles. Other matches can show a short plain-text Wikipedia excerpt, its revision
 link, and attribution under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-Keep full articles and unreviewed image bytes in the local cache. Review individual file
+The local server reads a single JPEG or PNG on demand for the matching Wikidata ID and article revision. **Read full record** shows the page image and Commons link when the profile has no reviewed image. Source previews can show images while dates are pending. Full articles and unreviewed thumbnails stay out of static builds and exports. Review individual file
 rights and attribution before bundling a portrait.
 
 Totals appear at startup, every ten attempts and after discovery rounds. Saved includes review records.

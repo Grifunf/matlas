@@ -48,6 +48,21 @@ const bundledIndex = makeSearchIndex([])
 
 type FocusTarget = HTMLElement | SVGElement
 
+function SourcePicture({ q, name }: { q: string; name: string }) {
+  const row = useAtlas(state => state.localImages.get(q))
+  const [failed, setFailed] = useState('')
+  if (!row?.imageFile?.startsWith('https://commons.wikimedia.org/wiki/File:') ||
+      !/^Q[1-9]\d*$/.test(q) || !row.articleRevision || !/^[1-9]\d*$/.test(row.articleRevision)) return null
+  const src = '/collection-images/' + q + '/' + row.articleRevision
+  if (failed === src) return null
+  return <figure className="detail-image portrait">
+    <img src={src} alt={'Wikipedia page image for ' + name} onError={() => setFailed(src)}/>
+    <figcaption><a href={row.imageFile} target="_blank" rel="noreferrer">
+      Wikipedia page image · Wikimedia Commons <ExternalLink size={10}/>
+    </a></figcaption>
+  </figure>
+}
+
 function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
   quiet: boolean
   inputRef: RefObject<HTMLInputElement | null>
@@ -182,6 +197,7 @@ function SearchBox({ quiet, inputRef, onKeyboardSelect, onPointerSelect }: {
     {preview && <>
       {preview.names.length > 1 && <p>{preview.names.slice(1).join(' · ')}</p>}
       {preview.dates && <p>{preview.dates}</p>}
+      {preview.q && <SourcePicture q={preview.q} name={preview.names[0]}/>}
       {preview.excerpt && preview.articleRevision && <>
         <p>{preview.excerpt}</p>
         <a target="_blank" rel="noreferrer" href={'https://en.wikipedia.org/wiki/Special:PermanentLink/' + preview.articleRevision}>
@@ -316,6 +332,7 @@ function Details({ entry, headingRef, onClose, mapUnavailable, globe }: {
         {expanded ? 'Show summary' : 'Read full record'}<ChevronDown size={17}/>
       </button>}
       <div id="record-story" hidden={preview}>
+      {!image && entry.wikidataId && <SourcePicture q={entry.wikidataId} name={entry.name}/>}
       {image && <figure className={'detail-image' + (portrait ? ' portrait' : '')}>
         <img src={import.meta.env.BASE_URL + image.src} alt={image.alt}/>
         <figcaption><a href={image.source.url} target="_blank" rel="noreferrer">{image.source.title} <ExternalLink size={10}/></a>

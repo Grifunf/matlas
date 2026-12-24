@@ -2,7 +2,7 @@ import { createReadStream, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { readCollection } from './collection-preview.mjs'
+import { readCollection, readCollectionImage } from './collection-preview.mjs'
 
 const directory = fileURLToPath(new URL('../dist', import.meta.url))
 const collection = fileURLToPath(new URL('../.artifacts/collection/people', import.meta.url))
@@ -53,14 +53,22 @@ const server = createServer(async (request, response) => {
     respond(request, response, 200, 'ok')
     return
   }
-  const livePreview = pathname === '/collection-preview.json' &&
-      ['127.0.0.1', 'localhost', '::1'].includes(host) &&
+  const local = ['127.0.0.1', 'localhost', '::1'].includes(host) &&
       ['127.0.0.1', '::1'].includes(request.socket.remoteAddress) &&
       /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?$/i.test(request.headers.host ?? '')
+  const image = /^\/collection-images\/(Q[1-9]\d*)\/([1-9]\d*)$/.exec(pathname)
+  if (local && image) {
+    const result = await readCollectionImage(collection, image[1], image[2]).catch(() => undefined)
+    if (!result) return respond(request, response, 404, 'Not found')
+    return respond(request, response, 200, result.bytes, {
+      'Content-Type': result.mime, 'Cache-Control': 'no-store', 'Content-Length': result.bytes.length,
+    })
+  }
+  const livePreview = local && pathname === '/collection-preview.json'
   if (livePreview) {
     if (Date.now() >= previewExpires) {
       previewExpires = Date.now() + 5000
-      previewPromise = readCollection(collection)
+      previewPromise = readCollection(collection, { localImages: true })
         .then(rows => rows.length ? JSON.stringify(rows) : undefined)
         .catch(error => {
           console.warn('Using built collection preview:', error.message)
