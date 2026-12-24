@@ -505,6 +505,8 @@ async function verifyBrowser(url) {
       await expect(read).toBeInViewport()
       await expect(page.locator('.sources')).toBeHidden()
       await expect(map.locator('.site-ring')).toBeVisible()
+      await expect(map.locator('.site-ring')).toHaveCSS('border-top-color', 'rgb(255, 195, 107)')
+      await expect(page.locator('.details')).toHaveCSS('animation-name', 'none')
       const box = await page.locator('.preview').boundingBox()
       assert.ok(box && box.height < height * 0.45)
       await snapshot('site-' + width)
@@ -521,6 +523,8 @@ async function verifyBrowser(url) {
       await expect(page.locator('.quick-play')).toHaveAccessibleName('Pause timeline')
       await dates.click()
       await expect(page.locator('.timeline')).toBeVisible()
+      await expect(page.locator('.timeline')).toHaveCSS('animation-name', 'none')
+      await snapshot('globe-timeline-' + width)
       await expect(page.getByRole('button', { name: 'Close timeline' })).toBeInViewport()
       await page.getByRole('button', { name: 'Stop timeline' }).click()
       const steps = page.getByLabel('Playback steps')
@@ -576,6 +580,36 @@ async function verifyBrowser(url) {
       await page.keyboard.press('Escape')
       await expect(dates).toBeFocused()
     }
+
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.setViewportSize({ width, height })
+      await expect(map.locator('.globe-site').first()).toBeVisible({ timeout: 15000 })
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await searchFor('emmy noether', 'Emmy Noether')
+      await searchFor('al jabr', 'The Compendious Book on Calculation')
+      const ring = map.locator('.site-ring')
+      await expect.poll(async () => {
+        const [site, frame] = await Promise.all([ring.boundingBox(), map.boundingBox()])
+        return site && frame ? Math.hypot(
+          site.x + site.width / 2 - frame.x - frame.width / 2,
+          site.y + site.height / 2 - frame.y - frame.height / 2,
+        ) : Infinity
+      }).toBeLessThan(3)
+
+      await searchFor('emmy noether', 'Emmy Noether')
+      await searchFor('shushu jiuzhang', 'Mathematical Treatise in Nine Sections')
+      await expect(ring).toHaveCount(0)
+      const sitePositions = () => map.locator('.globe-site').evaluateAll(sites => sites.map(site => site.getAttribute('style')))
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      const stoppedPositions = await sitePositions()
+      assert.ok(stoppedPositions.length)
+      // Sample after the previous camera transition would have finished.
+      await page.waitForTimeout(700)
+      assert.deepEqual(await sitePositions(), stoppedPositions)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.reload()
+    }
+
     await explore.click()
     await page.getByRole('button', { name: 'Flat map' }).click()
     await expect(page.getByRole('button', { name: 'Return to globe' })).toBeFocused()

@@ -310,7 +310,7 @@ button svg,a svg{flex-shrink:0}
 .source-preview a{display:block;color:#a6d9ff;padding:8px 0}
 
 /* Globe opening */
-.atlas-app.orbit{height:100dvh;min-height:0;max-width:none;padding:0;overflow:hidden;position:relative;background:#050b19}
+.atlas-app.orbit{--globe-selection:#ffc36b;--globe-surface:#0a1a2c;height:100dvh;min-height:0;max-width:none;padding:0;overflow:hidden;position:relative;background:#070f20}
 .orbit .explorer,.orbit .map-frame{position:absolute;inset:0;display:block;border:0;border-radius:0}
 .orbit .map-frame{background:radial-gradient(ellipse at 38% 30%,#154354 0%,#091e32 39%,#040918 75%)}
 .orbit .masthead{position:absolute;z-index:5;inset:clamp(12px,3vh,36px) 4vw auto;display:flex;height:auto;padding:0;border:0;gap:24px;pointer-events:none}
@@ -327,7 +327,7 @@ button svg,a svg{flex-shrink:0}
 .orbit .map-choices-scroll button{min-height:44px}
 .orbit .map-choices-title button{width:40px;height:40px}
 .orbit .map-choices-scroll{max-height:min(38dvh,310px)}
-.globe-site:hover,.globe-site:focus-visible{outline:2px solid #ffc36b}
+.globe-site:hover,.globe-site:focus-visible{outline:2px solid var(--globe-selection);box-shadow:0 0 0 4px var(--globe-surface)}
 .orbit .map-choices{top:90px;right:4%;width:min(340px,92%);border-radius:18px;border-color:#92d8d344;background:linear-gradient(145deg,#123244,#081728)}
 .orbit .map-choices-title{padding:0 4px 5px 10px;color:#a6eee0;border-color:#9de0df36}
 .orbit .map-choices-title strong{font-size:14px}
@@ -343,13 +343,16 @@ button svg,a svg{flex-shrink:0}
   .orbit .map-choices-scroll{max-height:calc(100dvh - 170px)}
 }
 .date-line{font:650 clamp(25px,4vh,48px) 'DM Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff4db;letter-spacing:-.025em;padding:0 22px 9px;text-shadow:0 2px 6px #030916}
-.date-line svg{transform:rotate(180deg);color:#ffc36b}
-.date-line:after{content:'';position:absolute;bottom:0;width:min(78vw,580px);height:1px;background:linear-gradient(90deg,transparent,#ffc36b 50%,transparent)}
-.orbit .timeline,.orbit .details{position:absolute;z-index:4;box-shadow:0 14px 65px #03081299;background:#0a1a2c;border-color:#76d7ce55;animation:unfold .2s ease-out}
-.orbit .timeline{inset:auto 3vw 16px;max-height:70dvh;transform-origin:bottom}
+.date-line svg{transform:rotate(180deg);color:var(--globe-selection)}
+.date-line:after{content:'';position:absolute;bottom:0;width:min(78vw,580px);height:1px;background:linear-gradient(90deg,transparent,var(--globe-selection) 50%,transparent)}
+.orbit .timeline,.orbit .details{position:absolute;z-index:4;box-shadow:0 14px 65px #03081299;background:var(--globe-surface);border-color:#76d7ce55;animation:unfold 180ms ease-out}
+.orbit .timeline{inset:auto 3vw 16px;max-height:70dvh;transform-origin:bottom;animation-name:unfold-chart}
+.orbit .time-cursor,.orbit .selection-band{stroke:var(--globe-selection)}
+.orbit .selection-band,.orbit .selected-label{fill:var(--globe-selection)}
 .orbit .time-dock:not([hidden])~.timeline{display:none}
 .orbit .details{inset:100px 3vw 110px auto;width:min(360px,94vw);overflow:auto}
 @keyframes unfold{from{opacity:0;transform:translateY(6px)}}
+@keyframes unfold-chart{from{opacity:0;transform:scaleY(.97)}}
 @media(max-width:700px){
   .orbit .masthead{gap:8px;inset:14px 4vw auto}
   .orbit .brand h1{font-size:13px;letter-spacing:.22em}
@@ -388,7 +391,7 @@ button svg,a svg{flex-shrink:0}
 @media(prefers-reduced-motion:reduce){.person-arrival[data-playing=true]{animation:none}.people-count{transition:none}}
 
 /* Globe reading surface */
-.site-ring{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:29px;height:29px;border:2px solid #ffd08b;border-radius:50%;box-shadow:0 0 0 3px #12263799,0 0 22px #ffc36b88}
+.site-ring{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:29px;height:29px;border:2px solid var(--globe-selection,#ffc36b);border-radius:50%;box-shadow:0 0 0 2px #122637,0 0 22px #ffc36b88}
 .orbit .details{
   --accent:#ffc985;--cyan:#98e6db;--lavender:#b0ece5;
   background:linear-gradient(140deg,#123244fa,#081728fc 76%);border:1px solid #92d8d344;border-radius:22px;

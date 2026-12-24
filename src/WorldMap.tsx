@@ -418,6 +418,8 @@ export function WorldMap({ globe, panelOpen, timelineOpen, showSite, onBrowse, o
     if (location) map.easeTo({ center: location.coordinates, zoom: Math.max(map.getZoom(), 3.2), duration: 650 })
     else if (!useAtlas.getState().selectedId) {
       map.easeTo({ center: home, zoom: homeZoom(map.getContainer().clientWidth, map.getContainer().clientHeight), duration: 650 })
+    } else {
+      map.stop()
     }
     // A map request is emitted only for navigation and reset.
     // eslint-disable-next-line react-hooks/exhaustive-deps

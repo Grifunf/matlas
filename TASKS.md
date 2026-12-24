@@ -75,10 +75,10 @@ Verification passed on the first implementation increment with `npm.cmd test` an
 | UI-05i | P1 | Show search context | Done | UI-05 | Show place and date for mapped results and preserve source-only labels |
 | CAT-29 | P1 | [Enrich short record descriptions](ROADMAP.md#richer-descriptions-cat-29) | Done | UI-05e | Audited 299 records and enriched one biography, publication and concept. Verified both profile forms, map, timeline and citations at three widths. [Review and evidence](docs/catalogue.md#first-description-enrichment-cohort) |
 | UI-05h | P1 | Explain places and counts | Done | UI-05g | The nearby list explains per-area deduplication, labels current arrivals and returns keyboard focus to the count |
-| UI-05c | P1 | Refine globe color and motion | Ready | UI-05g | Compare contrast, rapid retargeting and reduced motion on desktop and phone |
+| UI-05c | P1 | Refine globe color and motion | Done | UI-05g | Verified selection contrast, rapid retargeting and reduced motion at desktop and phone widths. [Globe behavior](docs/map-first.md#ui-05c---color-and-motion) |
 | CAT-30 | P1 | [Inventory portrait coverage and review a first cohort](ROADMAP.md#portrait-coverage-and-playback-bubbles) | Done | Existing person IDs and portrait registry | Reconciled all 252 people. Bundled Gauss and Riemann with source credits and reviewed the open Germain and Ramanujan cases. [Inventory and cohort evidence](docs/catalogue.md#portrait-coverage-inventory) |
 | UI-07 | P1 | [Show avatar-and-name bubbles during playback](ROADMAP.md#portrait-coverage-and-playback-bubbles) | Done | UI-05g and existing portrait registry | Globe People playback shows up to four bubbles with a bundled portrait or initials. The nearby list provides full names and arrival labels. Verified seeking, pause, reduced motion and keyboard access |
-| UI-06 | P1 | Validate globe rollout | Queued | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
+| UI-06 | P1 | Validate globe rollout | Ready | UI-05c | Compare offline rendering, date line, occlusion, frame times and flat-map recovery |
 | NAV-01 | P1 | Specify and implement shareable views | Queued | Stable catalogue browsing entry point from BETA-05 | A copied URL restores supported record, camera, time range, and filters. Invalid fields recover safely and browser back/forward preserves logical navigation |
 | NAV-02 | P1 | Extend the catalogue browser | Queued | BETA-05 | Users can navigate counts and sort controls by keyboard and find records across location precision levels |
 | LEARN-01 | P1 | Add a first curated tour | Queued | Stable browsing and navigation | Each stop includes a cited caption and a resolvable record link. Ending or leaving the tour restores the documented manual filter state |
@@ -129,6 +129,8 @@ Verification passed on the first implementation increment with `npm.cmd test` an
 | DOC-01 | M0 | Establish the repository development workflow | Done | Root working docs linked from the [documentation index](docs/README.md). Local links, command names, and whitespace checked |
 
 ## Session handoff
+
+- **UI-05c** — Codex. Selected ahead of CAT-26 because it unblocks UI-06 using the local build. Camera navigation is in `src/WorldMap.tsx` and selection colors and transitions are in `src/styles.css`. `npm.cmd test -- --cross-browser` passed on Edge 159, Firefox 162 and WebKit 27.2. The Edge suite verified retargeting and cancellation at 390 and 1440 CSS px and reduced-motion surfaces at four widths. Inspected 320, 390 and 1440 px captures. Amber measured 9.77:1 against its dark marker backing and 10.69:1 against the chart surface. Phone verification used browser emulation. Next, run the globe and flat-view rollout measurements in [UI-06](docs/map-first.md#ui-06---rollout-evidence).
 
 - **CAT-30** — Codex. `npm.cmd run --silent portraits:inventory` produced identical JSON on two runs with 252 unique person IDs and nine bundled assets. `npm.cmd test` passed, including profile image and source checks for Gauss and Riemann and the existing desktop, phone, playback and fallback journeys. Follow the [portrait inventory](docs/catalogue.md#portrait-coverage-inventory) for the next cohort. BETA-07 retains Ramanujan’s territorial review.
 

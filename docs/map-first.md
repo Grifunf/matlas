@@ -47,6 +47,8 @@ Start with midnight blue space (#070F20), petrol oceans (#103552), muted jade la
 
 Try a 180 ms fade with 6 px of travel for cards and a 450-700 ms eased turn toward a chosen location. Markers should brighten on activation. Let a drag interrupt a camera move immediately. A second selection redirects the camera from its current position. Avoid idle rotation, looping pulses and delayed input. With reduced motion, place the camera and surfaces immediately.
 
+The globe uses amber for the selected site ring, chart cursor and date range. Playback keeps its cyan cursor. Site focus uses an amber outline against a dark backing. The chart expands from its bottom edge and the profile fades in over 180 ms. If navigation selects a record without a place during a camera move, the globe stops at its current position.
+
 ## UI-06 - Rollout evidence
 
 Repeat the [baseline journeys](exploration-evidence.md) on the same hardware in globe and flat views. Record cold startup, frame times during drag and selection, missed frames and input latency. Check far-side markers, polar labels, date-line clusters and relationship lines, offline startup, WebGL failure and recovery to flat view. Verify keyboard and touch, zoom, zero-result recovery, playback while collapsed and profile dismissal at all three widths. Review the opening view before rollout.
