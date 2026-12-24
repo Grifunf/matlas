@@ -243,11 +243,15 @@ button svg,a svg{flex-shrink:0}
 .playback-clock{min-width:9ch;color:var(--cyan);text-align:right;font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
 .timeline-foot button{background:none;border:0;padding:3px 5px;color:#d6c9ff;border-radius:5px;font-size:11px}
 .timeline-overflow,.date-picker{right:12px;bottom:calc(100% + 6px)}
-.date-picker{width:min(330px,calc(100% - 22px));padding:10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px}
+.date-picker{width:min(400px,calc(100% - 22px));padding:10px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11px}
 .date-picker p{width:100%;margin:1px 0}
 .date-picker label{flex:1;min-width:0;display:grid;gap:4px;color:#d2dcf2}
 .date-picker input{width:100%;height:30px;border:1px solid #58638d;border-radius:6px;padding:4px 6px;background:#141c34;color:var(--text)}
 .date-picker button{align-self:end;height:30px;background:var(--accent);color:#17221a;border:0;border-radius:6px;padding:0 9px;font-weight:750}
+.period-presets{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.period-presets button{display:grid;gap:3px;align-content:center;align-self:stretch;height:auto;min-height:50px;text-align:left;background:#182b43;border:1px solid #425575;color:#fff4db;padding:6px 9px;font-size:12px}
+.period-presets button:hover,.period-presets button[aria-pressed=true]{background:#263f54;border-color:#ffc36b}
+.period-presets span{font-size:11px;font-weight:500;color:#d4dff2;font-variant-numeric:tabular-nums}
 @keyframes reveal{from{opacity:0;translate:0 6px}to{opacity:1;translate:0 0}}
 @keyframes pin-echo{from{box-shadow:0 0 0 2px #dcffa7,0 0 0 3px #dcffaa75}to{box-shadow:0 0 0 2px #dcffa7,0 0 0 13px #d8fba000}}
 .details-body,.map-callout,.search-results,.map-layer-menu,.date-picker,.map-choices,.timeline-overflow{animation:reveal 180ms cubic-bezier(.2,.8,.2,1) both}
@@ -398,6 +402,17 @@ button svg,a svg{flex-shrink:0}
   overflow:hidden;box-shadow:0 18px 52px #01081766,inset 0 1px #ffffff12
 }
 .orbit .details.preview{bottom:auto;max-height:calc(100dvh - 220px)}
+.orbit .details:not(.preview){width:min(590px,94vw);bottom:32px}
+.orbit .details:not(.preview)~.time-dock{display:none}
+.orbit .details:not(.preview) .read-record{position:sticky;top:0;z-index:1;background:#0d2436}
+.orbit .details:not(.preview) .sources a{font-size:14px;min-height:44px}
+.orbit .details:not(.preview) .detail-section p{font-size:16px;line-height:1.7}
+@media(min-width:941px){
+  .orbit .details:not(.preview) .details-body{padding-inline:28px}
+  .orbit .details .detail-image.portrait{float:right;width:38%;margin:0 0 16px 22px}
+  .orbit .details .detail-image.portrait img{height:clamp(170px,26vh,260px)}
+  .orbit .details .sources,.orbit .details .detail-section:has(.related-list){clear:both}
+}
 .orbit .details-top{padding:7px 8px 0 20px}
 .orbit .details-top>span{letter-spacing:.1em;text-transform:uppercase;font-size:10px}
 .orbit .detail-close{width:44px;height:44px;border-radius:50%;color:#e4eeef}
@@ -418,6 +433,7 @@ button svg,a svg{flex-shrink:0}
 .orbit .related-list button:hover{background:#214560}
 @media(max-width:700px){
   .orbit .details,.orbit .details.preview{inset:auto 3vw max(28px,env(safe-area-inset-bottom)) 3vw;max-height:76dvh}
+  .orbit .details:not(.preview){width:auto;max-height:84dvh;bottom:max(16px,env(safe-area-inset-bottom))}
   .orbit .details.preview{max-height:42dvh}
   .orbit .details-body{padding-bottom:8px}
   .orbit .details h2{font-size:34px}
@@ -473,4 +489,14 @@ button svg,a svg{flex-shrink:0}
   .orbit .timeline{max-height:calc(100dvh - 100px);overflow:auto}
   .orbit .timeline-head{position:sticky;top:0;background:#0a1a2c;z-index:2}
   .orbit :is(.date-picker,.timeline-overflow){bottom:0;position:sticky;flex:none}
+}
+@media(max-width:940px),(max-height:740px){
+  .orbit .timeline:has(.date-picker){max-height:calc(100dvh - 100px);overflow:auto}
+  .orbit .date-picker{position:relative;inset:auto;flex:none;margin:0 auto 8px}
+  .orbit .timeline:has(.date-picker) .playback-settings{display:none}
+  .orbit .timeline:has(.date-picker) .timeline-head{position:static}
+}
+@media(min-width:680px) and (max-height:520px){
+  .orbit .date-picker{width:calc(100% - 22px)}
+  .orbit .period-presets{grid-template-columns:repeat(4,minmax(0,1fr))}
 }

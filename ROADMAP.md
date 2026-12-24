@@ -88,6 +88,9 @@ During globe People playback, show a small bubble near each displayed arrival wi
 
 ### Globe cleanup and visual refinement
 
+- **UI-13** puts historical presets inside Select dates and gives full records more space for reading. Keep the opening globe clear and preserve the compact preview.
+- **UI-14** will let readers move from a full record to its dates, places and connections with a direct route back to the same reading position. Check long records, keyboard navigation and narrow screens before adding more controls.
+
 - **Retire the legacy Flat map workspace.** Inventory the old view, its routes and data, and identify shared dependencies before review. Remove the approved legacy code and data after verifying equivalent globe journeys and accessible recovery when WebGL is unavailable.
 - **Improve globe People density.** Use portrait thumbnails and initials for individuals. Use count, color and opacity to show density at broader zoom levels. Keep counts and names accessible and define how the display behaves as people arrive during playback.
 - **Modernize timeline typography.** Use a contemporary, readable type treatment for years, eras and timeline controls. Check legibility and spacing across screen sizes, zoom levels and BCE/CE labels.

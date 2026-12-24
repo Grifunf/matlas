@@ -75,7 +75,7 @@ export function Timeline({ onFold, onKeyboardSelect, onPointerSelect }: { onFold
   const [inputEnd, setInputEnd] = useState('')
   const [dateError, setDateError] = useState('')
   const anchor = useRef<number | null>(null)
-  const { domain, selection, mode, filters, selectedId, selectedDate, setDomain, setSelection, setMode, select,
+  const { domain, selection, mode, filters, selectedId, selectedDate, setDomain, setSelection, setPeriod, setMode, select,
     centuries, setCenturies, playback, playbackSpeed, setPlaybackSpeed, seekPlayback, togglePlayback, advancePlayback, stopPlayback,
     catalogueVersion } = useAtlas()
   const x = useMemo(() => scaleLinear().domain(domain).range([12, width - 12]), [domain, width])
@@ -205,6 +205,12 @@ export function Timeline({ onFold, onKeyboardSelect, onPointerSelect }: { onFold
     else onPointerSelect?.()
   }
   const visibleRange = draft ?? selection
+  const choosePeriod = (period: YearRange | null) => {
+    setPeriod(period)
+    setPicking(false)
+    setDateError('')
+    svgRef.current?.focus()
+  }
   const toYear = (event: PointerEvent<SVGSVGElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect()
     return Math.max(extent[0], Math.min(extent[1], Math.round(x.invert(event.clientX - bounds.left))))
@@ -306,6 +312,16 @@ export function Timeline({ onFold, onKeyboardSelect, onPointerSelect }: { onFold
       </label>
     </div>
     {picking && <form className="date-picker" onSubmit={event => { event.preventDefault(); commitTypedRange() }}>
+      <div className="period-presets" role="group" aria-label="Historical periods">
+        {eras.map(era => <button key={era.id} type="button" onClick={() => choosePeriod(era.range)}
+          aria-pressed={mode === 'period' && selection?.[0] === era.range[0] && selection[1] === era.range[1]}>
+          <strong style={{ color: era.color }}>{era.name}</strong>
+          <span>{formatRange(era.range)}</span>
+        </button>)}
+        <button type="button" aria-pressed={!selection} onClick={() => choosePeriod(null)}>
+          <strong>All periods</strong><span>{formatRange(extent)}</span>
+        </button>
+      </div>
       <p>Click a year or drag a range on the timeline.</p>
       <label>From <input ref={fromRef} inputMode="text" placeholder="−300 or 825" value={inputStart} onChange={event => setInputStart(event.target.value.replace('−', '-'))}/></label>
       <label>To <input inputMode="text" placeholder="Optional" value={inputEnd} onChange={event => setInputEnd(event.target.value.replace('−', '-'))}/></label>
@@ -337,10 +353,7 @@ export function Timeline({ onFold, onKeyboardSelect, onPointerSelect }: { onFold
           const right = Math.min(width - 12, x(era.range[1] + 1))
           if (right <= left) return null
           return <g key={era.id} className="era-band" onClick={() => {
-            if (!picking) {
-              setDomain(era.range)
-              setSelection(era.range)
-            }
+            if (!picking) choosePeriod(era.range)
           }}>
             <title>{era.name} · {formatRange(era.range)}</title>
             <rect x={left} y="0" height={AXIS} width={right - left} fill={era.color} fillOpacity=".095" pointerEvents="none"/>

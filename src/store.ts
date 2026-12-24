@@ -33,6 +33,7 @@ type State = {
   setFilter: (filters: Partial<Filters>) => void
   setDomain: (domain: YearRange) => void
   setSelection: (range: YearRange | null) => void
+  setPeriod: (period: YearRange | null) => void
   setMode: (mode: Mode) => void
   select: (id: string, origin: 'map' | 'places' | 'timeline' | 'navigation', place?: string, date?: number) => void
   close: () => void
@@ -118,6 +119,13 @@ export const useAtlas = create<State>((set) => ({
     return { playback: null, filters: next, selectedId: selected && matchesFilter(selected, next) ? selected.id : null }
   }),
   setDomain: (domain) => set({ playback: null, domain: clampDomain(domain) }),
+  setPeriod: (selection) => set(state => {
+    const selected = state.selectedId && entityById[state.selectedId]
+    return {
+      playback: null, selection, mode: 'period', domain: selection ?? extent,
+      selectedId: selected && selected.dates.some(date => visibleIn(date.range, selection, 'period')) ? selected.id : null,
+    }
+  }),
   setSelection: (selection) => set(state => {
     const selected = state.selectedId && entityById[state.selectedId]
     return { playback: null, selection, selectedId: selected && selected.dates.some(date => visibleIn(date.range, selection, state.mode)) ? selected.id : null }

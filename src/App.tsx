@@ -218,7 +218,7 @@ function Filter({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Toolbar({ compact = false }: { compact?: boolean }) {
-  const { filters, selection, setFilter, setSelection, setDomain, reset } = useAtlas()
+  const { filters, selection, setFilter, setSelection, setPeriod, reset } = useAtlas()
   const era = eras.find(item => item.range[0] === selection?.[0] && item.range[1] === selection?.[1])
   return <div className="toolbar">
     <div className="filters">
@@ -233,8 +233,7 @@ function Toolbar({ compact = false }: { compact?: boolean }) {
       </select></Filter>
       <Filter label="Period"><select aria-label="Historical period" value={era?.id ?? (selection ? 'custom' : '')} onChange={event => {
         const period = eras.find(item => item.id === event.target.value)
-        setSelection(period?.range ?? null)
-        setDomain(period?.range ?? extent)
+        setPeriod(period?.range ?? null)
       }}>
         <option value="">All periods</option>
         {selection && !era && <option value="custom">Custom dates</option>}
