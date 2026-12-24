@@ -68,6 +68,7 @@ checkout with Linux Node and npm. Run the install command once for a fresh check
 | --- | --- | --- |
 | Install dependencies | `npm ci` | `npm.cmd ci` |
 | Download and open the Atlas | `npm run download -- atlas` | `npm.cmd run download -- atlas` |
+| Download and open the Atlas with live progress | `npm run download -- atlas --verbose` | `npm.cmd run download -- atlas --verbose` |
 | Start with per-person progress | `npm run --silent collect -- --verbose` | `npm.cmd run --silent collect -- --verbose` |
 | Start with totals and errors | `npm run --silent collect` | `npm.cmd run --silent collect` |
 | Check saved totals from another terminal | `npm run --silent collect -- --status` | `npm.cmd run --silent collect -- --status` |
@@ -91,6 +92,16 @@ downloads automatically. A running search refreshes every 30 seconds. Search by 
 Wikidata ID and choose **Read full record** to see the biography, dates and available
 page image. Eligible people appear on the timeline. Local images link to their Commons
 file and reviewed portraits take precedence.
+
+**Atlas ready** counts saved people with an automatic profile or an existing reviewed
+match. **READY** means the download qualifies for a profile, **MATCHED** means it links
+to a reviewed profile, and **REVIEW** means more evidence is needed. The count covers
+local biographies and timelines. Pictures and map locations have separate checks.
+
+Verbose mode updates the current line in an interactive terminal. Redirected output
+uses plain lines. Use `npm.cmd run --silent collect -- --status` for JSON totals during
+a running download. The fields are `atlasReady`, `automatic`, `reviewed` and `needsReview`.
+
 [Operating instructions and moving a cache to WSL](docs/catalogue.md#continuous-collection)
 
 #### One-time MacTutor download

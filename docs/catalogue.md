@@ -150,6 +150,10 @@ The local server reads a single JPEG or PNG on demand for the matching Wikidata 
 rights and attribution before bundling a portrait.
 
 Totals appear at startup, every ten attempts and after discovery rounds. Saved includes review records.
+The collector applies the Atlas profile rules to each saved identity. `atlasReady` combines
+`automatic` profiles and `reviewed` matches. `needsReview` counts the remaining saved people.
+The `--verbose` display refreshes in place on an interactive terminal. Redirected output
+preserves each progress line and JSON totals. The regular `--status` command returns JSON.
 Pending counts currently due candidates. Attempts and failures reset at startup. Image errors are reported
 separately. Failed requests retry after an hour or on restart, saved image errors after an hour.
 Completed records become due after 30 days. Discovery advances after at most 50 attempts, waits a day

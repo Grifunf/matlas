@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { advance, optional, save } from './world-index.mjs'
 import { requestJson } from './import-wikidata.mjs'
+import { atlasClassifier, progress } from './collector-progress.mjs'
 
 const contact = process.env.MATLAS_WIKIMEDIA_CONTACT || 'https://github.com/Grifunf/matlas'
 const day = 86400000
@@ -136,15 +137,23 @@ export async function run(root, options, fetcher = fetch) {
     : [])
   const priority = item => Number(Boolean(item.provenance.wikipediaTitle && (item.lifespan || completeIndex.has(item.id))))
   const saved = new Map()
+  const classify = await atlasClassifier()
+  const display = progress(options.verbose)
+  let ready = 0
   for (const file of await readdir(people)) {
     if (!/^Q[1-9]\d*\.json$/.test(file)) continue
     const record = await optional(people + '/' + file)
     if (file !== record.id + '.json' || !Number.isFinite(Date.parse(record.fetchedAt))) throw new Error('Invalid ' + file)
-    saved.set(record.id, summary(record))
+    remember(record)
   }
-  function summary(record) {
-    return { time: Date.parse(record.fetchedAt), biography: !!record.biography,
-      photo: !!record.photo, retry: !!record.imageError }
+  function remember(record) {
+    const status = classify(record)
+    const previous = saved.get(record.id)
+    if (previous && previous.status !== 'review') ready--
+    if (status !== 'review') ready++
+    saved.set(record.id, { time: Date.parse(record.fetchedAt), biography: !!record.biography,
+      photo: !!record.photo, retry: !!record.imageError, status })
+    return status
   }
   let attempted = 0, failures = 0, last = 0
   async function polite(url, init) {
@@ -163,9 +172,11 @@ export async function run(root, options, fetcher = fetch) {
   }
   function report() {
     const rows = [...saved.values()]
-    console.log(JSON.stringify({ at: new Date(), candidates: queue.size, saved: rows.length,
+    const reviewed = rows.filter(row => row.status === 'reviewed').length
+    display.report({ at: new Date(), candidates: queue.size, saved: rows.length,
+      atlasReady: ready, automatic: ready - reviewed, reviewed, needsReview: rows.length - ready,
       pending: [...queue.keys()].filter(due).length, biographies: rows.filter(r => r.biography).length,
-      photos: rows.filter(r => r.photo).length, imageRetries: rows.filter(r => r.retry).length, attempted, failures }))
+      photos: rows.filter(r => r.photo).length, imageRetries: rows.filter(r => r.retry).length, attempted, failures })
   }
   report()
   if (options.status) return
@@ -182,10 +193,14 @@ export async function run(root, options, fetcher = fetch) {
       count++
       try {
         const record = await collectPerson(item, people, polite)
-        saved.set(id, summary(record))
-        if (record.imageError) console.error(id, record.imageError)
-        if (options.verbose) console.log(id, record.names[0], record.review ?? (record.photo ? 'text + image' : 'text'))
+        const status = remember(record)
+        if (record.imageError) {
+          display.finish()
+          console.error(id, record.imageError)
+        }
+        display.person(record, status, ready, saved.size)
       } catch (error) {
+        display.finish()
         failures++
         retryAt.set(id, Date.now() + 3600000)
         console.error(id, error.message)
@@ -203,6 +218,7 @@ export async function run(root, options, fetcher = fetch) {
       return
     }
     discovered = true
+    display.finish()
     try {
       const states = await Promise.all(cursors.map(path => optional(path)))
       if (states.every(state => state?.offset === null)) {
